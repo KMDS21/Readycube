@@ -1,0 +1,99 @@
+import { Facebook, Instagram, Youtube } from "lucide-react"
+import { Link } from "react-router-dom"
+import { useSiteSettings } from "@/hooks/useSiteSettings"
+import { LeafDivider } from "@/components/ui/leaf-divider"
+
+const socialIcons = [
+  { key: "instagram", icon: Instagram, label: "Instagram" },
+  { key: "youtube", icon: Youtube, label: "YouTube" },
+  { key: "facebook", icon: Facebook, label: "Facebook" },
+] as const
+
+function isExternal(path: string) {
+  return /^(https?:|mailto:|tel:)/.test(path)
+}
+
+/** Navy footer with columns, legal links and socials (spec §3). */
+export function Footer() {
+  const { data: settings } = useSiteSettings()
+  const columns = settings?.footer.columns ?? []
+  const socials = socialIcons
+    .map((s) => ({ ...s, href: settings?.social[s.key] }))
+    .filter((s) => s.href)
+
+  return (
+    <footer className="bg-navy text-gray-brand">
+      <div className="container-site py-14 md:py-20">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-gold">
+                {column.title}
+              </h3>
+              <ul className="space-y-2 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.label + link.path}>
+                    {isExternal(link.path) ? (
+                      <a
+                        href={link.path}
+                        className="transition-colors hover:text-gold"
+                        {...(link.path.startsWith("http")
+                          ? { target: "_blank", rel: "noreferrer" }
+                          : {})}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        to={link.path}
+                        className="transition-colors hover:text-gold"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 md:flex-row md:items-center">
+          <div>
+            <LeafDivider className="mb-3" />
+            <p className="text-sm text-white/70">
+              {settings?.footer.copyright ?? "© Ready Cube LLC"}
+            </p>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="flex gap-3">
+              {socials.map((social) => (
+                <a
+                  key={social.key}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.label}
+                  className="inline-flex size-9 items-center justify-center rounded-full border border-gold/50 text-gold transition-colors hover:bg-gold hover:text-navy"
+                >
+                  <social.icon className="size-4" />
+                </a>
+              ))}
+            </div>
+            <div className="flex gap-4 text-xs uppercase tracking-widest text-white/60">
+              {settings?.footer.legal.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className="transition-colors hover:text-gold"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
