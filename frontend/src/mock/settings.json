@@ -1,0 +1,87 @@
+{
+  "brand": {
+    "name": "Ready Cube LLC",
+    "logoUrl": "/images/logo.svg",
+    "faviconUrl": "/images/logo.svg",
+    "tagline": "Build Sustainable Today"
+  },
+  "theme": {
+    "navy": "#132229",
+    "gold": "#DFB16B",
+    "gray": "#D9D9D9",
+    "paper": "#F6F5F2",
+    "white": "#FFFFFF",
+    "navy700": "#1D3540",
+    "gold600": "#C99A52",
+    "inkMuted": "#5B686E",
+    "headingFont": "Cormorant Garamond Variable",
+    "bodyFont": "Jost Variable",
+    "radius": "0.75rem",
+    "buttonStyle": "pill"
+  },
+  "contact": {
+    "phone": "(917) 831 9687",
+    "email": "info@readycubebuildings.com",
+    "address": "New York, NY — United States",
+    "mapUrl": "",
+    "whatsapp": ""
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/readycubellc",
+    "youtube": "https://www.youtube.com/@ReadyCubeBuildingsLLC",
+    "facebook": "https://www.facebook.com/readycubellc"
+  },
+  "nav": {
+    "items": [
+      { "label": "Services", "path": "/services", "visible": true, "order": 1 },
+      { "label": "Modular Units", "path": "/modular-units", "visible": true, "order": 2 },
+      { "label": "Projects", "path": "/projects", "visible": true, "order": 3 },
+      { "label": "About Us", "path": "/about", "visible": true, "order": 4 },
+      { "label": "Contact", "path": "/contact", "visible": true, "order": 5 }
+    ],
+    "cta": { "label": "Get a Free Quote", "path": "/contact" }
+  },
+  "footer": {
+    "columns": [
+      {
+        "title": "Address",
+        "links": [{ "label": "New York, NY — United States", "path": "/contact" }]
+      },
+      {
+        "title": "Contact",
+        "links": [
+          { "label": "(917) 831 9687", "path": "tel:+19178319687" },
+          { "label": "info@readycubebuildings.com", "path": "mailto:info@readycubebuildings.com" }
+        ]
+      },
+      {
+        "title": "Pages",
+        "links": [
+          { "label": "Services", "path": "/services" },
+          { "label": "Modular Units", "path": "/modular-units" },
+          { "label": "Projects", "path": "/projects" },
+          { "label": "About", "path": "/about" },
+          { "label": "Contact", "path": "/contact" }
+        ]
+      },
+      {
+        "title": "Follow us",
+        "links": [
+          { "label": "Instagram", "path": "https://www.instagram.com/readycubellc" },
+          { "label": "YouTube", "path": "https://www.youtube.com/@ReadyCubeBuildingsLLC" },
+          { "label": "Facebook", "path": "https://www.facebook.com/readycubellc" }
+        ]
+      }
+    ],
+    "legal": [
+      { "label": "Privacy", "path": "/privacy" },
+      { "label": "Terms", "path": "/terms" }
+    ],
+    "copyright": "© 2026 Ready Cube LLC. All rights reserved."
+  },
+  "seoDefaults": {
+    "titleTemplate": "%s | Ready Cube LLC",
+    "description": "Zero-emission, net-zero, green modular buildings — factory-built and delivered ready to place.",
+    "ogImage": "/images/hero.svg"
+  }
+}
