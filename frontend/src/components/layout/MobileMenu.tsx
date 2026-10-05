@@ -1,8 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion"
-import { Facebook, Instagram, Mail, MapPin, Phone, X, Youtube } from "lucide-react"
+import { Mail, MapPin, Phone, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useSiteSettings } from "@/hooks/useSiteSettings"
 import { LeafDivider } from "@/components/ui/leaf-divider"
+import {
+  FacebookIcon,
+  InstagramIcon,
+  YoutubeIcon,
+} from "@/components/ui/social-icons"
 
 interface MobileMenuProps {
   open: boolean
@@ -17,9 +22,9 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
     .sort((a, b) => a.order - b.order)
 
   const socials = [
-    { icon: Instagram, href: settings?.social.instagram, label: "Instagram" },
-    { icon: Youtube, href: settings?.social.youtube, label: "YouTube" },
-    { icon: Facebook, href: settings?.social.facebook, label: "Facebook" },
+    { icon: InstagramIcon, href: settings?.social.instagram, label: "Instagram" },
+    { icon: YoutubeIcon, href: settings?.social.youtube, label: "YouTube" },
+    { icon: FacebookIcon, href: settings?.social.facebook, label: "Facebook" },
   ].filter((s) => s.href)
 
   return (

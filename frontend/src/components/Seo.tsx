@@ -27,7 +27,7 @@ function upsertMeta(
  * Per-page title/description/OG tags (replaces react-helmet-async, which
  * does not support React 19). Uses seoDefaults from SiteSettings.
  */
-export function Seo({ title, description, ogImage }: SeoProps) {
+export function Seo({ title, description, ogImage }: SeoProps): null {
   const { data: settings } = useSiteSettings()
 
   useEffect(() => {
@@ -50,4 +50,6 @@ export function Seo({ title, description, ogImage }: SeoProps) {
       upsertMeta("name", "twitter:card", "summary_large_image")
     }
   }, [title, description, ogImage, settings])
+
+  return null
 }

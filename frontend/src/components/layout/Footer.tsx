@@ -1,12 +1,16 @@
-import { Facebook, Instagram, Youtube } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useSiteSettings } from "@/hooks/useSiteSettings"
 import { LeafDivider } from "@/components/ui/leaf-divider"
+import {
+  FacebookIcon,
+  InstagramIcon,
+  YoutubeIcon,
+} from "@/components/ui/social-icons"
 
 const socialIcons = [
-  { key: "instagram", icon: Instagram, label: "Instagram" },
-  { key: "youtube", icon: Youtube, label: "YouTube" },
-  { key: "facebook", icon: Facebook, label: "Facebook" },
+  { key: "instagram", icon: InstagramIcon, label: "Instagram" },
+  { key: "youtube", icon: YoutubeIcon, label: "YouTube" },
+  { key: "facebook", icon: FacebookIcon, label: "Facebook" },
 ] as const
 
 function isExternal(path: string) {

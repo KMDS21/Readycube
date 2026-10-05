@@ -16,7 +16,7 @@ export const quoteBarSchema = z.object({
 
 export const contactFormSchema = z.object({
   name: z.string().min(2, "Name is required"),
-  email: z.email("Enter a valid email"),
+  email: z.string().email("Enter a valid email"),
   phone: z
     .string()
     .min(7, "Enter a valid phone number")
@@ -31,7 +31,7 @@ export const contactFormSchema = z.object({
 
 export const leadFormSchema = z.object({
   name: z.string().min(2, "Name is required"),
-  email: z.email("Enter a valid email"),
+  email: z.string().email("Enter a valid email"),
   phone: z
     .string()
     .optional()
@@ -45,7 +45,7 @@ export const leadFormSchema = z.object({
 })
 
 export const newsletterSchema = z.object({
-  email: z.email("Enter a valid email"),
+  email: z.string().email("Enter a valid email"),
   website: honeypot,
 })
 
