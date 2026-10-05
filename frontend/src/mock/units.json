@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "adu",
+    "name": "ADUs",
+    "tagline": "Your modern backyard home, delivered ready to live in.",
+    "heroImage": { "url": "/images/adu.svg", "alt": "Modern backyard ADU unit" },
+    "gallery": [
+      { "url": "/images/adu.svg", "alt": "ADU exterior" },
+      { "url": "/images/about-2.svg", "alt": "ADU on a small lot" },
+      { "url": "/images/sustainability.svg", "alt": "ADU with green roof" }
+    ],
+    "summary": "An ADU is an independent mini home in your backyard — ideal for rentals, a home office or guests. Each unit arrives fully built, is craned into place and connected to utilities.",
+    "highlights": [
+      "Delivered fully built",
+      "Premium materials",
+      "Energy-efficient design"
+    ],
+    "facts": [
+      { "label": "Delivery", "value": "Fully built" },
+      { "label": "Uses", "value": "Rental / office / guest" },
+      { "label": "Availability", "value": "Across the U.S." }
+    ],
+    "steps": [
+      { "title": "Design & Approval", "description": "Layout, finishes and permits for your specific lot." },
+      { "title": "Offsite Fabrication", "description": "Built in a controlled factory with full QA." },
+      { "title": "Delivery & Installation", "description": "Craned into place and connected — ready to live in." }
+    ],
+    "testimonialIds": ["t-emily", "t-center"],
+    "order": 1,
+    "published": true,
+    "seo": {
+      "title": "ADUs — Backyard Homes",
+      "description": "Backyard ADU homes delivered ready to live in: rentals, offices or guest space."
+    }
+  },
+  {
+    "slug": "stairwell",
+    "name": "Stairwell Modules",
+    "tagline": "Prebuilt. Delivered. Installed.",
+    "heroImage": { "url": "/images/stairwell.svg", "alt": "Prefabricated stairwell module" },
+    "gallery": [
+      { "url": "/images/stairwell.svg", "alt": "Stairwell module exterior" },
+      { "url": "/images/stairwell-2.svg", "alt": "Stairwell detail" },
+      { "url": "/images/stairwell-3.svg", "alt": "Stairwell installed on site" }
+    ],
+    "summary": "Code-compliant stairwell modules built offsite and craned into place — adding safe vertical circulation to your building with minimal on-site labor.",
+    "highlights": [
+      "Faster timelines",
+      "Built to local codes",
+      "Craned into place",
+      "Less on-site labor and weather delay"
+    ],
+    "facts": [
+      { "label": "Install", "value": "Craned into place" },
+      { "label": "Compliance", "value": "Built to local code" },
+      { "label": "Label", "value": "Sleek / Customizable / Convenient" }
+    ],
+    "steps": [
+      { "title": "Design & Approval", "description": "Stairwell sized and detailed for your building." },
+      { "title": "Offsite Fabrication", "description": "Factory-built with integrated finishes." },
+      { "title": "Delivery & Installation", "description": "Delivered and set by crane, typically in a day." }
+    ],
+    "testimonialIds": ["t-center"],
+    "order": 2,
+    "published": true,
+    "seo": {
+      "title": "Prefab Stairwell Modules",
+      "description": "Prebuilt stairwell modules: delivered, craned into place, built to code."
+    }
+  },
+  {
+    "slug": "bathrooms",
+    "name": "Prefab Bathrooms",
+    "tagline": "Prebuilt. Hygienic. Hassle-free.",
+    "heroImage": { "url": "/images/bathroom.svg", "alt": "Prefab bathroom module" },
+    "gallery": [
+      { "url": "/images/bathroom.svg", "alt": "Bathroom module exterior" },
+      { "url": "/images/bathroom-2.svg", "alt": "Bathroom interior finishes" }
+    ],
+    "summary": "Bathroom modules with plumbing, electrical and finishes integrated in the factory — a clean, controlled build installed on site in one day.",
+    "highlights": [
+      "Integrated plumbing, electrical and finishes",
+      "Clean, controlled factory build",
+      "Installed in one day",
+      "Minimal on-site disruption"
+    ],
+    "facts": [
+      { "label": "Install", "value": "In one day" },
+      { "label": "Systems", "value": "Plumbing + electrical integrated" },
+      { "label": "Process", "value": "Tailored design → factory → site" }
+    ],
+    "steps": [
+      { "title": "Tailored Design", "description": "Fixtures, layout and finishes selected to your spec." },
+      { "title": "Factory Assembly", "description": "Full fit-out and testing in a controlled environment." },
+      { "title": "Onsite Installation", "description": "Set, connected and commissioned — typically in a day." }
+    ],
+    "testimonialIds": ["t-emily"],
+    "order": 3,
+    "published": true,
+    "seo": {
+      "title": "Prefab Bathroom Modules",
+      "description": "Prebuilt, hygienic, hassle-free bathroom modules installed in a day."
+    }
+  },
+  {
+    "slug": "custom-buildings",
+    "name": "Custom Buildings",
+    "tagline": "Residential, commercial or specialized.",
+    "heroImage": { "url": "/images/custom-building.svg", "alt": "Custom modular building" },
+    "gallery": [
+      { "url": "/images/custom-building.svg", "alt": "Custom modular building" },
+      { "url": "/images/project-mixed-use-nyc.svg", "alt": "Mixed use project" }
+    ],
+    "summary": "When the catalog does not fit, we design and fabricate fully custom modules — mixed-use, commercial or specialized structures engineered for your site.",
+    "highlights": [
+      "Fully custom design",
+      "Residential, commercial or specialized",
+      "3D models and VR tours before build"
+    ],
+    "facts": [
+      { "label": "Design", "value": "Fully custom" },
+      { "label": "Scope", "value": "Residential / commercial" },
+      { "label": "Process", "value": "Concept to handover" }
+    ],
+    "steps": [
+      { "title": "Design & Approval", "description": "We develop the concept with you through to permits." },
+      { "title": "Offsite Fabrication", "description": "Custom modules built and QA-checked in the factory." },
+      { "title": "Delivery & Installation", "description": "Delivered, assembled and finished on site." }
+    ],
+    "testimonialIds": ["t-center"],
+    "order": 4,
+    "published": true,
+    "seo": {
+      "title": "Custom Modular Buildings",
+      "description": "Fully custom residential, commercial and specialized modular buildings."
+    }
+  }
+]

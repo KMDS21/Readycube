@@ -1,0 +1,98 @@
+{
+  "slug": "about",
+  "title": "About Us",
+  "seo": {
+    "title": "About Us",
+    "description": "We deliver, and we succeed. Prefabricated modules that reduce waste and build time at a competitive price."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "about-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "About Ready Cube",
+        "title": "We deliver, and we succeed.",
+        "subtitle": "Prefabricated modules reduce waste and build time — sustainable buildings at a competitive price.",
+        "image": { "url": "/images/project-affordable-housing.svg", "alt": "Affordable housing mixed-use building" }
+      }
+    },
+    {
+      "id": "about-intro",
+      "type": "richText",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "title": "A better way to build",
+        "html": "<p>Ready Cube LLC is a New York based modular builder. We design and fabricate building modules offsite, then deliver and install them with less waste, less noise and far fewer delays than conventional construction.</p>"
+      }
+    },
+    {
+      "id": "about-row-1",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 3,
+      "props": {
+        "eyebrow": "01",
+        "title": "Innovative Design",
+        "text": "Custom design with 3D models and VR tours before a single panel is cut — flexible layouts that can expand with you.",
+        "image": { "url": "/images/services-1.svg", "alt": "Design and 3D modeling" },
+        "imageSide": "left"
+      }
+    },
+    {
+      "id": "about-row-2",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 4,
+      "props": {
+        "eyebrow": "02",
+        "title": "Speed & Efficiency",
+        "text": "Factory fabrication runs in parallel with site work, compressing schedules and cutting weather delays.",
+        "image": { "url": "/images/factory.svg", "alt": "Offsite factory fabrication" },
+        "imageSide": "right"
+      }
+    },
+    {
+      "id": "about-row-3",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 5,
+      "props": {
+        "eyebrow": "03",
+        "title": "Durability & Safety",
+        "text": "Engineered for resilience against fire, flood, hurricane and earthquake, with rigorous quality checks before delivery.",
+        "image": { "url": "/images/services-4.svg", "alt": "Resilient engineered structure" },
+        "imageSide": "left"
+      }
+    },
+    {
+      "id": "about-row-4",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 6,
+      "props": {
+        "eyebrow": "04",
+        "title": "Cost Savings",
+        "text": "Competitive pricing backed by lower labor, lower financing and possible insurance savings.",
+        "image": { "url": "/images/services-5.svg", "alt": "Cost savings illustration" },
+        "imageSide": "right"
+      }
+    },
+    {
+      "id": "about-cta",
+      "type": "finalCta",
+      "visible": true,
+      "order": 7,
+      "props": {
+        "title": "Build with us",
+        "primary": { "label": "Get a Free Quote", "path": "/contact" },
+        "secondary": { "label": "See our projects", "path": "/projects" },
+        "image": { "url": "/images/final-cta.svg", "alt": "Completed modular project" }
+      }
+    }
+  ]
+}

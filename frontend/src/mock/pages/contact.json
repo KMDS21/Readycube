@@ -1,0 +1,23 @@
+{
+  "slug": "contact",
+  "title": "Contact",
+  "seo": {
+    "title": "Let's work together",
+    "description": "Request a free estimate and site evaluation. Call (917) 831 9687 or send us a message."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "contact-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "Contact",
+        "title": "Let's work together",
+        "subtitle": "Tell us about your project — we will get back to you with a free estimate and site evaluation."
+      }
+    }
+  ]
+}
