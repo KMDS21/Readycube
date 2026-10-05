@@ -33,3 +33,11 @@ Corrections are appended as new entries, not edits.
 ## [2026-10-05 14:54] — Restructured repo to frontend/ + backend/ (3-tier layout)
 - **Command/files:** User direction: "client unwanted — frontend and backend". Renamed `client/` → `frontend/` (Tiers 1), created `backend/` with a README placeholder (Tiers 2–3, Phase 2). Updated `frontend/package.json` name → `readycube-frontend`; `frontend-integration-plan.md` references updated `client/` → `frontend/`.
 - **Result:** Root now: `frontend/`, `backend/`, integration docs, spec docs, `.agents/skills/`.
+
+## [2026-10-05 15:00] — Step-by-step git commits started (repo had zero commits)
+- **Command/files:** Created root `.gitignore`. Commits: (1) `dab5065` docs — spec, MERN plan, integration plan/log; (2) `385b628` taste-skill `.agents/` + `skills-lock.json`; (3) `d9ef4d3` scaffold — `frontend/` (Vite 8, React 19, TS, Tailwind v4, shadcn `base-maia`, app deps, shadcn components card/input/textarea/select/accordion/label/badge/separator), `backend/` placeholder, plus ReadyCube theme in `src/index.css`, Contract A `src/types/`, `src/lib/schemas.ts`, `src/mock/settings.json`. Fixed: `frontend/` had an embedded `.git` (added as gitlink) — removed nested repo and amended commit. Removed stray duplicate `frontend/frontend-integration-log.md`.
+- **Result:** Repo history started; `git status` clean except new work in progress.
+## [2026-10-05 15:09] — Contract A committed; docs file-shuffle anomaly recovered
+- **Command/files:** Commit `531a673` feat(tier-1): Contract A — `src/types`, `src/lib/schemas.ts`, `src/api/` (mock/real adapter, `VITE_USE_MOCK` switch), `src/mock/` (6 pages, units, projects, testimonials, settings), hooks (`useSiteSettings`, `usePage`, `useSiteTheme`), `Seo.tsx` (react-helmet-async replaced — no React 19 support), 28 SVG placeholders in `public/images/`, `.env.example`. Typecheck passes (`tsc --noEmit`).
+- **Anomaly:** `frontend-integration-plan.md` was found moved from repo root into `frontend/` (second doc shuffle this session); root log copy likewise briefly displaced earlier. Restored plan from git (`git checkout --`), deleted stray `frontend/` copy, verified UTF-8 clean (19 em-dashes intact). Root remains the authoritative location for both docs.
+- **Result:** Contract A layer committed; docs restored at root.
