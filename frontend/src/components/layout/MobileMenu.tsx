@@ -43,8 +43,8 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           <div className="container-site flex h-full flex-col">
             <div className="flex h-16 items-center justify-between md:h-20">
               <img
-                src={settings?.brand.logoUrl ?? "/images/logo.svg"}
-                alt=""
+                src={settings?.brand.logoUrl ?? "/images/brand/logo.webp"}
+                alt={`${settings?.brand.name ?? "Ready Cube"} logo`}
                 className="h-9 w-auto"
               />
               <button

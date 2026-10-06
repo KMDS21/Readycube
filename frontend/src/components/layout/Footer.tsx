@@ -28,6 +28,25 @@ export function Footer() {
   return (
     <footer className="bg-navy text-gray-brand">
       <div className="container-site py-14 md:py-20">
+        <div className="mb-10 flex items-center gap-4">
+          <img
+            src={settings?.brand.logoUrl ?? "/images/brand/logo.webp"}
+            alt={`${settings?.brand.name ?? "Ready Cube"} logo`}
+            className="h-12 w-auto md:h-14"
+          />
+          <div>
+            <p className="text-base font-semibold tracking-wide text-white">
+              {settings?.brand.name ?? "Ready Cube LLC"}
+            </p>
+            <p className="text-sm text-gold">
+              {settings?.brand.tagline ?? "Build Sustainable Today"}
+            </p>
+            <p className="mt-1 text-sm text-white/60">
+              {settings?.contact.address}
+            </p>
+          </div>
+        </div>
+
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.title}>

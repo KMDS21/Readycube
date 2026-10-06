@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Ready Cube LLC",
-    "logoUrl": "/images/logo.svg",
+    "logoUrl": "/images/brand/logo.webp",
     "faviconUrl": "/images/logo.svg",
     "tagline": "Build Sustainable Today"
   },
@@ -33,6 +33,7 @@
   },
   "nav": {
     "items": [
+      { "label": "Home", "path": "/", "visible": true, "order": 0 },
       { "label": "Services", "path": "/services", "visible": true, "order": 1 },
       { "label": "Modular Units", "path": "/modular-units", "visible": true, "order": 2 },
       { "label": "Projects", "path": "/projects", "visible": true, "order": 3 },
@@ -82,6 +83,6 @@
   "seoDefaults": {
     "titleTemplate": "%s | Ready Cube LLC",
     "description": "Zero-emission, net-zero, green modular buildings — factory-built and delivered ready to place.",
-    "ogImage": "/images/hero.svg"
+    "ogImage": "/images/cover/cover-1.webp"
   }
 }

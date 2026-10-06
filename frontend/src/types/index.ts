@@ -188,6 +188,8 @@ export interface HeroProps {
   title: string
   subtitle: string
   image: ImageAsset
+  /** Background slides cross-faded behind the hero; falls back to `image`. */
+  images?: ImageAsset[]
   chips: string[]
   quoteBar: QuoteBarProps
 }

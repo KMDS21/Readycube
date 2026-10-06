@@ -43,7 +43,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
   }
 
   const fieldClass =
-    "h-11 w-full rounded-lg border border-gray-brand bg-white px-3 text-sm text-navy outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/40"
+    "h-10 w-full rounded-lg border border-gray-brand bg-white px-3 text-sm text-navy outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/40 min-[1281px]:h-11"
 
   if (state === "done") {
     return (
@@ -65,7 +65,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl bg-white p-4 shadow-[0_10px_30px_rgba(19,34,41,0.18)] md:p-5"
+      className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(19,34,41,0.18)] min-[1281px]:p-5"
       aria-label="Free estimate form"
     >
       <div className="grid gap-3 md:grid-cols-[1.1fr_1.2fr_1.1fr_auto] md:items-end">
@@ -145,7 +145,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
           type="submit"
           disabled={state === "loading"}
           className={cn(
-            "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-navy px-7 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-navy-700",
+            "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-navy px-7 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-navy-700 min-[1281px]:h-11",
             "md:mb-0.5",
           )}
         >
