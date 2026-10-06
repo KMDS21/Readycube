@@ -12,7 +12,18 @@ export function FeatureListWithImage({
   props: FeatureListWithImageProps
 }) {
   return (
-    <section className="section bg-navy">
+    <section className="section relative isolate overflow-hidden bg-navy">
+      {props.backgroundImage && (
+        <>
+          <img
+            src={props.backgroundImage.url}
+            alt={props.backgroundImage.alt}
+            loading="lazy"
+            className="absolute inset-0 -z-10 size-full object-cover object-[center_35%] opacity-55"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/80 via-navy/55 to-navy/85" />
+        </>
+      )}
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-2">
           <Reveal>

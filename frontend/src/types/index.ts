@@ -227,6 +227,7 @@ export interface FeatureListWithImageProps {
   bullets: string[]
   cta: { label: string; path: string }
   image: ImageAsset
+  backgroundImage?: ImageAsset
 }
 
 export interface StepsRowProps {

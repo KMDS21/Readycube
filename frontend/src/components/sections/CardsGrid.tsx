@@ -15,7 +15,7 @@ export function CardsGrid({ props }: { props: CardsGridProps }) {
       className={cn("section", hasImages ? "bg-white" : "bg-paper")}
     >
       <Container>
-        <Reveal className="max-w-2xl">
+        <Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
           {props.eyebrow && (
             <Eyebrow className="mb-4 block">{props.eyebrow}</Eyebrow>
           )}
@@ -44,13 +44,18 @@ export function CardsGrid({ props }: { props: CardsGridProps }) {
                     />
                   </div>
                 )}
-                <div className={cn(card.image ? "p-6" : "p-6")}>
+                <div
+                  className={cn(
+                    "p-6",
+                    hasImages ? "text-left" : "flex flex-col items-center text-center",
+                  )}
+                >
                   <h3 className="text-navy">{card.title}</h3>
                   <p className="mt-2 text-sm text-ink-muted">{card.text}</p>
                   {card.path && (
                     <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-gold-600">
                       See details
-                      <ArrowRight className="size-3.5" />
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   )}
                 </div>
@@ -62,12 +67,15 @@ export function CardsGrid({ props }: { props: CardsGridProps }) {
                 {card.path ? (
                   <Link
                     to={card.path}
-                    className="group block h-full overflow-hidden rounded-2xl border border-gray-brand bg-white shadow-[0_10px_30px_rgba(19,34,41,0.06)] transition-shadow hover:shadow-[0_10px_30px_rgba(19,34,41,0.14)]"
+                    className={cn(
+                      "group block h-full overflow-hidden rounded-2xl border border-gray-brand bg-white shadow-[0_10px_30px_rgba(19,34,41,0.06)] transition-all hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(19,34,41,0.14)]",
+                      hasImages ? "text-left" : "text-center",
+                    )}
                   >
                     {body}
                   </Link>
                 ) : (
-                  <div className="h-full rounded-2xl border border-gray-brand bg-white shadow-[0_10px_30px_rgba(19,34,41,0.06)]">
+                  <div className="h-full rounded-2xl border border-gray-brand bg-white text-center shadow-[0_10px_30px_rgba(19,34,41,0.06)]">
                     {body}
                   </div>
                 )}

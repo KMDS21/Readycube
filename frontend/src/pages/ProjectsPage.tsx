@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight } from "lucide-react"
-import { Link } from "react-router-dom"
 import { getProjects } from "@/api"
 import { PageView } from "@/pages/PageView"
 import { Container } from "@/components/ui/container"
 import { Reveal } from "@/components/ui/reveal"
+import { ProjectModal } from "@/components/ProjectModal"
+import type { Project } from "@/types"
 import { cn } from "cn"
 
 const filters = [
@@ -17,9 +18,11 @@ const filters = [
   "Under construction",
 ]
 
-/** Filter chips + masonry-ish grid of projects (spec §5). */
+/** Filter chips + grid of projects with popup detail modal. */
 export function ProjectsPage() {
   const [filter, setFilter] = useState("All")
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", "all"],
     queryFn: () => getProjects(),
@@ -37,7 +40,7 @@ export function ProjectsPage() {
   return (
     <>
       <PageView slug="projects" />
-      <section className="section bg-white pt-0">
+      <section className="section bg-white pt-4 md:pt-6">
         <Container>
           <Reveal>
             <div
@@ -66,9 +69,10 @@ export function ProjectsPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((project, index) => (
               <Reveal key={project.slug} delay={(index % 3) * 0.06}>
-                <Link
-                  to={`/projects/${project.slug}`}
-                  className="group block h-full overflow-hidden rounded-2xl border border-gray-brand bg-white shadow-[0_10px_30px_rgba(19,34,41,0.06)] transition-shadow hover:shadow-[0_10px_30px_rgba(19,34,41,0.14)]"
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  className="group block h-full w-full cursor-pointer overflow-hidden rounded-2xl border border-gray-brand bg-white text-left shadow-[0_10px_30px_rgba(19,34,41,0.06)] transition-all hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(19,34,41,0.14)] focus:outline-none focus:ring-2 focus:ring-gold"
                 >
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
@@ -99,11 +103,11 @@ export function ProjectsPage() {
                       {project.location}
                     </p>
                     <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-gold-600">
-                      View project
-                      <ArrowRight className="size-3.5" />
+                      View project details
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
-                </Link>
+                </button>
               </Reveal>
             ))}
           </div>
@@ -115,6 +119,12 @@ export function ProjectsPage() {
           )}
         </Container>
       </section>
+
+      {/* Project Details Popup Modal */}
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </>
   )
 }

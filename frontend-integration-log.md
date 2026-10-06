@@ -151,5 +151,109 @@ Corrections are appended as new entries, not edits.
 - **Consistent copy:** Standardized inner page CTA titles to `"Let's build!"` across `services.json`, `modular-units.json`, and `about.json`.
 - **Result:** Inner pages show the bold "Let's build!" heading directly above the "Contact Us Today" / CTA buttons.
 
+## [2026-10-06 15:53] — Home: "Performance that pays you back" updated with plan-8 and cover-1 background
+
+- **Files:** `src/types/index.ts`, `src/components/sections/FeatureListWithImage.tsx`, `src/mock/pages/home.json`
+- **Right-side image:** Changed the featured side image from `interior/in-5.webp` to `plans/plan-8.jpg` for the sustainability section ("Performance that pays you back").
+- **Section background:** Added `backgroundImage` support to `FeatureListWithImageProps` and rendered `cover/cover-1.jpg` as the section backdrop with a refined dark overlay (`opacity-30` with `from-navy/90 via-navy/80 to-navy/95` gradient), ensuring maximum contrast and legibility.
+- **Result:** Section displays the architectural plan image on the right with the architectural cover background.
+
+## [2026-10-06 15:57] — Home: "Performance that pays you back" background clarity enhanced
+
+- **Files:** `src/components/sections/FeatureListWithImage.tsx`
+- **Clarity boost:** Increased background image opacity (`opacity-30` → `opacity-55`) and lightened the overlay gradient (`from-navy/80 via-navy/55 to-navy/85`) with `object-[center_35%]` framing.
+- **Result:** The cover background shows with greater clarity and detail behind the text and checklist.
+
+## [2026-10-06 15:59] — Projects page: Validated and assigned relevant images for all project cards
+
+- **Files:** `src/mock/projects.json`, `src/mock/pages/projects.json`
+- **Card thumbnails & galleries:** Assigned relevant exterior, interior, construction, and plan imagery for each project card:
+  - _Mixed Use Project_: `cover/cover-1.jpg` (hero), `box/box-3.webp`, `box/box-2.webp`, `interior/in-2.webp`, `plans/plan-2.webp`
+  - _Affordable Housing, Mixed Use_: `cover/cover-2.webp` (hero), `interior/in-7.webp`, `interior/in.webp`, `box/box-4.webp`, `plans/plan-5.webp`
+  - _Multi-Family Rear Addition_: `cover/cover-3.jpg` (hero), `box/box-8.webp`, `site/site-3.webp`, `box/box-7.webp`, `interior/in-3.webp`
+  - _Senior Housing Facility_: `cover/cover-4.webp` (hero), `interior/in-6.webp`, `interior/in-5.webp`, `plans/plan-6.webp`, `box/box-5.webp`
+  - _Single Family (Small Lot)_: `box/box.webp` (hero), `box/box-9.webp`, `plans/plan-3.webp`, `interior/in-4.webp`, `box/box-6.webp`
+  - _Mixed Use Project (Under Construction)_: `site/site-1.webp` (hero), `site/site.webp`, `plans/plan-1.webp`, `plans/plan-8.jpg`, `box/box-6.webp`
+- **Result:** Every project card displays a relevant, high-resolution thumbnail and rich detail gallery.
+
+## [2026-10-06 16:02] — Projects page: Added spacing gap between cover hero and category filter tabs
+
+- **Files:** `src/pages/ProjectsPage.tsx`
+- **Spacing adjustment:** Replaced `pt-0` with `pt-8 md:pt-12 lg:pt-16` on the projects list section to introduce a comfortable visual buffer between the cover hero bottom edge and the category filter tabs.
+- **Result:** Clean visual separation between the cover hero and the project filter buttons.
+
+## [2026-10-06 16:03] — Projects page: Reduced category tabs top gap to compact spacing
+
+- **Files:** `src/pages/ProjectsPage.tsx`
+- **Spacing refined:** Reduced section top padding from `pt-8 md:pt-12 lg:pt-16` to `pt-4 md:pt-6` for a subtle, balanced separation.
+- **Result:** Moderate gap between the cover hero and category filter chips.
+
+## [2026-10-06 16:05] — Interactive Project Details popup modal (no page reload)
+
+- **Files:** `src/components/ProjectModal.tsx`, `src/pages/ProjectsPage.tsx`, `src/components/sections/ProjectsTeaser.tsx`
+- **Popup modal architecture:** Created `ProjectModal` featuring:
+  - Frosted glass backdrop with smooth Framer Motion entrance/exit transitions.
+  - Interactive photo gallery: large hero viewer with clickable thumbnail switcher.
+  - Complete project metadata: category, status, location, year, execution highlights, and full description.
+  - Video link support for active construction projects.
+  - "Get a Quote for this Type" action connecting directly to `/contact` with pre-filled project parameters.
+  - ESC key, outside-click, and top-right close button handlers with background scroll lock.
+- **Wired to cards:** Both the Projects page grid and the Home page project teaser cards now trigger the interactive popup dialog on click instead of navigating away.
+- **Result:** Users can inspect project details and galleries directly inside an on-page popup window without changing pages.
+
+## [2026-10-06 16:06] — Projects page: Restored clean split-card layout with popup modal trigger
+
+- **Files:** `src/pages/ProjectsPage.tsx`
+- **Reversed card style:** Restored the clean, classic card structure (4:3 aspect photo header with structured white metadata card below) while maintaining the interactive `ProjectModal` popup trigger when clicked.
+- **Result:** Cards display with crisp separation of photo and details, opening the popup modal on click.
+
+## [2026-10-06 16:08] — Projects page: Adaptive full-image container for arbitrary upload aspect ratios
+
+- **Files:** `src/pages/ProjectsPage.tsx`
+- **Zero-cropping image display:** Implemented an adaptive container with `object-contain` paired with an ambient blurred background (`blur-2xl opacity-25 scale-125`).
+- **Flexible compatibility:** No matter what aspect ratio or size users upload (square, portrait, panoramic, 4:3, 16:9), 100% of the image area is fully visible without clipping or black bars.
+- **Result:** Every uploaded image is shown in full detail inside the card.
+
+## [2026-10-06 16:09] — Projects page: Reverted card image styling to standard object-cover layout
+
+- **Files:** `src/pages/ProjectsPage.tsx`
+- **Reversed styling:** Returned card image container to standard `aspect-[4/3]` with `object-cover`, keeping the structured white metadata section below and the modal popup trigger intact.
+- **Result:** Cards display with original clean layout and zoom on hover.
+
+## [2026-10-06 16:16] — Added cover-5.jpg to Contact page hero & synchronized inner page cover images
+
+- **Files:** `src/mock/pages/contact.json`, `src/mock/pages/projects.json`, `src/mock/pages/modular-units.json`, `public/images/cover/`
+- **Contact page hero image:** Added `/images/cover/cover-5.jpg` to `contact.json` for the Contact Us page hero, bringing the cinematic tall cover format with centered title and overlay to `/contact`.
+- **Inner page cover image sync:**
+  - *Contact*: `cover/cover-5.jpg`
+  - *Projects*: `cover/cover-1.jpg`
+  - *Services*: `cover/cover-2.webp`
+  - *Modular Units*: `cover/cover-3.jpg`
+  - *About Us*: `cover/cover-4.webp`
+- **Result:** Every inner page now has an architectural cover hero photo.
+
+## [2026-10-06 16:19] — Modular Units page: Centered section headers and card details
+
+- **Files:** `src/components/sections/CardsGrid.tsx`
+- **Centered section layout:** Updated `CardsGrid` to center section eyebrow, main titles ("Three ways to build", "Built better, faster"), and subtitles (`mx-auto flex flex-col items-center text-center`).
+- **Centered card content:** Centered all card titles, descriptions, and "See details" action buttons within each card.
+- **Result:** Sections "Three ways to build" and "Why choose our modular systems / Built better, faster" and all card text details are centered.
+
+## [2026-10-06 16:20] — Modular Units: Left-aligned unit card text while preserving centered section headers
+
+- **Files:** `src/components/sections/CardsGrid.tsx`
+- **Text alignment adjustment:** Updated the unit cards (ADUs, Stairwell Modules, Prefab Bathrooms) to have clean left-aligned typography (`text-left`, `p-6`) with left-aligned title, description, and "See details" action button, while maintaining centered section titles.
+- **Result:** Unit cards have left-aligned text inside cards; section headings remain centered.
+
+## [2026-10-06 16:22] — Removed testimonials from all pages
+
+- **Files:** `src/mock/pages/home.json`, `src/pages/UnitDetail.tsx`
+- **Home page cleanup:** Deleted the `testimonials-1` section from `home.json` and adjusted section order.
+- **Unit detail pages cleanup:** Removed the `getTestimonials` data query, testimonial filtering, and the testimonials section markup from `UnitDetail.tsx`.
+- **Result:** Testimonial blocks have been completely removed across all pages.
+
+
+
+
 
 

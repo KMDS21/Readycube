@@ -1,7 +1,7 @@
 import { useParams, Navigate } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { Check } from "lucide-react"
-import { getTestimonials, getUnit } from "@/api"
+import { getUnit } from "@/api"
 import { Seo } from "@/components/Seo"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
@@ -19,11 +19,6 @@ export function UnitDetail() {
     queryFn: () => getUnit(slug),
     staleTime: Infinity,
   })
-  const { data: testimonials = [] } = useQuery({
-    queryKey: ["testimonials"],
-    queryFn: getTestimonials,
-    staleTime: Infinity,
-  })
 
   if (isLoading) {
     return (
@@ -35,10 +30,6 @@ export function UnitDetail() {
     )
   }
   if (isError || !unit) return <Navigate to="/modular-units" replace />
-
-  const unitTestimonials = testimonials.filter((t) =>
-    unit.testimonialIds.includes(t.id),
-  )
 
   return (
     <>
@@ -164,34 +155,6 @@ export function UnitDetail() {
           </ol>
         </Container>
       </section>
-
-      {/* Testimonials */}
-      {unitTestimonials.length > 0 && (
-        <section className="section bg-navy">
-          <Container>
-            <Reveal>
-              <Eyebrow dark>Testimonials</Eyebrow>
-            </Reveal>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              {unitTestimonials.map((item) => (
-                <Reveal key={item.id}>
-                  <figure className="rounded-2xl bg-navy-700 p-7">
-                    <blockquote className="font-heading text-xl text-gold md:text-2xl">
-                      “{item.quote}”
-                    </blockquote>
-                    <figcaption className="mt-4 text-sm text-gray-brand">
-                      <span className="font-semibold text-white">
-                        {item.name}
-                      </span>{" "}
-                      — {item.role}
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
-          </Container>
-        </section>
-      )}
 
       {/* CTA */}
       <section className="bg-navy-700 py-14 text-center">

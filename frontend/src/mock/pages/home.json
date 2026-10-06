@@ -19,9 +19,9 @@
         "subtitle": "Zero-emission, net-zero, green modular buildings, made in a factory and delivered ready to place.",
         "image": { "url": "/images/cover/cover-1.webp", "alt": "Modular building exterior at dusk" },
         "images": [
-          { "url": "/images/cover/cover-1.webp", "alt": "Modular building exterior at dusk" },
+          { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior at dusk" },
           { "url": "/images/cover/cover-2.webp", "alt": "Completed modular home facade" },
-          { "url": "/images/cover/cover-3.webp", "alt": "Prefab module prepared for delivery" },
+          { "url": "/images/cover/cover-3.jpg", "alt": "Prefab module prepared for delivery" },
           { "url": "/images/cover/cover-4.webp", "alt": "Modular construction on site" }
         ],
         "chips": ["Factory-built", "Net-zero ready", "Fast on-site install"],
@@ -117,7 +117,8 @@
           "Natural light with skylights and large windows"
         ],
         "cta": { "label": "See sustainability features", "path": "/services" },
-        "image": { "url": "/images/interior/in-5.webp", "alt": "Rooftop garden and greenery" }
+        "image": { "url": "/images/plans/plan-8.jpg", "alt": "Modular energy efficiency architectural plan" },
+        "backgroundImage": { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior background" }
       }
     },
     {
@@ -168,23 +169,10 @@
       }
     },
     {
-      "id": "testimonials-1",
-      "type": "testimonials",
-      "visible": true,
-      "order": 8,
-      "props": {
-        "eyebrow": "What clients say",
-        "items": [
-          { "quote": "Installing this ADU added a beautiful rental unit and doubled our home value.", "name": "Emily R.", "role": "Jackson, PA" },
-          { "quote": "The care, quality and mindfulness of the work exceeded what we hoped for our meditation center.", "name": "Staten Island Meditation Center", "role": "Staten Island, NY" }
-        ]
-      }
-    },
-    {
       "id": "final-cta-1",
       "type": "finalCta",
       "visible": true,
-      "order": 9,
+      "order": 8,
       "props": {
         "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },

@@ -1,15 +1,18 @@
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight } from "lucide-react"
-import { Link } from "react-router-dom"
 import { getProjects } from "@/api"
-import type { ProjectsTeaserProps } from "@/types"
+import type { ProjectsTeaserProps, Project } from "@/types"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
 import { Reveal } from "@/components/ui/reveal"
 import { LinkButton } from "@/components/ui/link-button"
+import { ProjectModal } from "@/components/ProjectModal"
 
-/** Three large tiles with hover zoom (spec §4.7). */
+/** Three large tiles with popup detail modal (spec §4.7). */
 export function ProjectsTeaser({ props }: { props: ProjectsTeaserProps }) {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", "teaser"],
     queryFn: () => getProjects(),
@@ -45,9 +48,10 @@ export function ProjectsTeaser({ props }: { props: ProjectsTeaserProps }) {
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {featured.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.08}>
-              <Link
-                to={`/projects/${project.slug}`}
-                className="group block overflow-hidden rounded-2xl bg-navy"
+              <button
+                type="button"
+                onClick={() => setSelectedProject(project)}
+                className="group block w-full cursor-pointer overflow-hidden rounded-2xl bg-navy text-left focus:outline-none focus:ring-2 focus:ring-gold"
               >
                 <div className="aspect-[4/3] overflow-hidden">
                   <img
@@ -68,11 +72,17 @@ export function ProjectsTeaser({ props }: { props: ProjectsTeaserProps }) {
                     <ArrowRight className="size-4" />
                   </span>
                 </div>
-              </Link>
+              </button>
             </Reveal>
           ))}
         </div>
       </Container>
+
+      {/* Project Details Popup Modal */}
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   )
 }

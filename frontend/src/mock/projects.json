@@ -6,7 +6,7 @@
     "location": "New York, NY",
     "status": "completed",
     "description": "A mixed-use building combining ground-floor commercial space with residential units above — designed, fabricated and assembled with Ready Cube modules.",
-    "heroImage": { "url": "/images/cover/cover-1.webp", "alt": "Mixed use project in NYC" },
+    "heroImage": { "url": "/images/cover/cover-1.jpg", "alt": "Mixed use project in NYC" },
     "gallery": [
       { "url": "/images/box/box-3.webp", "alt": "Mixed use building exterior" },
       { "url": "/images/box/box-2.webp", "alt": "Building facade detail" },
@@ -44,7 +44,7 @@
     "location": "New York, NY",
     "status": "completed",
     "description": "A rear addition for a multi-family home — new living space added with minimal disruption to the existing building.",
-    "heroImage": { "url": "/images/cover/cover-3.webp", "alt": "Multi-family rear addition" },
+    "heroImage": { "url": "/images/cover/cover-3.jpg", "alt": "Multi-family rear addition" },
     "gallery": [
       { "url": "/images/box/box-8.webp", "alt": "Rear addition exterior" },
       { "url": "/images/site/site-3.webp", "alt": "Site context" },
@@ -82,12 +82,12 @@
     "location": "New York, NY",
     "status": "completed",
     "description": "A single-family home on a tight urban lot — proving modular construction works where conventional builders struggle.",
-    "heroImage": { "url": "/images/cover/cover-1.webp", "alt": "Single family home on a small lot" },
+    "heroImage": { "url": "/images/box/box.webp", "alt": "Single family home on a small lot" },
     "gallery": [
-      { "url": "/images/box/box.webp", "alt": "Single family home exterior" },
-      { "url": "/images/plans/plan-3.webp", "alt": "Floor plan" },
       { "url": "/images/box/box-9.webp", "alt": "Rear elevation" },
-      { "url": "/images/interior/in-4.webp", "alt": "Interior living space" }
+      { "url": "/images/plans/plan-3.webp", "alt": "Floor plan" },
+      { "url": "/images/interior/in-4.webp", "alt": "Interior living space" },
+      { "url": "/images/box/box-6.webp", "alt": "Fabrication process" }
     ],
     "featured": false,
     "order": 5,
@@ -101,11 +101,11 @@
     "location": "New York, NY",
     "status": "under construction",
     "description": "Our latest mixed-use project with a rooftop garden — currently under construction.",
-    "heroImage": { "url": "/images/cover/cover-2.webp", "alt": "Mixed use project under construction" },
+    "heroImage": { "url": "/images/site/site-1.webp", "alt": "Mixed use project under construction" },
     "gallery": [
-      { "url": "/images/site/site-1.webp", "alt": "Construction site" },
-      { "url": "/images/plans/plan-1.webp", "alt": "Building plans" },
       { "url": "/images/site/site.webp", "alt": "Site overview" },
+      { "url": "/images/plans/plan-1.webp", "alt": "Building plans" },
+      { "url": "/images/plans/plan-8.jpg", "alt": "Energy specifications" },
       { "url": "/images/box/box-6.webp", "alt": "Module fabrication" }
     ],
     "videoUrl": "https://www.youtube.com/@ReadyCubeBuildingsLLC",
