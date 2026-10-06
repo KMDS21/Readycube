@@ -129,7 +129,7 @@
       "visible": true,
       "order": 10,
       "props": {
-        "title": "Ready to start?",
+        "title": "Let's build!",
         "primary": { "label": "Contact Us Today", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
         "image": { "url": "/images/site/site.webp", "alt": "Modular building exterior" }

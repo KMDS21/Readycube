@@ -88,7 +88,7 @@
       "visible": true,
       "order": 7,
       "props": {
-        "title": "Build with us",
+        "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },
         "secondary": { "label": "See our projects", "path": "/projects" },
         "image": { "url": "/images/site/site.webp", "alt": "Completed modular project" }

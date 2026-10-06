@@ -38,42 +38,44 @@ export function ProjectDetail() {
         ogImage={project.heroImage.url}
       />
 
-      <section className="relative isolate overflow-hidden pt-32 pb-16 md:pt-44 md:pb-24">
+      <section className="relative isolate flex min-h-[480px] min-h-[60svh] flex-col items-center justify-center overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24">
         <img
           src={project.heroImage.url}
           alt={project.heroImage.alt}
-          className="absolute inset-0 -z-10 size-full object-cover opacity-35"
+          className="absolute inset-0 -z-10 size-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/90 to-navy/60" />
-        <Container>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/75 via-navy/40 to-navy/85" />
+        <Container className="flex flex-col items-center text-center">
           <Reveal>
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2 text-sm text-gold hover:underline"
-            >
-              <ArrowLeft className="size-4" />
-              All projects
-            </Link>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-gold px-3 py-1 text-xs font-semibold uppercase tracking-wider text-navy">
-                {project.type}
-              </span>
-              <span
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wider",
-                  project.status === "under construction"
-                    ? "border-gold/60 text-gold"
-                    : "border-white/40 text-white/80",
-                )}
+            <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 text-sm text-gold hover:underline"
               >
-                {project.status}
-              </span>
+                <ArrowLeft className="size-4" />
+                All projects
+              </Link>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <span className="rounded-full bg-gold px-3 py-1 text-xs font-semibold uppercase tracking-wider text-navy">
+                  {project.type}
+                </span>
+                <span
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wider",
+                    project.status === "under construction"
+                      ? "border-gold/60 text-gold"
+                      : "border-white/40 text-white/80",
+                  )}
+                >
+                  {project.status}
+                </span>
+              </div>
+              <h1 className="mt-5 text-white">{project.title}</h1>
+              <p className="mt-3 flex items-center justify-center gap-2 text-gray-brand">
+                <MapPin className="size-4 text-gold" />
+                {project.location}
+              </p>
             </div>
-            <h1 className="mt-5 text-white">{project.title}</h1>
-            <p className="mt-3 flex items-center gap-2 text-gray-brand">
-              <MapPin className="size-4 text-gold" />
-              {project.location}
-            </p>
           </Reveal>
         </Container>
       </section>

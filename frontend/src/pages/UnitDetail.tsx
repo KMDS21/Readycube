@@ -49,27 +49,28 @@ export function UnitDetail() {
       />
 
       {/* Hero */}
-      <section className="relative isolate overflow-hidden pt-32 pb-16 md:pt-44 md:pb-20">
+      <section className="relative isolate flex min-h-[480px] min-h-[60svh] flex-col items-center justify-center overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24">
         <img
           src={unit.heroImage.url}
           alt={unit.heroImage.alt}
-          className="absolute inset-0 -z-10 size-full object-cover opacity-30"
+          className="absolute inset-0 -z-10 size-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/90 to-navy/60" />
-        <Container>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/75 via-navy/40 to-navy/85" />
+        <Container className="flex flex-col items-center text-center">
           <Reveal>
-            <Eyebrow dark>Modular unit</Eyebrow>
-            <h1 className="mt-4 text-white">{unit.name}</h1>
-            <p className="mt-4 max-w-2xl text-lg text-gold md:text-2xl">
-              {unit.tagline}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <LinkButton to="/contact" variant="gold">
-                Free estimate & site evaluation
-              </LinkButton>
-              <LinkButton to="/modular-units" variant="outline" className="border-white/40 text-white hover:text-navy">
-                All units
-              </LinkButton>
+            <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+              <h1 className="mt-4 text-white">{unit.name}</h1>
+              <p className="mt-4 max-w-2xl text-lg text-gold md:text-2xl">
+                {unit.tagline}
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4">
+                <LinkButton to="/contact" variant="gold">
+                  Free estimate & site evaluation
+                </LinkButton>
+                <LinkButton to="/modular-units" variant="outline" className="border-white/40 text-white hover:text-navy">
+                  All units
+                </LinkButton>
+              </div>
             </div>
           </Reveal>
         </Container>

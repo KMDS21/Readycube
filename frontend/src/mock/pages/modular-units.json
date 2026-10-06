@@ -71,7 +71,7 @@
       "visible": true,
       "order": 4,
       "props": {
-        "title": "Not sure which unit fits your site?",
+        "title": "Let's build!",
         "primary": { "label": "Get in touch", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
         "image": { "url": "/images/box/box-2.webp", "alt": "Custom modular building" }

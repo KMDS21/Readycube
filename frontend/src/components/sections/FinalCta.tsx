@@ -69,6 +69,15 @@ export function FinalCta({ props }: { props: FinalCtaProps }) {
             <span className="h-px w-24 bg-gradient-to-l from-transparent to-gold/60" />
           </div>
         )}
+
+        {!props.newsletter && props.title && (
+          <Reveal className="mx-auto mb-8 max-w-3xl">
+            <h2 className="text-3xl text-white sm:text-4xl md:text-5xl">
+              {props.title}
+            </h2>
+          </Reveal>
+        )}
+
         <Reveal
           delay={0.08}
           className={props.newsletter ? undefined : "pt-2"}
