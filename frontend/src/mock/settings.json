@@ -45,17 +45,6 @@
   "footer": {
     "columns": [
       {
-        "title": "Address",
-        "links": [{ "label": "New York, NY — United States", "path": "/contact" }]
-      },
-      {
-        "title": "Contact",
-        "links": [
-          { "label": "(917) 831 9687", "path": "tel:+19178319687" },
-          { "label": "info@readycubebuildings.com", "path": "mailto:info@readycubebuildings.com" }
-        ]
-      },
-      {
         "title": "Pages",
         "links": [
           { "label": "Services", "path": "/services" },
@@ -63,6 +52,14 @@
           { "label": "Projects", "path": "/projects" },
           { "label": "About", "path": "/about" },
           { "label": "Contact", "path": "/contact" }
+        ]
+      },
+      {
+        "title": "Contact Us",
+        "links": [
+          { "label": "New York, NY — United States", "path": "/contact" },
+          { "label": "(917) 831 9687", "path": "tel:+19178319687" },
+          { "label": "info@readycubebuildings.com", "path": "mailto:info@readycubebuildings.com" }
         ]
       },
       {
@@ -78,7 +75,7 @@
       { "label": "Privacy", "path": "/privacy" },
       { "label": "Terms", "path": "/terms" }
     ],
-    "copyright": "© 2026 Ready Cube LLC. All rights reserved."
+    "copyright": "© 2026. Cyrus Information Technologies (Pvt) Ltd. All rights reserved."
   },
   "seoDefaults": {
     "titleTemplate": "%s | Ready Cube LLC",

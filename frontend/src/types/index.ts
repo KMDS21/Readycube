@@ -271,6 +271,7 @@ export interface FinalCtaProps {
   primary: { label: string; path: string }
   secondary: { label: string; path: string }
   image: ImageAsset
+  newsletter?: { title: string }
 }
 
 export interface RichTextProps {

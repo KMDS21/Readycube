@@ -2,7 +2,6 @@ import { Check } from "lucide-react"
 import type { FeatureListWithImageProps } from "@/types"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import { Reveal } from "@/components/ui/reveal"
 import { LinkButton } from "@/components/ui/link-button"
 
@@ -18,7 +17,6 @@ export function FeatureListWithImage({
         <div className="grid items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <div className="flex items-center gap-4">
-              <LeafDivider className="shrink-0" />
               <Eyebrow dark>{props.eyebrow}</Eyebrow>
             </div>
             <h2 className="mt-4 text-white">{props.title}</h2>
@@ -52,7 +50,6 @@ export function FeatureListWithImage({
               loading="lazy"
               className="aspect-[3/4] w-full rounded-2xl object-cover md:aspect-[4/3] lg:aspect-[3/4]"
             />
-            <LeafDivider className="absolute -bottom-6 left-6 rotate-6" />
           </Reveal>
         </div>
       </Container>

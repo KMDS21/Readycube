@@ -1,6 +1,5 @@
 import type { PageHeroProps } from "@/types"
 import { Eyebrow } from "@/components/ui/eyebrow"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import { Reveal } from "@/components/ui/reveal"
 
 /** Navy hero band for inner pages — keeps the transparent header readable. */
@@ -28,7 +27,6 @@ export function PageHero({ props }: { props: PageHeroProps }) {
               {props.subtitle}
             </p>
           )}
-          <LeafDivider className="mt-7" />
         </Reveal>
       </div>
     </section>

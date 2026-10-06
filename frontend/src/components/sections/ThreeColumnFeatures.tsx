@@ -2,7 +2,6 @@ import { PiggyBank, Shield, Timer, type LucideIcon } from "lucide-react"
 import type { ThreeColumnFeaturesProps } from "@/types"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import { Reveal } from "@/components/ui/reveal"
 import { LinkButton } from "@/components/ui/link-button"
 
@@ -22,9 +21,6 @@ export function ThreeColumnFeatures({
     <section className="section bg-white">
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
-          <div className="flex justify-center">
-            <LeafDivider />
-          </div>
           <Eyebrow className="mt-3 block">{props.eyebrow}</Eyebrow>
           <h2 className="mt-4 text-navy">{props.title}</h2>
         </Reveal>

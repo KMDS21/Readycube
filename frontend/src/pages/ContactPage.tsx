@@ -8,7 +8,6 @@ import { useSiteSettings } from "@/hooks/useSiteSettings"
 import { PageView } from "@/pages/PageView"
 import { Container } from "@/components/ui/container"
 import { Reveal } from "@/components/ui/reveal"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import {
   FacebookIcon,
   InstagramIcon,
@@ -86,7 +85,6 @@ export function ContactPage() {
                   aria-label="Contact form"
                   className="rounded-2xl border border-gray-brand bg-paper p-6 md:p-8"
                 >
-                  <LeafDivider className="mb-4" />
                   <h2 className="text-navy">Tell us about your project</h2>
 
                   <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -198,7 +196,6 @@ export function ContactPage() {
 
             <Reveal delay={0.1}>
               <div className="rounded-2xl bg-navy p-7 text-white">
-                <LeafDivider className="mb-5" />
                 <h3 className="text-xl text-white">Reach us directly</h3>
                 <ul className="mt-5 space-y-4 text-sm">
                   <li>

@@ -181,29 +181,16 @@
       }
     },
     {
-      "id": "quote-band-1",
-      "type": "quoteBand",
-      "visible": true,
-      "order": 9,
-      "props": { "quote": "We deliver, and we succeed." }
-    },
-    {
-      "id": "newsletter-1",
-      "type": "newsletter",
-      "visible": true,
-      "order": 10,
-      "props": { "title": "Get project updates and offers" }
-    },
-    {
       "id": "final-cta-1",
       "type": "finalCta",
       "visible": true,
-      "order": 11,
+      "order": 9,
       "props": {
         "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/final-cta.svg", "alt": "Completed modular building" }
+        "image": { "url": "/images/final-cta.svg", "alt": "Completed modular building" },
+        "newsletter": { "title": "Get project updates and offers" }
       }
     }
   ]

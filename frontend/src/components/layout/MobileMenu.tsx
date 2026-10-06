@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Mail, MapPin, Phone, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useSiteSettings } from "@/hooks/useSiteSettings"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import {
   FacebookIcon,
   InstagramIcon,
@@ -80,7 +79,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             </nav>
 
             <div className="space-y-3 pb-10 text-sm text-white/80">
-              <LeafDivider />
               <a
                 href={`tel:${settings?.contact.phone.replace(/[^0-9+]/g, "") ?? "+19178319687"}`}
                 className="flex items-center gap-3 hover:text-gold"

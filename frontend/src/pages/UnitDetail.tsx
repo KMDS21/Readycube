@@ -5,7 +5,6 @@ import { getTestimonials, getUnit } from "@/api"
 import { Seo } from "@/components/Seo"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import { Reveal } from "@/components/ui/reveal"
 import { LinkButton } from "@/components/ui/link-button"
 
@@ -101,7 +100,6 @@ export function UnitDetail() {
 
             <Reveal delay={0.1}>
               <dl className="rounded-2xl bg-navy p-7 text-white">
-                <LeafDivider className="mb-4" />
                 {unit.facts.map((fact) => (
                   <div
                     key={fact.label}

@@ -1,7 +1,7 @@
 import type { FinalCtaProps } from "@/types"
-import { LeafDivider } from "@/components/ui/leaf-divider"
 import { Reveal } from "@/components/ui/reveal"
 import { LinkButton, ExternalLinkButton } from "@/components/ui/link-button"
+import { NewsletterForm } from "@/components/sections/NewsletterForm"
 
 function renderCta(cta: { label: string; path: string }, dark: boolean) {
   if (/^tel:|^mailto:/.test(cta.path)) {
@@ -43,11 +43,15 @@ export function FinalCta({ props }: { props: FinalCtaProps }) {
         loading="lazy"
         className="absolute inset-0 -z-10 size-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-navy/85" />
-      <div className="container-site py-20 text-center md:py-28">
-        <Reveal>
-          <LeafDivider className="mx-auto" />
-          <h2 className="mt-6 text-white">{props.title}</h2>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy via-navy/85 to-navy/95" />
+      <div className="container-site pt-12 pb-16 text-center md:pt-14 md:pb-24">
+        {props.newsletter && (
+          <Reveal className="mx-auto max-w-2xl">
+            <NewsletterForm title={props.newsletter.title} />
+          </Reveal>
+        )}
+        <Reveal className={props.newsletter ? "mt-14" : undefined}>
+          <h2 className="text-white">{props.title}</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             {renderCta(props.primary, true)}
             {renderCta(props.secondary, false)}
