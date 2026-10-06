@@ -151,6 +151,7 @@ export interface LeadInput {
   phone?: string
   projectType?: string
   location?: string
+  budget?: string
   timeline?: string
   message?: string
   source: string
@@ -178,7 +179,7 @@ export type SectionPropsOf<T extends SectionType> =
 export interface QuoteBarProps {
   projectTypes: string[]
   locationLabel: string
-  timelineLabel: string
+  budgetLabel: string
   cta: string
   source: string
 }

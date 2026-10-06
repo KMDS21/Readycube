@@ -108,3 +108,13 @@ Corrections are appended as new entries, not edits.
 - **Text padding:** Responsive `pt-28 sm:pt-32 md:pt-40` instead of flat `pt-40` — text does not eat image space on 720p screens.
 - **Conditional layout:** Pages without a cover image keep the original compact style; pages with an image get the tall cinematic layout.
 - **Result:** PageHero cover images are clearly visible on first impression across all inner pages at all viewport sizes.
+
+## [2026-10-06 15:30] — QuoteBar budget input & Contact pre-fill flow, Hero high-res scale, Nav CTA update
+
+- **Files:** `src/types/index.ts`, `src/lib/schemas.ts`, `src/mock/settings.json`, `src/mock/pages/home.json`, `src/components/sections/QuoteBar.tsx`, `src/components/sections/Hero.tsx`, `src/pages/ContactPage.tsx`, `src/components/sections/FinalCta.tsx`
+- **Nav CTA:** Changed navbar CTA copy from "Get a Free Quote" to "Let's Build!" in `mock/settings.json`.
+- **Hero width:** Updated hero content box to `max-w-4xl` on regular screens and `min-[1281px]:max-w-5xl min-[1281px]:p-10` on high-resolution viewports.
+- **QuoteBar overhaul:** Removed timeline selector, added free-text budget input with placeholder `e.g. $150k or Not sure`. Updated helper copy to explain project evaluation and detail delivery. On submit, encodes `projectType`, `location`, and `budget` into URL search params and navigates seamlessly to `/contact`.
+- **Contact page integration:** Contact form reads search parameters on load (`useSearchParams`) and automatically pre-populates project type, location, and budget. Added an informative pre-fill badge notice, an "Estimated budget" field, updated confirmation text ("We'll evaluate your project details and send you a full breakdown shortly"), and added a 3-step "How it works" guidance block in the contact info card.
+- **Result:** Complete end-to-end flow from hero estimate bar directly to pre-filled contact page; nav CTA updated to "Let's Build!".
+

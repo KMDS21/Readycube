@@ -40,7 +40,7 @@
       { "label": "About Us", "path": "/about", "visible": true, "order": 4 },
       { "label": "Contact", "path": "/contact", "visible": true, "order": 5 }
     ],
-    "cta": { "label": "Get a Free Quote", "path": "/contact" }
+    "cta": { "label": "Let's Build!", "path": "/contact" }
   },
   "footer": {
     "columns": [

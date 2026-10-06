@@ -10,7 +10,7 @@ const honeypot = z.string().max(0, "Invalid submission").optional().or(z.literal
 export const quoteBarSchema = z.object({
   projectType: z.string().min(1, "Choose a project type"),
   location: z.string().min(2, "Enter a location or ZIP"),
-  timeline: z.string().min(1, "Choose a timeline"),
+  budget: z.string().optional().or(z.literal("")),
   website: honeypot,
 })
 
@@ -25,6 +25,7 @@ export const contactFormSchema = z.object({
     .or(z.literal("")),
   projectType: z.string().min(1, "Choose a project type"),
   location: z.string().min(2, "Where is your project?"),
+  budget: z.string().optional().or(z.literal("")),
   message: z.string().min(10, "Tell us a little more (10+ characters)"),
   website: honeypot,
 })
@@ -68,4 +69,13 @@ export const timelines = [
   "3–6 months",
   "6–12 months",
   "Just exploring",
+] as const
+
+export const budgetRanges = [
+  "Under $50k",
+  "$50k – $100k",
+  "$100k – $250k",
+  "$250k – $500k",
+  "$500k+",
+  "Not sure yet",
 ] as const

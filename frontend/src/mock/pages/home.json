@@ -28,8 +28,8 @@
         "quoteBar": {
           "projectTypes": ["ADU", "Stairwell", "Bathroom", "Mixed-use", "Custom"],
           "locationLabel": "Location or ZIP",
-          "timelineLabel": "Timeline",
-          "cta": "Get Free Estimate",
+          "budgetLabel": "Estimated Budget",
+          "cta": "Get My Project Details",
           "source": "hero bar"
         }
       }
@@ -45,8 +45,8 @@
         "text": "Ready Cube builds with prefabricated modules, which cuts waste, build time and cost while giving you a comfortable, economical building.",
         "imageNote": "Projects across New York — ADUs available throughout the U.S.",
         "photos": [
-          { "url": "/images/about-1.svg", "alt": "Glass-facade affordable housing building" },
-          { "url": "/images/about-2.svg", "alt": "Single family home on a small lot" }
+          { "url": "/images/interior/in-7.webp", "alt": "Glass-facade affordable housing building" },
+          { "url": "/images/box/box-3.webp", "alt": "Single family home on a small lot" }
         ],
         "chips": [
           { "title": "Innovative", "text": "Modern design and smart engineering." },
@@ -69,7 +69,7 @@
             "slug": "adu",
             "name": "ADUs",
             "tagline": "Backyard home, delivered ready to live in",
-            "image": { "url": "/images/adu.svg", "alt": "Modern backyard ADU unit" },
+            "image": { "url": "/images/box/box-4.webp", "alt": "Modern backyard ADU unit" },
             "facts": ["Delivered fully built", "Rental, office or guest use"],
             "cta": { "label": "See details", "path": "/modular-units/adu" }
           },
@@ -77,7 +77,7 @@
             "slug": "stairwell",
             "name": "Stairwell Modules",
             "tagline": "Prebuilt, delivered, installed",
-            "image": { "url": "/images/stairwell.svg", "alt": "Prefabricated stairwell module" },
+            "image": { "url": "/images/staircase/stair-case.webp", "alt": "Prefabricated stairwell module" },
             "facts": ["Code-compliant", "Craned into place"],
             "cta": { "label": "See details", "path": "/modular-units/stairwell" }
           },
@@ -85,7 +85,7 @@
             "slug": "bathrooms",
             "name": "Prefab Bathrooms",
             "tagline": "Prebuilt, hygienic, hassle-free",
-            "image": { "url": "/images/bathroom.svg", "alt": "Prefab bathroom module" },
+            "image": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
             "facts": ["Plumbing + electrical integrated", "Installed in a day"],
             "cta": { "label": "See details", "path": "/modular-units/bathrooms" }
           },
@@ -93,7 +93,7 @@
             "slug": "custom-buildings",
             "name": "Custom Buildings",
             "tagline": "Residential, commercial or specialized",
-            "image": { "url": "/images/custom-building.svg", "alt": "Custom modular building" },
+            "image": { "url": "/images/box/box-9.webp", "alt": "Custom modular building" },
             "facts": ["Fully custom design"],
             "cta": { "label": "Talk to us", "path": "/contact" }
           }
@@ -117,7 +117,7 @@
           "Natural light with skylights and large windows"
         ],
         "cta": { "label": "See sustainability features", "path": "/services" },
-        "image": { "url": "/images/sustainability.svg", "alt": "Rooftop garden and greenery" }
+        "image": { "url": "/images/interior/in-5.webp", "alt": "Rooftop garden and greenery" }
       }
     },
     {
@@ -135,7 +135,7 @@
           { "number": "03", "title": "Delivery & Installation", "description": "Delivered and set in place — often in a single day." }
         ],
         "cta": { "label": "Watch the process", "path": "https://www.youtube.com/@ReadyCubeBuildingsLLC" },
-        "image": { "url": "/images/factory.svg", "alt": "Factory fabrication of modular units" }
+        "image": { "url": "/images/box/box-6.webp", "alt": "Factory fabrication of modular units" }
       }
     },
     {
@@ -189,7 +189,7 @@
         "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/final-cta.svg", "alt": "Completed modular building" },
+        "image": { "url": "/images/box/box-2.webp", "alt": "Completed modular building" },
         "newsletter": { "title": "Get project updates and offers" }
       }
     }

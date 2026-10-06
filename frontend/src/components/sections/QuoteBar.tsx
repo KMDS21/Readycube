@@ -1,74 +1,50 @@
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowRight, Loader2 } from "lucide-react"
-import { useState } from "react"
-import { quoteBarSchema, timelines, type QuoteBarValues } from "@/lib/schemas"
-import { postLead } from "@/api"
+import { ArrowRight } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { quoteBarSchema, type QuoteBarValues } from "@/lib/schemas"
 import type { QuoteBarProps } from "@/types"
 import { cn } from "cn"
 
-/** White floating bar at the bottom of the hero (spec §4.1). */
+/** Quick estimate bar — collects project type, location and budget then
+ *  redirects to the contact page with those values pre-filled. */
 export function QuoteBar({ props }: { props: QuoteBarProps }) {
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">(
-    "idle",
-  )
+  const navigate = useNavigate()
   const {
     control,
     register,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm<QuoteBarValues>({
     resolver: zodResolver(quoteBarSchema),
-    defaultValues: { projectType: "", location: "", timeline: "" },
+    defaultValues: { projectType: "", location: "", budget: "" },
   })
 
-  const onSubmit = async (values: QuoteBarValues) => {
-    setState("loading")
-    try {
-      await postLead({
-        name: "Website quote bar",
-        email: "",
-        projectType: values.projectType,
-        location: values.location,
-        timeline: values.timeline,
-        source: props.source,
-        website: values.website,
-      })
-      setState("done")
-      reset()
-    } catch {
-      setState("error")
-    }
+  const onSubmit = (values: QuoteBarValues) => {
+    // Pass data to contact page via URL search params — pre-fills the form
+    const params = new URLSearchParams()
+    if (values.projectType) params.set("projectType", values.projectType)
+    if (values.location) params.set("location", values.location)
+    if (values.budget) params.set("budget", values.budget)
+    navigate(`/contact?${params.toString()}`)
   }
 
   const fieldClass =
     "h-10 w-full rounded-lg border border-gray-brand bg-white px-3 text-sm text-navy outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/40 min-[1281px]:h-11"
 
-  if (state === "done") {
-    return (
-      <div className="rounded-2xl bg-white px-6 py-5 text-center shadow-[0_10px_30px_rgba(19,34,41,0.18)]">
-        <p className="font-medium text-navy">
-          Thank you! We will be in touch shortly.
-        </p>
-        <button
-          type="button"
-          onClick={() => setState("idle")}
-          className="mt-1 text-sm text-ink-muted underline underline-offset-4 hover:text-gold-600"
-        >
-          Submit another
-        </button>
-      </div>
-    )
-  }
-
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(19,34,41,0.18)] min-[1281px]:p-5"
-      aria-label="Free estimate form"
+      aria-label="Project details form"
     >
+      {/* Heading */}
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+        Enter your details — we'll evaluate and send you a full project breakdown
+      </p>
+
       <div className="grid gap-3 md:grid-cols-[1.1fr_1.2fr_1.1fr_auto] md:items-end">
+        {/* Project type */}
         <label className="block">
           <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
             Project type
@@ -94,6 +70,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
           )}
         </label>
 
+        {/* Location */}
         <label className="block">
           <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
             {props.locationLabel}
@@ -116,52 +93,38 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
           )}
         </label>
 
+        {/* Budget */}
         <label className="block">
           <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
-            {props.timelineLabel}
+            {props.budgetLabel}
           </span>
           <Controller
             control={control}
-            name="timeline"
+            name="budget"
             render={({ field }) => (
-              <select {...field} className={fieldClass}>
-                <option value="">Select timeline</option>
-                {timelines.map((timeline) => (
-                  <option key={timeline} value={timeline}>
-                    {timeline}
-                  </option>
-                ))}
-              </select>
+              <input
+                {...field}
+                placeholder="e.g. $150k or Not sure"
+                className={fieldClass}
+              />
             )}
           />
-          {errors.timeline && (
-            <span className="mt-1 block text-xs text-destructive">
-              {errors.timeline.message}
-            </span>
-          )}
         </label>
 
+        {/* Submit — goes to contact page */}
         <button
           type="submit"
-          disabled={state === "loading"}
           className={cn(
             "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-navy px-7 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-navy-700 min-[1281px]:h-11",
             "md:mb-0.5",
           )}
         >
-          {state === "loading" ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            props.cta
-          )}
-          {state !== "loading" && <ArrowRight className="size-4" />}
+          {props.cta}
+          <ArrowRight className="size-4" />
         </button>
       </div>
-      {state === "error" && (
-        <p className="mt-2 text-xs text-destructive">
-          Something went wrong — please try again.
-        </p>
-      )}
+
+      {/* Honeypot */}
       <input
         type="text"
         tabIndex={-1}
