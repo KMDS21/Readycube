@@ -3,11 +3,11 @@
     "slug": "adu",
     "name": "ADUs",
     "tagline": "Your modern backyard home, delivered ready to live in.",
-    "heroImage": { "url": "/images/adu.svg", "alt": "Modern backyard ADU unit" },
+    "heroImage": { "url": "/images/box/box-5.webp", "alt": "Modern backyard ADU unit" },
     "gallery": [
-      { "url": "/images/adu.svg", "alt": "ADU exterior" },
-      { "url": "/images/about-2.svg", "alt": "ADU on a small lot" },
-      { "url": "/images/sustainability.svg", "alt": "ADU with green roof" }
+      { "url": "/images/box/box-4.webp", "alt": "ADU exterior" },
+      { "url": "/images/box/box-6.webp", "alt": "ADU on a small lot" },
+      { "url": "/images/box/box-7.webp", "alt": "ADU with green roof" }
     ],
     "summary": "An ADU is an independent mini home in your backyard — ideal for rentals, a home office or guests. Each unit arrives fully built, is craned into place and connected to utilities.",
     "highlights": [
@@ -37,11 +37,11 @@
     "slug": "stairwell",
     "name": "Stairwell Modules",
     "tagline": "Prebuilt. Delivered. Installed.",
-    "heroImage": { "url": "/images/stairwell.svg", "alt": "Prefabricated stairwell module" },
+    "heroImage": { "url": "/images/staircase/stair-case.webp", "alt": "Prefabricated stairwell module" },
     "gallery": [
-      { "url": "/images/stairwell.svg", "alt": "Stairwell module exterior" },
-      { "url": "/images/stairwell-2.svg", "alt": "Stairwell detail" },
-      { "url": "/images/stairwell-3.svg", "alt": "Stairwell installed on site" }
+      { "url": "/images/staircase/stair-case.webp", "alt": "Stairwell module exterior" },
+      { "url": "/images/interior/in-3.webp", "alt": "Stairwell detail" },
+      { "url": "/images/interior/in-6.webp", "alt": "Stairwell installed on site" }
     ],
     "summary": "Code-compliant stairwell modules built offsite and craned into place — adding safe vertical circulation to your building with minimal on-site labor.",
     "highlights": [
@@ -72,10 +72,10 @@
     "slug": "bathrooms",
     "name": "Prefab Bathrooms",
     "tagline": "Prebuilt. Hygienic. Hassle-free.",
-    "heroImage": { "url": "/images/bathroom.svg", "alt": "Prefab bathroom module" },
+    "heroImage": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
     "gallery": [
-      { "url": "/images/bathroom.svg", "alt": "Bathroom module exterior" },
-      { "url": "/images/bathroom-2.svg", "alt": "Bathroom interior finishes" }
+      { "url": "/images/bathroom/bathroom-1.webp", "alt": "Bathroom module exterior" },
+      { "url": "/images/bathroom/bathroom-2.webp", "alt": "Bathroom interior finishes" }
     ],
     "summary": "Bathroom modules with plumbing, electrical and finishes integrated in the factory — a clean, controlled build installed on site in one day.",
     "highlights": [
@@ -106,10 +106,10 @@
     "slug": "custom-buildings",
     "name": "Custom Buildings",
     "tagline": "Residential, commercial or specialized.",
-    "heroImage": { "url": "/images/custom-building.svg", "alt": "Custom modular building" },
+    "heroImage": { "url": "/images/box/box-9.webp", "alt": "Custom modular building" },
     "gallery": [
-      { "url": "/images/custom-building.svg", "alt": "Custom modular building" },
-      { "url": "/images/project-mixed-use-nyc.svg", "alt": "Mixed use project" }
+      { "url": "/images/box/box-9.webp", "alt": "Custom modular building" },
+      { "url": "/images/site/site-3.webp", "alt": "Mixed use project" }
     ],
     "summary": "When the catalog does not fit, we design and fabricate fully custom modules — mixed-use, commercial or specialized structures engineered for your site.",
     "highlights": [

@@ -16,7 +16,8 @@
       "props": {
         "eyebrow": "Modular units",
         "title": "Explore Modular Living Solutions",
-        "subtitle": "Factory-built modules that arrive finished — set in place, hooked up and ready to use."
+        "subtitle": "Factory-built modules that arrive finished — set in place, hooked up and ready to use.",
+        "image": { "url": "/images/cover/cover-3.webp", "alt": "Modular units being delivered and installed" }
       }
     },
     {
@@ -30,19 +31,19 @@
           {
             "title": "ADUs",
             "text": "Your modern backyard home, delivered ready to live in.",
-            "image": { "url": "/images/adu.svg", "alt": "Modern backyard ADU" },
+            "image": { "url": "/images/box/box-4.webp", "alt": "Modern backyard ADU" },
             "path": "/modular-units/adu"
           },
           {
             "title": "Stairwell Modules",
             "text": "Prebuilt. Delivered. Installed. Craned into place to code.",
-            "image": { "url": "/images/stairwell.svg", "alt": "Prefab stairwell module" },
+            "image": { "url": "/images/staircase/stair-case.webp", "alt": "Prefab stairwell module" },
             "path": "/modular-units/stairwell"
           },
           {
             "title": "Prefab Bathrooms",
             "text": "Prebuilt, hygienic, hassle-free — installed in a day.",
-            "image": { "url": "/images/bathroom.svg", "alt": "Prefab bathroom module" },
+            "image": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
             "path": "/modular-units/bathrooms"
           }
         ]
@@ -73,7 +74,7 @@
         "title": "Not sure which unit fits your site?",
         "primary": { "label": "Get in touch", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/custom-building.svg", "alt": "Custom modular building" }
+        "image": { "url": "/images/box/box-2.webp", "alt": "Custom modular building" }
       }
     }
   ]

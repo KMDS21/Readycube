@@ -79,3 +79,32 @@ Corrections are appended as new entries, not edits.
 - **Home page content:** removed the `quoteBand` section ("We deliver, and we succeed.") — `QuoteBand.tsx` component stays registered for future use; final CTA renumbered to `order: 9`.
 - **Workflow note (maintainer):** do not run `npm run build` after every change — only when explicitly asked.
 - **Verification:** `npm run build` OK (`tsc -b` + vite, 2.21s) after the merge; `home.json` / `settings.json` re-validated as JSON. `p/` left untracked per maintainer.
+
+
+## [2026-10-06 15:09] — Real webp images wired into Services, Modular Units, Unit detail, and About pages
+
+- **Files:** `mock/pages/services.json`, `mock/pages/modular-units.json`, `mock/units.json`, `mock/pages/about.json`
+- **Services page:** `PageHero` gained `cover/cover-2.webp` as background. All 7 `imageTextRow` sections replaced SVG placeholders with real webps — Design: `interior/in.webp`, Build: `box/box.webp`, Perform: `interior/in-4.webp`, Protect: `site/site-1.webp`, Save: `plans/plan-2.webp`, Sustain: `interior/in-5.webp`, Support: `interior/in-2.webp`. Final CTA → `site/site.webp`.
+- **Modular Units page:** `PageHero` gained `cover/cover-3.webp`. Card images: ADU → `box/box-4.webp`, Stairwell → `staircase/stair-case.webp`, Bathrooms → `bathroom/bathroom-1.webp`. CTA → `box/box-2.webp`.
+- **Unit detail pages (`units.json`):** All four units given real heroImage + gallery webps — ADU: `box/box-5.webp` hero + box-4/6/7 gallery; Stairwell: `staircase/stair-case.webp` + in-3/in-6; Bathrooms: `bathroom-1/2.webp`; Custom Buildings: `box/box-9.webp` + `site/site-3.webp`.
+- **About page:** `PageHero` → `cover/cover-4.webp`. Rows: Innovative Design → `interior/in-4.webp`, Speed → `box/box-6.webp`, Durability → `site/site-1.webp`, Cost Savings → `plans/plan-4.webp`. Final CTA → `site/site.webp`.
+- **Result:** All SVG placeholder images replaced with real photography across Services, Modular Units, Unit detail, and About pages.
+
+## [2026-10-06 15:13] — Real webp images wired into Projects page and all project cards
+
+- **Files:** `mock/pages/projects.json`, `mock/projects.json`
+- **Projects page hero:** `PageHero` gained `cover/cover-1.webp` as background.
+- **Project heroImages (card thumbnails):** All 6 projects assigned cover images — Mixed Use NYC: `cover-1.webp`, Affordable Housing: `cover-2.webp`, Rear Addition: `cover-3.webp`, Senior Housing: `cover-4.webp`, Single Family: `cover-1.webp`, Mixed Use (Construction): `cover-2.webp`.
+- **Project galleries (detail page):** Each project expanded from 1 SVG to 4 real webp gallery images — Mixed Use NYC: box-3/2/in-2/plan-2; Affordable Housing: in-7/in/box-4/plan-5; Rear Addition: box-8/site-3/box-7/in-3; Senior Housing: in-6/in-5/plan-6/box-5; Single Family: box/plan-3/box-9/in-4; Mixed Use (Construction): site-1/plan-1/site/box-6.
+- **Result:** Projects listing shows high-quality cover photos on every card; detail pages display 4-image gallery grids with exterior + interior + plan shots.
+
+## [2026-10-06 15:17] — PageHero redesigned: tall, image-forward, full cover visibility
+
+- **Files:** `src/components/sections/PageHero.tsx`
+- **Height:** Section now uses `min-h-[520px] min-h-[75svh]` (`flex-col justify-end`) — stretches to 75% viewport, minimum 520px on short screens (1280x720 and below).
+- **Image clarity:** Cover image opacity raised `opacity-25` → `opacity-75`; `object-position` set to `object-[center_30%]` to show the most architectural part of each photo.
+- **Gradient:** Heavy `bg-gradient-to-r from-navy via-navy/90 to-navy/60` replaced with bottom-up fade `from-navy/85 via-navy/30 to-transparent` — image visible in upper portion, text legible at bottom.
+- **Top nav tint:** Reduced from `h-40` to `h-24` (mobile) / `h-32` (md+) — protects transparent header without obscuring the photo.
+- **Text padding:** Responsive `pt-28 sm:pt-32 md:pt-40` instead of flat `pt-40` — text does not eat image space on 720p screens.
+- **Conditional layout:** Pages without a cover image keep the original compact style; pages with an image get the tall cinematic layout.
+- **Result:** PageHero cover images are clearly visible on first impression across all inner pages at all viewport sizes.
