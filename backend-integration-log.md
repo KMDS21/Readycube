@@ -197,3 +197,30 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
   - Verified live API suite: login cookie flow, unauthorized 401, missing CSRF header rejection (403), valid CSRF mutation (200), page listing, lead stats, media upload to disk with DB row (201), media deletion with disk unlink (200).
   - Seed idempotency verified (`npm run seed` passed cleanly on 39/39 media and all collections).
   - Typecheck (`tsc --noEmit` and `tsc -b`) and ESLint (`eslint src` and `eslint .`) clean with 0 errors across frontend and backend.
+
+---
+
+## [2026-10-07 16:30] — Admin panel frontend integration (Steps 8a & 8b: Shell, auth context, dashboard, and leads inbox)
+
+- **Admin API Client & Request Pipeline (`frontend/src/api/admin.ts`):**
+  - Integrated frontend fetch layer with backend `/api/auth` and `/api/admin` routes.
+  - Automatically sends credentials cookie (`credentials: "include"`) with every call.
+  - Enforces CSRF compliance by attaching `X-Requested-With: XMLHttpRequest` and `X-ReadyCube-Admin: 1` on all mutating requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+  - Implemented 401 interceptor that dispatches `readycube:auth:expired` for immediate redirect to `/admin/login?expired=1`.
+- **Auth Context & Route Guard (`frontend/src/context/AdminAuthContext.tsx`, `frontend/src/components/admin/AdminRouteGuard.tsx`):**
+  - Managed session state (`user`, `isLoading`, `sessionWarning`).
+  - Added robots `noindex, nofollow` protection across all `/admin/*` routes.
+  - Added 28-minute idle session warning (2 minutes before backend's 30-minute idle expiration) with "Stay Signed In" button that pings `GET /api/auth/me` to invoke sliding renewal.
+  - Route guard prevents unauthenticated access to the admin shell.
+- **Admin Shell & Dashboard (`frontend/src/components/admin/AdminLayout.tsx`, `frontend/src/pages/admin/AdminDashboard.tsx`):**
+  - Navigation sidebar covering all 8 portals: Dashboard, Leads (with real-time new inquiries count badge), Pages, Units, Projects, Media, Subscribers, Settings.
+  - Top bar with live site quick launcher and sign-out control.
+  - Dashboard overview connected to `GET /api/admin/leads/stats`, displaying active new inquiries, catalog metrics, and quick actions.
+- **Leads Inbox (`frontend/src/pages/admin/AdminLeads.tsx` — Step 8b):**
+  - Fully wired to backend `GET /api/admin/leads` with status filtering (`all`, `new`, `contacted`, `closed`) and pagination.
+  - Slide-over detail drawer connected to `PATCH /api/admin/leads/:id` for updating lead status and internal admin notes.
+  - Permanent delete modal integrated with `DELETE /api/admin/leads/:id`.
+  - Added click-to-call (`tel:`) and email compose (`mailto:`) direct contact actions.
+- **Verification:**
+  - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes cleanly with 0 errors.
+  - ESLint (`eslint .` and `eslint src`) passes cleanly with 0 errors across both frontend and backend.

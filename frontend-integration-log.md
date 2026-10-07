@@ -225,11 +225,11 @@ Corrections are appended as new entries, not edits.
 - **Files:** `src/mock/pages/contact.json`, `src/mock/pages/projects.json`, `src/mock/pages/modular-units.json`, `public/images/cover/`
 - **Contact page hero image:** Added `/images/cover/cover-5.jpg` to `contact.json` for the Contact Us page hero, bringing the cinematic tall cover format with centered title and overlay to `/contact`.
 - **Inner page cover image sync:**
-  - *Contact*: `cover/cover-5.jpg`
-  - *Projects*: `cover/cover-1.jpg`
-  - *Services*: `cover/cover-2.webp`
-  - *Modular Units*: `cover/cover-3.jpg`
-  - *About Us*: `cover/cover-4.webp`
+  - _Contact_: `cover/cover-5.jpg`
+  - _Projects_: `cover/cover-1.jpg`
+  - _Services_: `cover/cover-2.webp`
+  - _Modular Units_: `cover/cover-3.jpg`
+  - _About Us_: `cover/cover-4.webp`
 - **Result:** Every inner page now has an architectural cover hero photo.
 
 ## [2026-10-06 16:19] — Modular Units page: Centered section headers and card details
@@ -307,6 +307,3 @@ Corrections are appended as new entries, not edits.
 - **Command/files:** `src/mock/pages/contact.json`, `src/mock/settings.json`
 - **Label updates:** Updated contact page title and eyebrow to "Contact Us", and updated header nav and footer links to "Contact Us".
 - **Result:** Navigation, footer, and page title consistently show "Contact Us".
-
-
-
