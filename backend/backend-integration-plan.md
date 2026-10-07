@@ -32,7 +32,7 @@ Actions are recorded in `backend-integration-log.md` (append-only).
 
 1. **Contract A is the spec.** The mock JSON in `frontend/src/mock/` defines the response shapes. The backend seeds from it and returns it unchanged. Any drift is a bug in the backend.
 2. **Public read API first.** The first milestone is the site running on real data with `VITE_USE_MOCK=false`. Auth and admin come after.
-3. **One validation source.** Types and Zod schemas live in the `shared/` workspace and are imported by both tiers.
+3. **One validation source, one owner.** The backend owns `backend/src/types/contract.ts` (response shapes) and a Zod schema next to each feature module. The frontend keeps its own Contract A types in `frontend/src/types/`. The two are checked against each other by the Step 5 route walk, not by a shared package.
 4. **Same toolchain as the frontend.** TypeScript, ESLint and Prettier, the same Zod version.
 5. **Tier rules stay intact.** The browser never touches MongoDB. Contract B (models and services) can change freely as long as Contract A holds.
 6. **Keep it simple.** Quote and contact submissions are only saved. The admin reads them in the admin panel and responds offline (phone or in person). No email sending, no verification flows, no third-party services.
@@ -70,10 +70,9 @@ Feature modules (each has routes + controller + model): `settings`, `pages`, `un
 ```
 readycube/
 ├─ frontend/                  # Tier 1: public site + future /admin
-├─ shared/                    # Contract A types + Zod schemas (both tiers import)
-│  └─ src/ (types.ts, schemas.ts, index.ts)
 ├─ backend/                   # Tier 2
 │  ├─ src/
+│  │  ├─ types/               # contract.ts — response shapes (Contract A)
 │  │  ├─ config/              # env.ts (Zod-validated), db.ts, limits.ts
 │  │  ├─ modules/
 │  │  │  ├─ settings/  pages/  units/  projects/
@@ -87,7 +86,7 @@ readycube/
 │  ├─ .env.example
 │  ├─ tsconfig.json  eslint.config.js  package.json
 ├─ backend-integration-log.md # append-only action log (repo root)
-└─ package.json               # npm workspaces: frontend, backend, shared
+└─ package.json               # npm workspaces: frontend, backend
 ```
 
 ---
@@ -253,11 +252,12 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 - [x] This file, revised for local uploads, no email and the confirmed scope.
 - [x] Fresh `backend-integration-log.md` (append-only).
 
-### Step 2. `shared/` package
-- [ ] `shared/` workspace: Contract A types moved out of `frontend/src/types/`, plus Zod schemas for lead and newsletter inputs.
-- [ ] Frontend re-exports from `@readycube/shared`; root workspace scripts build it first.
+### Step 2. Contract A types in the backend
+- [x] `backend/src/types/contract.ts` — the response shapes: `Seo`, `ImageAsset`, `Section`, `Page`, `SiteSettings`, `Unit`, `Project`, `Lead`, `NewsletterInput`.
+- [x] Zod schemas for request bodies live beside their feature module (`modules/leads/lead.schema.ts`, …), added in Step 5.
+- [x] The frontend keeps `frontend/src/types/index.ts` as-is; no `shared/` workspace.
 
-**Done when:** both tiers typecheck and lint cleanly.
+**Done when:** `tsc --noEmit` passes and the plan no longer references `shared/`.
 
 ### Step 3. Scaffold `backend/`
 - [ ] `backend/` package with TypeScript, `tsx`, ESLint matching the frontend
