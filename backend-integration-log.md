@@ -224,3 +224,24 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Verification:**
   - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes cleanly with 0 errors.
   - ESLint (`eslint .` and `eslint src`) passes cleanly with 0 errors across both frontend and backend.
+
+---
+
+## [2026-10-07 16:35] â€” Subscribers and Media Library integration (Step 8c)
+
+- **Reusable MediaPicker Modal (`frontend/src/components/admin/MediaPicker.tsx`):**
+  - Full modal dialog with thumbnail gallery, tag filtering, search, and image selection callback (`{ url, alt }`).
+  - Integrated direct drag-and-drop / file upload dropzone (5 MB validation, JPEG, PNG, WebP) directly from the picker for seamless asset insertion in later steps.
+- **Media Library Management (`frontend/src/pages/admin/AdminMedia.tsx`):**
+  - Connected to `GET /api/admin/media`, rendering all seeded and uploaded assets with origin badges.
+  - Tag filter navigation (`all`, `box`, `interior`, `bathroom`, `cover`, `site`, `staircase`, `plans`, `uploads`).
+  - Drag-and-drop upload zone calling `POST /api/admin/media` with multipart payload.
+  - Quick actions per media card: copy URL with clipboard feedback, full-resolution preview modal, and delete confirmation calling `DELETE /api/admin/media/:id`.
+- **Newsletter Subscribers List (`frontend/src/pages/admin/AdminSubscribers.tsx`):**
+  - Read-only table connected to `GET /api/admin/subscribers` displaying subscriber email and signup timestamp.
+  - Search filter by email address, total subscriber counter, and "Copy All Email Addresses" helper button.
+- **Routing Integration (`frontend/src/App.tsx`):**
+  - Mounted `/admin/media` and `/admin/subscribers` as lazy-loaded routes under `<AdminRouteGuard>`.
+- **Verification:**
+  - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
+  - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.

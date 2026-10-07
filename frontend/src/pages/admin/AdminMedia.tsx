@@ -1,0 +1,450 @@
+import { useState, useEffect, useRef, type ChangeEvent, type DragEvent } from "react"
+import {
+  getAdminMedia,
+  uploadAdminMedia,
+  deleteAdminMedia,
+  type AdminMediaItem,
+} from "@/api/admin"
+import {
+  Image as ImageIcon,
+  Upload,
+  Search,
+  Trash2,
+  Copy,
+  Check,
+  Filter,
+  AlertTriangle,
+  Loader2,
+  X,
+  ExternalLink,
+} from "lucide-react"
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024 // 5 MB
+
+export function AdminMedia() {
+  const [mediaList, setMediaList] = useState<AdminMediaItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState("")
+  const [selectedTag, setSelectedTag] = useState("all")
+
+  // Upload state
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [dragActive, setDragActive] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Copy feedback
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null)
+
+  // Delete modal state
+  const [deleteTarget, setDeleteTarget] = useState<AdminMediaItem | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  // Full view modal
+  const [previewItem, setPreviewItem] = useState<AdminMediaItem | null>(null)
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      try {
+        const items = await getAdminMedia()
+        if (!ignore) {
+          setMediaList(items)
+        }
+      } catch {
+        // Silently catch
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  async function handleFileUpload(file: File) {
+    setUploadError(null)
+    if (file.size > MAX_FILE_BYTES) {
+      setUploadError("File is too large. Maximum size is 5 MB.")
+      return
+    }
+
+    const ext = file.name.split(".").pop()?.toLowerCase()
+    if (!["jpg", "jpeg", "png", "webp"].includes(ext || "")) {
+      setUploadError("Invalid image type. Only JPEG, PNG, and WebP are allowed.")
+      return
+    }
+
+    setUploading(true)
+    try {
+      const created = await uploadAdminMedia(file, "uploads")
+      setMediaList((prev) => [created, ...prev])
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed")
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    if (e.target.files && e.target.files[0]) {
+      handleFileUpload(e.target.files[0])
+    }
+  }
+
+  function handleDrag(e: DragEvent) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true)
+    } else if (e.type === "dragleave") {
+      setDragActive(false)
+    }
+  }
+
+  function handleDrop(e: DragEvent) {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileUpload(e.dataTransfer.files[0])
+    }
+  }
+
+  function handleCopy(url: string) {
+    navigator.clipboard.writeText(url)
+    setCopiedUrl(url)
+    setTimeout(() => setCopiedUrl(null), 2000)
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    const id = deleteTarget._id || deleteTarget.id
+    setDeleting(true)
+    try {
+      await deleteAdminMedia(id)
+      setMediaList((prev) => prev.filter((m) => (m._id || m.id) !== id))
+      if (previewItem && (previewItem._id === id || previewItem.id === id)) {
+        setPreviewItem(null)
+      }
+      setDeleteTarget(null)
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to delete media item")
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  // Tags list
+  const allTags = Array.from(
+    new Set(mediaList.flatMap((item) => item.tags || [])),
+  ).filter(Boolean)
+
+  const filteredMedia = mediaList.filter((item) => {
+    const matchesSearch =
+      !search ||
+      item.url.toLowerCase().includes(search.toLowerCase()) ||
+      item.alt?.toLowerCase().includes(search.toLowerCase())
+    const matchesTag =
+      selectedTag === "all" || (item.tags && item.tags.includes(selectedTag))
+    return matchesSearch && matchesTag
+  })
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-light tracking-wide text-stone-100">
+            Media Library
+          </h1>
+          <p className="mt-1 text-xs text-stone-400">
+            Manage floorplans, architectural renderings, and site photography
+          </p>
+        </div>
+
+        {/* Upload Trigger */}
+        <div className="flex items-center gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-stone-950 transition hover:bg-amber-400 disabled:opacity-50"
+          >
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            <span>{uploading ? "Uploading..." : "Upload Images"}</span>
+          </button>
+        </div>
+      </div>
+
+      {uploadError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-red-400" />
+          <span>{uploadError}</span>
+        </div>
+      )}
+
+      {/* Drag & Drop Zone */}
+      <div
+        onDragEnter={handleDrag}
+        onDragLeave={handleDrag}
+        onDragOver={handleDrag}
+        onDrop={handleDrop}
+        onClick={() => fileInputRef.current?.click()}
+        className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
+          dragActive
+            ? "border-amber-500 bg-amber-500/10"
+            : "border-stone-800 bg-stone-900/30 hover:border-stone-700 hover:bg-stone-900/50"
+        }`}
+      >
+        <Upload className="mx-auto h-8 w-8 text-stone-500" />
+        <p className="mt-2 text-xs font-medium text-stone-300">
+          Drag and drop images here, or click to browse
+        </p>
+        <p className="mt-1 text-[11px] text-stone-500">
+          Supports JPEG, PNG, and WebP up to 5 MB each
+        </p>
+      </div>
+
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col gap-3 rounded-xl border border-stone-800 bg-stone-900/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Search */}
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-stone-500" />
+          <input
+            type="text"
+            placeholder="Search by alt or URL..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-lg border border-stone-800 bg-stone-900 py-1.5 pr-3 pl-8 text-xs text-stone-200 placeholder-stone-500 focus:border-amber-500 focus:outline-none"
+          />
+        </div>
+
+        {/* Tags */}
+        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1 text-[11px] text-stone-500">
+            <Filter className="h-3 w-3" />
+            <span>Tags:</span>
+          </div>
+          <button
+            onClick={() => setSelectedTag("all")}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              selectedTag === "all"
+                ? "bg-amber-500 text-stone-950 font-semibold"
+                : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
+            }`}
+          >
+            All ({mediaList.length})
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition ${
+                selectedTag === tag
+                  ? "bg-amber-500 text-stone-950 font-semibold"
+                  : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
+              }`}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Grid of Images */}
+      {loading ? (
+        <div className="flex items-center justify-center py-20 text-xs text-stone-500">
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
+            <span>Loading media library...</span>
+          </div>
+        </div>
+      ) : filteredMedia.length === 0 ? (
+        <div className="rounded-xl border border-stone-800 bg-stone-900/30 py-16 text-center text-xs text-stone-500">
+          <ImageIcon className="mx-auto mb-2 h-10 w-10 text-stone-600" />
+          <p>No media files match your filter.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {filteredMedia.map((item) => (
+            <div
+              key={item._id || item.id}
+              className="group relative flex flex-col overflow-hidden rounded-xl border border-stone-800 bg-stone-900/50 shadow transition hover:border-stone-700 hover:shadow-lg"
+            >
+              {/* Image Thumbnail */}
+              <div
+                onClick={() => setPreviewItem(item)}
+                className="relative aspect-4/3 cursor-pointer overflow-hidden bg-stone-950"
+              >
+                <img
+                  src={item.url}
+                  alt={item.alt || "Media"}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  loading="lazy"
+                />
+
+                {/* Origin tag */}
+                <span
+                  className={`absolute top-2 left-2 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                    item.origin === "seeded"
+                      ? "bg-stone-900/80 text-stone-400"
+                      : "bg-amber-500/90 text-stone-950"
+                  }`}
+                >
+                  {item.origin || "local"}
+                </span>
+              </div>
+
+              {/* Metadata and Actions */}
+              <div className="flex flex-1 flex-col justify-between p-2.5 text-[11px]">
+                <p className="truncate font-medium text-stone-200" title={item.alt || item.url}>
+                  {item.alt || item.url.split("/").pop()}
+                </p>
+
+                <div className="mt-2 flex items-center justify-between border-t border-stone-800/60 pt-2">
+                  <button
+                    onClick={() => handleCopy(item.url)}
+                    className="flex items-center gap-1 text-stone-400 hover:text-stone-200"
+                    title="Copy URL"
+                  >
+                    {copiedUrl === item.url ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-400" />
+                        <span className="text-[10px] text-emerald-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span className="text-[10px]">Copy URL</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setDeleteTarget(item)}
+                    className="p-1 text-stone-500 hover:text-red-400"
+                    title="Delete image"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Full Preview Modal ── */}
+      {previewItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={() => setPreviewItem(null)}
+            className="absolute inset-0 bg-black/80 backdrop-blur-xs"
+          />
+          <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-800 px-5 py-3">
+              <span className="truncate text-xs font-medium text-stone-200">
+                {previewItem.alt || previewItem.url}
+              </span>
+              <button
+                onClick={() => setPreviewItem(null)}
+                className="text-stone-400 hover:text-stone-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 items-center justify-center overflow-hidden bg-black/40 p-4">
+              <img
+                src={previewItem.url}
+                alt={previewItem.alt || "Preview"}
+                className="max-h-[60vh] max-w-full rounded-lg object-contain"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-800 bg-stone-900/60 p-4 text-xs">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] text-stone-400">{previewItem.url}</span>
+                <button
+                  onClick={() => handleCopy(previewItem.url)}
+                  className="flex items-center gap-1 rounded bg-stone-800 px-2.5 py-1 text-stone-200 hover:bg-stone-700"
+                >
+                  <Copy className="h-3 w-3" />
+                  <span>{copiedUrl === previewItem.url ? "Copied" : "Copy Path"}</span>
+                </button>
+                <a
+                  href={previewItem.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1 text-amber-400 hover:underline"
+                >
+                  <span>Open Full</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+
+              <button
+                onClick={() => {
+                  setDeleteTarget(previewItem)
+                }}
+                className="flex items-center gap-1 rounded border border-red-900/40 bg-red-950/20 px-3 py-1 text-xs text-red-400 hover:bg-red-950/40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirmation Modal ── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={() => setDeleteTarget(null)}
+            className="absolute inset-0 bg-black/75 backdrop-blur-xs"
+          />
+          <div className="relative w-full max-w-sm rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-2xl">
+            <div className="flex items-center gap-3 text-red-400">
+              <AlertTriangle className="h-5 w-5" />
+              <h3 className="font-serif text-lg font-light text-stone-100">
+                Delete Image
+              </h3>
+            </div>
+            <p className="mt-2 text-xs text-stone-400">
+              Are you sure you want to delete this media item? It will be removed from the library and unlinked from local disk storage.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg border border-stone-800 px-3.5 py-1.5 text-xs text-stone-400 hover:bg-stone-800 hover:text-stone-200"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={deleting}
+                onClick={handleDelete}
+                className="rounded-lg bg-red-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+export default AdminMedia
