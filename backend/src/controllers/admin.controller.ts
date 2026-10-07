@@ -33,7 +33,7 @@ export async function updateAdminSettings(req: Request, res: Response): Promise<
 // ── Pages ────────────────────────────────────────────────────────────────────
 
 export async function listAdminPages(_req: Request, res: Response): Promise<void> {
-  const pages = await Page.find({}, { slug: 1, title: 1, status: 1, updatedAt: 1 })
+  const pages = await Page.find({}, { slug: 1, title: 1, status: 1, updatedAt: 1, sections: 1 })
     .sort({ slug: 1 })
     .lean()
   res.json(stripIds(pages))

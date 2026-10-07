@@ -20,6 +20,8 @@ export class AdminApiError extends Error {
   }
 }
 
+import type { Page } from "@/types"
+
 // Session expired event dispatched when any admin call hits a 401
 export const AUTH_EXPIRED_EVENT = "readycube:auth:expired"
 
@@ -188,21 +190,22 @@ export interface AdminPageListItem {
   title: string
   status: "draft" | "published"
   updatedAt?: string
+  sections?: Array<{ id: string; type: string; visible?: boolean; order?: number }>
 }
 
 export async function getAdminPages(): Promise<AdminPageListItem[]> {
   return adminFetch<AdminPageListItem[]>("/admin/pages")
 }
 
-export async function getAdminPage(slug: string): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>(`/admin/pages/${slug}`)
+export async function getAdminPage(slug: string): Promise<Page> {
+  return adminFetch<Page>(`/admin/pages/${slug}`)
 }
 
 export async function updateAdminPage(
   slug: string,
-  data: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>(`/admin/pages/${slug}`, {
+  data: Partial<Page> | Record<string, unknown>,
+): Promise<Page> {
+  return adminFetch<Page>(`/admin/pages/${slug}`, {
     method: "PUT",
     body: JSON.stringify(data),
   })

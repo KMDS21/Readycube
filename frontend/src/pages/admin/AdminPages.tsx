@@ -1,0 +1,1420 @@
+import { useState, useEffect, useRef } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import {
+  getAdminPages,
+  getAdminPage,
+  updateAdminPage,
+  type AdminPageListItem,
+} from "@/api/admin"
+import { MediaPicker, type SelectedImage } from "@/components/admin/MediaPicker"
+import type { Page, Section, Seo } from "@/types"
+import {
+  FileText,
+  Eye,
+  EyeOff,
+  ChevronUp,
+  ChevronDown,
+  Edit2,
+  Save,
+  RotateCcw,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Loader2,
+  ExternalLink,
+  Search,
+  ArrowLeft,
+  Sliders,
+  Layers,
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+  ChevronRight,
+  Code,
+  Link as LinkIcon,
+} from "lucide-react"
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatKeyLabel(key: string): string {
+  // convert camelCase to Title Case (e.g. quoteBar -> Quote Bar)
+  const result = key.replace(/([A-Z])/g, " $1")
+  return result.charAt(0).toUpperCase() + result.slice(1)
+}
+
+function isImageAsset(val: unknown): val is { url: string; alt?: string } {
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    !Array.isArray(val) &&
+    "url" in val &&
+    typeof (val as { url: unknown }).url === "string"
+  )
+}
+
+function isLinkObject(val: unknown): val is { label: string; path: string } {
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    !Array.isArray(val) &&
+    "label" in val &&
+    "path" in val &&
+    typeof (val as { label: unknown }).label === "string" &&
+    typeof (val as { path: unknown }).path === "string"
+  )
+}
+
+// ── Generic Field Editor ─────────────────────────────────────────────────────
+
+interface FieldEditorProps {
+  propKey: string
+  value: unknown
+  onChange: (newVal: unknown) => void
+  onPickImage: (callback: (img: SelectedImage) => void) => void
+}
+
+function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps) {
+  const label = formatKeyLabel(propKey)
+
+  // 1. Image Object ({ url, alt })
+  if (isImageAsset(value)) {
+    return (
+      <div className="rounded-lg border border-white/10 bg-navy-950/60 p-3.5 space-y-3">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-gold flex items-center gap-1.5">
+            <ImageIcon className="h-3.5 w-3.5" />
+            {label}
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              onPickImage((selected) => {
+                onChange({
+                  ...value,
+                  url: selected.url,
+                  alt: selected.alt || value.alt || "",
+                })
+              })
+            }}
+            className="inline-flex items-center gap-1 rounded bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold hover:bg-gold/25 transition-colors"
+          >
+            <ImageIcon className="h-3 w-3" />
+            Pick from Media
+          </button>
+        </div>
+
+        <div className="flex gap-3 items-start">
+          {value.url ? (
+            <div className="h-16 w-24 shrink-0 overflow-hidden rounded border border-white/10 bg-navy-900">
+              <img
+                src={value.url}
+                alt={value.alt || ""}
+                className="h-full w-full object-cover"
+                onError={(e) => {
+                  ;(e.target as HTMLImageElement).src = ""
+                }}
+              />
+            </div>
+          ) : (
+            <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded border border-dashed border-white/15 bg-navy-900 text-xs text-slate-500">
+              No image
+            </div>
+          )}
+
+          <div className="flex-1 space-y-2">
+            <div>
+              <span className="block text-[11px] text-slate-400 mb-0.5">Image URL</span>
+              <input
+                type="text"
+                value={value.url || ""}
+                onChange={(e) => onChange({ ...value, url: e.target.value })}
+                placeholder="/images/..."
+                className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+              />
+            </div>
+            <div>
+              <span className="block text-[11px] text-slate-400 mb-0.5">Alt text</span>
+              <input
+                type="text"
+                value={value.alt || ""}
+                onChange={(e) => onChange({ ...value, alt: e.target.value })}
+                placeholder="Descriptive text for accessibility"
+                className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 2. Link / CTA Object ({ label, path })
+  if (isLinkObject(value)) {
+    return (
+      <div className="rounded-lg border border-white/10 bg-navy-950/60 p-3 space-y-2">
+        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <LinkIcon className="h-3.5 w-3.5 text-gold" />
+          {label}
+        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <span className="block text-[11px] text-slate-400 mb-0.5">Button Label</span>
+            <input
+              type="text"
+              value={value.label || ""}
+              onChange={(e) => onChange({ ...value, label: e.target.value })}
+              className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+            />
+          </div>
+          <div>
+            <span className="block text-[11px] text-slate-400 mb-0.5">Target Path</span>
+            <input
+              type="text"
+              value={value.path || ""}
+              onChange={(e) => onChange({ ...value, path: e.target.value })}
+              placeholder="/services, /contact, etc."
+              className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 3. Array of Primitives (e.g. chips: string[], facts: string[], bullets: string[])
+  if (Array.isArray(value) && (value.length === 0 || typeof value[0] === "string")) {
+    const stringList = (value as string[]) || []
+    return (
+      <div className="rounded-lg border border-white/10 bg-navy-950/40 p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            {label} ({stringList.length})
+          </label>
+          <button
+            type="button"
+            onClick={() => onChange([...stringList, ""])}
+            className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-light transition-colors"
+          >
+            <Plus className="h-3 w-3" />
+            Add item
+          </button>
+        </div>
+
+        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+          {stringList.map((item, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={item}
+                onChange={(e) => {
+                  const updated = [...stringList]
+                  updated[idx] = e.target.value
+                  onChange(updated)
+                }}
+                className="flex-1 rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = stringList.filter((_, i) => i !== idx)
+                  onChange(updated)
+                }}
+                className="rounded p-1 text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                title="Remove item"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+          {stringList.length === 0 && (
+            <p className="text-xs text-slate-500 italic py-1">No items</p>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // 4. Array of Objects (e.g. cards: [...], steps: [...], items: [...], photos: [...])
+  if (Array.isArray(value) && value.length > 0 && typeof value[0] === "object") {
+    const objectList = (value as Record<string, unknown>[]) || []
+    return (
+      <div className="rounded-lg border border-white/10 bg-navy-950/40 p-3 space-y-3">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-gold">
+            {label} ({objectList.length} items)
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              // Clone structure of first item with blank values
+              const template = objectList[0] || {}
+              const blank: Record<string, unknown> = {}
+              for (const k of Object.keys(template)) {
+                if (typeof template[k] === "string") blank[k] = ""
+                else if (typeof template[k] === "number") blank[k] = 0
+                else if (typeof template[k] === "boolean") blank[k] = false
+                else if (Array.isArray(template[k])) blank[k] = []
+                else if (isImageAsset(template[k])) blank[k] = { url: "", alt: "" }
+                else if (isLinkObject(template[k])) blank[k] = { label: "", path: "" }
+                else blank[k] = null
+              }
+              onChange([...objectList, blank])
+            }}
+            className="inline-flex items-center gap-1 rounded bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold hover:bg-gold/25 transition-colors"
+          >
+            <Plus className="h-3 w-3" />
+            Add {label.slice(0, -1) || "Item"}
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {objectList.map((item, itemIdx) => {
+            const itemTitle =
+              (item.title as string) ||
+              (item.name as string) ||
+              (item.label as string) ||
+              (item.slug as string) ||
+              `Item #${itemIdx + 1}`
+
+            return (
+              <div
+                key={itemIdx}
+                className="rounded-lg border border-white/10 bg-navy-900/80 p-3 space-y-2.5"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                  <span className="text-xs font-medium text-slate-200">
+                    #{itemIdx + 1}: {itemTitle}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated = objectList.filter((_, i) => i !== itemIdx)
+                      onChange(updated)
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 transition-colors"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Remove
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {Object.entries(item).map(([subKey, subVal]) => (
+                    <FieldEditor
+                      key={subKey}
+                      propKey={subKey}
+                      value={subVal}
+                      onChange={(newSubVal) => {
+                        const updated = [...objectList]
+                        updated[itemIdx] = { ...item, [subKey]: newSubVal }
+                        onChange(updated)
+                      }}
+                      onPickImage={onPickImage}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  // 5. Nested Generic Object (e.g. quoteBar)
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>
+    return (
+      <div className="rounded-lg border border-white/10 bg-navy-950/60 p-3 space-y-2.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          {label}
+        </label>
+        <div className="space-y-2 border-l-2 border-gold/30 pl-3">
+          {Object.entries(obj).map(([subKey, subVal]) => (
+            <FieldEditor
+              key={subKey}
+              propKey={subKey}
+              value={subVal}
+              onChange={(newSubVal) => {
+                onChange({ ...obj, [subKey]: newSubVal })
+              }}
+              onPickImage={onPickImage}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  // 6. Boolean
+  if (typeof value === "boolean") {
+    return (
+      <label className="flex items-center gap-2 cursor-pointer py-1">
+        <input
+          type="checkbox"
+          checked={value}
+          onChange={(e) => onChange(e.target.checked)}
+          className="h-4 w-4 rounded border-white/20 bg-navy-900 text-gold focus:ring-gold"
+        />
+        <span className="text-xs font-medium text-slate-300">{label}</span>
+      </label>
+    )
+  }
+
+  // 7. Number
+  if (typeof value === "number") {
+    return (
+      <div>
+        <label className="block text-xs font-medium text-slate-400 mb-1">{label}</label>
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="w-full rounded border border-white/10 bg-navy-900 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+        />
+      </div>
+    )
+  }
+
+  // 8. String (Detect Image URL vs Long Text / HTML vs Short Text)
+  const strVal = String(value ?? "")
+  const isImageKey =
+    /image|photo|poster|thumbnail|ogimage/i.test(propKey) &&
+    !propKey.toLowerCase().includes("side")
+  const isLongText =
+    /text|content|body|description|summary|html|quote|subtitle|bio/i.test(propKey) ||
+    strVal.length > 80
+  const isHtml = propKey.toLowerCase() === "html"
+
+  if (isImageKey) {
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-medium text-slate-400">{label}</label>
+          <button
+            type="button"
+            onClick={() => {
+              onPickImage((selected) => onChange(selected.url))
+            }}
+            className="text-[11px] text-gold hover:text-gold-light inline-flex items-center gap-1"
+          >
+            <ImageIcon className="h-3 w-3" />
+            Pick Media
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          {strVal ? (
+            <img
+              src={strVal}
+              alt=""
+              className="h-8 w-12 rounded object-cover border border-white/10 shrink-0"
+            />
+          ) : null}
+          <input
+            type="text"
+            value={strVal}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="/images/..."
+            className="flex-1 rounded border border-white/10 bg-navy-900 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (isLongText) {
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-xs font-medium text-slate-400 flex items-center gap-1">
+            {isHtml && <Code className="h-3 w-3 text-gold" />}
+            {label}
+          </label>
+          {isHtml && <span className="text-[10px] text-slate-500">HTML supported</span>}
+        </div>
+        <textarea
+          rows={isHtml ? 5 : 3}
+          value={strVal}
+          onChange={(e) => onChange(e.target.value)}
+          className={`w-full rounded border border-white/10 bg-navy-900 px-3 py-2 text-xs text-white focus:border-gold focus:outline-none ${
+            isHtml ? "font-mono text-[11px] text-slate-200" : ""
+          }`}
+        />
+      </div>
+    )
+  }
+
+  // Default short text
+  return (
+    <div>
+      <label className="block text-xs font-medium text-slate-400 mb-1">{label}</label>
+      <input
+        type="text"
+        value={strVal}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded border border-white/10 bg-navy-900 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+      />
+    </div>
+  )
+}
+
+// ── Main AdminPages Component ────────────────────────────────────────────────
+
+export function AdminPages() {
+  const queryClient = useQueryClient()
+
+  // Pages list state
+  const [pages, setPages] = useState<AdminPageListItem[]>([])
+  const [loadingList, setLoadingList] = useState(true)
+  const [search, setSearch] = useState("")
+
+  // Active page editing state
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const [activePage, setActivePage] = useState<Page | null>(null)
+  const [originalPage, setOriginalPage] = useState<Page | null>(null)
+  const [loadingPage, setLoadingPage] = useState(false)
+
+  // Expanded sections accordion state
+  const [expandedSectionIds, setExpandedSectionIds] = useState<Set<string>>(new Set())
+  const [seoExpanded, setSeoExpanded] = useState(false)
+
+  // Status & notifications
+  const [saving, setSaving] = useState(false)
+  const [saveSuccess, setSaveSuccess] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  // Discard / Unsaved warning state
+  const [confirmLeaveSlug, setConfirmLeaveSlug] = useState<string | null>(null)
+
+  // MediaPicker state
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false)
+  const mediaCallbackRef = useRef<((img: SelectedImage) => void) | null>(null)
+
+  // 1. Load pages list
+  const loadPagesList = async () => {
+    try {
+      setLoadingList(true)
+      const data = await getAdminPages()
+      setPages(data)
+    } catch (err) {
+      console.error("Failed to load admin pages list:", err)
+    } finally {
+      setLoadingList(false)
+    }
+  }
+
+  useEffect(() => {
+    let mounted = true
+    async function init() {
+      try {
+        const data = await getAdminPages()
+        if (mounted) setPages(data)
+      } catch (err) {
+        console.error("Failed to load admin pages list:", err)
+      } finally {
+        if (mounted) setLoadingList(false)
+      }
+    }
+    init()
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  // 2. Select page for editing
+  const selectPage = async (slug: string) => {
+    try {
+      setLoadingPage(true)
+      setSaveError(null)
+      setSaveSuccess(false)
+      setSelectedSlug(slug)
+
+      const pageData = await getAdminPage(slug)
+      // Sort sections by order
+      const sortedSections = [...(pageData.sections || [])].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0),
+      )
+      const fullPage: Page = {
+        ...pageData,
+        sections: sortedSections,
+      }
+      setActivePage(fullPage)
+      setOriginalPage(JSON.parse(JSON.stringify(fullPage)))
+      // Expand first section by default
+      if (sortedSections.length > 0) {
+        setExpandedSectionIds(new Set([sortedSections[0].id]))
+      }
+    } catch (err) {
+      console.error("Failed to load page details:", err)
+      setSaveError(err instanceof Error ? err.message : "Failed to load page")
+    } finally {
+      setLoadingPage(false)
+    }
+  }
+
+  // Detect unsaved changes
+  const isDirty =
+    activePage && originalPage
+      ? JSON.stringify(activePage) !== JSON.stringify(originalPage)
+      : false
+
+  // Handle back to list
+  const handleBackToList = () => {
+    if (isDirty) {
+      setConfirmLeaveSlug("__LIST__")
+    } else {
+      setSelectedSlug(null)
+      setActivePage(null)
+      setOriginalPage(null)
+    }
+  }
+
+  // Handle switching pages
+  const handleRequestSwitchPage = (slug: string) => {
+    if (isDirty) {
+      setConfirmLeaveSlug(slug)
+    } else {
+      selectPage(slug)
+    }
+  }
+
+  // Confirm leave
+  const confirmLeave = () => {
+    const nextSlug = confirmLeaveSlug
+    setConfirmLeaveSlug(null)
+    if (nextSlug === "__LIST__" || !nextSlug) {
+      setSelectedSlug(null)
+      setActivePage(null)
+      setOriginalPage(null)
+    } else {
+      selectPage(nextSlug)
+    }
+  }
+
+  // Discard changes
+  const handleDiscard = () => {
+    if (originalPage) {
+      setActivePage(JSON.parse(JSON.stringify(originalPage)))
+      setSaveError(null)
+      setSaveSuccess(false)
+    }
+  }
+
+  // Save changes
+  const handleSave = async () => {
+    if (!activePage || !selectedSlug) return
+    try {
+      setSaving(true)
+      setSaveError(null)
+      setSaveSuccess(false)
+
+      const updated = await updateAdminPage(selectedSlug, {
+        title: activePage.title,
+        seo: activePage.seo,
+        sections: activePage.sections,
+        status: activePage.status,
+      })
+
+      // Invalidate frontend cache for this page and pages list
+      await queryClient.invalidateQueries({ queryKey: ["page", selectedSlug] })
+      await queryClient.invalidateQueries({ queryKey: ["pages"] })
+
+      // Update state with saved document
+      const sortedSections = [...(updated.sections || [])].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0),
+      )
+      const fresh: Page = {
+        ...updated,
+        sections: sortedSections,
+      }
+      setActivePage(fresh)
+      setOriginalPage(JSON.parse(JSON.stringify(fresh)))
+      setSaveSuccess(true)
+
+      // Refresh pages list in background
+      loadPagesList()
+
+      setTimeout(() => setSaveSuccess(false), 4000)
+    } catch (err) {
+      console.error("Failed to save page:", err)
+      setSaveError(err instanceof Error ? err.message : "Failed to save page")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Section operations
+  const toggleSectionVisibility = (sectionId: string) => {
+    if (!activePage) return
+    setActivePage({
+      ...activePage,
+      sections: activePage.sections.map((s) =>
+        s.id === sectionId ? { ...s, visible: !s.visible } : s,
+      ),
+    })
+  }
+
+  const moveSection = (index: number, direction: "up" | "down") => {
+    if (!activePage) return
+    const targetIndex = direction === "up" ? index - 1 : index + 1
+    if (targetIndex < 0 || targetIndex >= activePage.sections.length) return
+
+    const newSections = [...activePage.sections]
+    const temp = newSections[index]
+    newSections[index] = newSections[targetIndex]
+    newSections[targetIndex] = temp
+
+    // Reassign order sequential values
+    const ordered = newSections.map((s, idx) => ({ ...s, order: idx + 1 }))
+    setActivePage({ ...activePage, sections: ordered })
+  }
+
+  const updateSectionProps = (sectionId: string, newProps: Record<string, unknown>) => {
+    if (!activePage) return
+    setActivePage({
+      ...activePage,
+      sections: activePage.sections.map((s) =>
+        s.id === sectionId ? { ...s, props: newProps } : s,
+      ),
+    })
+  }
+
+  const toggleSectionAccordion = (sectionId: string) => {
+    const next = new Set(expandedSectionIds)
+    if (next.has(sectionId)) {
+      next.delete(sectionId)
+    } else {
+      next.add(sectionId)
+    }
+    setExpandedSectionIds(next)
+  }
+
+  const expandAllSections = () => {
+    if (!activePage) return
+    setExpandedSectionIds(new Set(activePage.sections.map((s) => s.id)))
+  }
+
+  const collapseAllSections = () => {
+    setExpandedSectionIds(new Set())
+  }
+
+  // Media picker helper
+  const handleOpenMediaPicker = (cb: (img: SelectedImage) => void) => {
+    mediaCallbackRef.current = cb
+    setMediaPickerOpen(true)
+  }
+
+  const handleMediaSelected = (img: SelectedImage) => {
+    if (mediaCallbackRef.current) {
+      mediaCallbackRef.current(img)
+      mediaCallbackRef.current = null
+    }
+    setMediaPickerOpen(false)
+  }
+
+  // Filtered pages list for view
+  const filteredPages = pages.filter(
+    (p) =>
+      p.title.toLowerCase().includes(search.toLowerCase()) ||
+      p.slug.toLowerCase().includes(search.toLowerCase()),
+  )
+
+  return (
+    <div className="space-y-6 pb-20">
+      {/* ── Breadcrumb & Global Header ── */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-5">
+        <div>
+          {selectedSlug && activePage ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleBackToList}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Pages
+              </button>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
+              <h1 className="font-heading text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                <select
+                  value={activePage.slug}
+                  onChange={(e) => handleRequestSwitchPage(e.target.value)}
+                  className="rounded bg-navy-800 border border-white/10 px-2 py-0.5 text-xs font-mono text-gold focus:border-gold focus:outline-none cursor-pointer"
+                  title="Switch to another page"
+                >
+                  {pages.map((p) => (
+                    <option key={p.slug} value={p.slug} className="bg-navy-950 text-white font-sans">
+                      {p.title} (/{p.slug})
+                    </option>
+                  ))}
+                </select>
+              </h1>
+            </div>
+          ) : (
+            <div>
+              <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
+                Pages Editor
+              </h1>
+              <p className="mt-1 text-sm text-slate-400">
+                Manage structure, section order, visibility, and content across all 8
+                ReadyCube pages.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Header Right Actions */}
+        {selectedSlug && activePage && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isDirty && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-medium text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                Unsaved changes
+              </span>
+            )}
+
+            <a
+              href={activePage.slug === "home" ? "/" : `/${activePage.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View Live Page
+            </a>
+
+            {isDirty && (
+              <button
+                type="button"
+                onClick={handleDiscard}
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Discard
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/10 hover:bg-gold-light disabled:opacity-50 transition-all"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  Save Changes
+                </>
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Notifications */}
+      {saveSuccess && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs text-emerald-300 animate-fadeIn">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <span>Page saved successfully! Changes are live on the public site.</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/15 p-3 text-xs text-red-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      {/* ────────────────────────────────────────────────────────────────────── */}
+      {/* VIEW A: PAGES LIST TABLE                                               */}
+      {/* ────────────────────────────────────────────────────────────────────── */}
+      {!selectedSlug && (
+        <div className="space-y-4">
+          {/* Search bar */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="relative max-w-sm flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search page name or slug..."
+                className="w-full rounded-lg border border-white/10 bg-navy-900/80 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-gold focus:outline-none"
+              />
+            </div>
+            <span className="text-xs text-slate-400">
+              Showing {filteredPages.length} of {pages.length} pages
+            </span>
+          </div>
+
+          {/* Table Container */}
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-navy-900/60 shadow-xl backdrop-blur-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/10 bg-navy-950/60 text-slate-400 font-semibold uppercase tracking-wider">
+                    <th className="px-5 py-3.5">Page Title</th>
+                    <th className="px-5 py-3.5">URL Slug</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Sections</th>
+                    <th className="px-5 py-3.5">Last Updated</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {loadingList ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
+                        <span className="mt-2 block text-xs">Loading pages...</span>
+                      </td>
+                    </tr>
+                  ) : filteredPages.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                        No pages match your search.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredPages.map((page) => {
+                      const sectionCount = page.sections?.length ?? 0
+                      const visibleCount =
+                        page.sections?.filter((s) => s.visible !== false).length ?? 0
+
+                      return (
+                        <tr
+                          key={page.slug}
+                          className="hover:bg-white/[0.02] transition-colors group cursor-pointer"
+                          onClick={() => selectPage(page.slug)}
+                        >
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-2.5 font-medium text-white">
+                              <FileText className="h-4 w-4 text-gold shrink-0" />
+                              <span className="group-hover:text-gold transition-colors font-semibold">
+                                {page.title}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 font-mono text-slate-300">
+                            /{page.slug}
+                          </td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                                page.status === "published"
+                                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                  : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  page.status === "published"
+                                    ? "bg-emerald-400"
+                                    : "bg-amber-400"
+                                }`}
+                              />
+                              {page.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4 text-slate-300">
+                            <div className="flex items-center gap-1.5">
+                              <Layers className="h-3.5 w-3.5 text-slate-400" />
+                              <span>{sectionCount} sections</span>
+                              {sectionCount > 0 && (
+                                <span className="text-[10px] text-slate-500">
+                                  ({visibleCount} visible)
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 text-slate-400">
+                            {page.updatedAt
+                              ? new Date(page.updatedAt).toLocaleDateString(undefined, {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                })
+                              : "—"}
+                          </td>
+                          <td className="px-5 py-4 text-right">
+                            <div
+                              className="flex items-center justify-end gap-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <a
+                                href={page.slug === "home" ? "/" : `/${page.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded p-1.5 text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                                title="Open live page"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => selectPage(page.slug)}
+                                className="inline-flex items-center gap-1 rounded bg-navy-800 border border-white/10 px-2.5 py-1 text-xs font-medium text-gold hover:bg-gold hover:text-navy transition-all"
+                              >
+                                <Edit2 className="h-3 w-3" />
+                                Edit Sections
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ────────────────────────────────────────────────────────────────────── */}
+      {/* VIEW B: PAGE DETAIL & SECTIONS EDITOR                                  */}
+      {/* ────────────────────────────────────────────────────────────────────── */}
+      {selectedSlug && (
+        <div className="space-y-6">
+          {loadingPage || !activePage ? (
+            <div className="py-20 text-center text-slate-400">
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
+              <span className="mt-3 block text-sm">Loading page sections...</span>
+            </div>
+          ) : (
+            <>
+              {/* Quick Page Settings Card */}
+              <div className="rounded-xl border border-white/10 bg-navy-900/60 p-5 shadow-lg space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Page Title
+                      </span>
+                      <input
+                        type="text"
+                        value={activePage.title}
+                        onChange={(e) =>
+                          setActivePage({ ...activePage, title: e.target.value })
+                        }
+                        className="mt-1 rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-sm font-semibold text-white focus:border-gold focus:outline-none min-w-[240px]"
+                      />
+                    </div>
+
+                    <div>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Publish Status
+                      </span>
+                      <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-navy-950 p-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActivePage({ ...activePage, status: "published" })
+                          }
+                          className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                            activePage.status === "published"
+                              ? "bg-emerald-500/20 text-emerald-300 font-semibold"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          Published
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActivePage({ ...activePage, status: "draft" })
+                          }
+                          className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                            activePage.status === "draft"
+                              ? "bg-amber-500/20 text-amber-300 font-semibold"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          Draft
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSeoExpanded(!seoExpanded)}
+                    className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-light transition-colors"
+                  >
+                    <Sliders className="h-3.5 w-3.5" />
+                    {seoExpanded ? "Hide SEO Settings" : "Edit Page SEO & Metadata"}
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        seoExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Collapsible SEO Drawer */}
+                {seoExpanded && (
+                  <div className="border-t border-white/10 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fadeIn">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-300 mb-1">
+                        SEO Meta Title
+                      </label>
+                      <input
+                        type="text"
+                        value={activePage.seo?.title || ""}
+                        onChange={(e) =>
+                          setActivePage({
+                            ...activePage,
+                            seo: { ...activePage.seo, title: e.target.value } as Seo,
+                          })
+                        }
+                        placeholder={activePage.title}
+                        className="w-full rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-medium text-slate-300">
+                          OpenGraph Share Image
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleOpenMediaPicker((img) => {
+                              setActivePage({
+                                ...activePage,
+                                seo: { ...activePage.seo, ogImage: img.url } as Seo,
+                              })
+                            })
+                          }}
+                          className="text-[11px] text-gold hover:text-gold-light inline-flex items-center gap-1"
+                        >
+                          <ImageIcon className="h-3 w-3" />
+                          Pick Image
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {activePage.seo?.ogImage ? (
+                          <img
+                            src={activePage.seo.ogImage}
+                            alt=""
+                            className="h-8 w-12 rounded object-cover border border-white/10 shrink-0"
+                          />
+                        ) : null}
+                        <input
+                          type="text"
+                          value={activePage.seo?.ogImage || ""}
+                          onChange={(e) =>
+                            setActivePage({
+                              ...activePage,
+                              seo: { ...activePage.seo, ogImage: e.target.value } as Seo,
+                            })
+                          }
+                          placeholder="/images/..."
+                          className="flex-1 rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-medium text-slate-300 mb-1">
+                        SEO Meta Description
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={activePage.seo?.description || ""}
+                        onChange={(e) =>
+                          setActivePage({
+                            ...activePage,
+                            seo: {
+                              ...activePage.seo,
+                              description: e.target.value,
+                            } as Seo,
+                          })
+                        }
+                        placeholder="Search engine snippet summary..."
+                        className="w-full rounded-lg border border-white/10 bg-navy-950 px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sections Header Bar */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-heading text-lg font-semibold text-white">
+                    Page Sections
+                  </h2>
+                  <span className="rounded-full bg-navy-800 border border-white/10 px-2.5 py-0.5 text-xs text-gold">
+                    {activePage.sections.length} total
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={expandAllSections}
+                    className="text-xs text-slate-400 hover:text-white transition-colors"
+                  >
+                    Expand All
+                  </button>
+                  <span className="text-slate-600">|</span>
+                  <button
+                    type="button"
+                    onClick={collapseAllSections}
+                    className="text-xs text-slate-400 hover:text-white transition-colors"
+                  >
+                    Collapse All
+                  </button>
+                </div>
+              </div>
+
+              {/* Sections List */}
+              <div className="space-y-3">
+                {activePage.sections.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/15 bg-navy-900/30 p-12 text-center text-slate-400">
+                    <p className="text-sm">This page has no sections configured.</p>
+                  </div>
+                ) : (
+                  activePage.sections.map((section: Section, index: number) => {
+                    const isExpanded = expandedSectionIds.has(section.id)
+                    const isVisible = section.visible !== false
+
+                    return (
+                      <div
+                        key={section.id}
+                        className={`rounded-xl border transition-all ${
+                          isVisible
+                            ? "border-white/10 bg-navy-900/70"
+                            : "border-white/5 bg-navy-950/40 opacity-75"
+                        }`}
+                      >
+                        {/* Section Card Header */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
+                          {/* Left: Reorder buttons, order index, type badge, id badge */}
+                          <div className="flex items-center gap-2">
+                            {/* Reorder Buttons */}
+                            <div className="flex flex-col gap-0.5">
+                              <button
+                                type="button"
+                                disabled={index === 0}
+                                onClick={() => moveSection(index, "up")}
+                                className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
+                                title="Move up"
+                              >
+                                <ChevronUp className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={index === activePage.sections.length - 1}
+                                onClick={() => moveSection(index, "down")}
+                                className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
+                                title="Move down"
+                              >
+                                <ChevronDown className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+
+                            {/* Section Number */}
+                            <span className="flex h-6 w-6 items-center justify-center rounded bg-navy-950 border border-white/10 text-[11px] font-mono text-slate-400 font-bold">
+                              {index + 1}
+                            </span>
+
+                            {/* Section Type */}
+                            <span className="rounded bg-gold/15 border border-gold/30 px-2 py-0.5 text-xs font-semibold text-gold font-mono">
+                              {section.type}
+                            </span>
+
+                            {/* Section ID */}
+                            <span className="text-xs font-mono text-slate-400 hidden sm:inline">
+                              id: {section.id}
+                            </span>
+                          </div>
+
+                          {/* Right: Visibility Toggle & Expand Chevron */}
+                          <div className="flex items-center gap-2">
+                            {/* Visibility Toggle Button */}
+                            <button
+                              type="button"
+                              onClick={() => toggleSectionVisibility(section.id)}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                                isVisible
+                                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                                  : "border-slate-700 bg-navy-950 text-slate-400 hover:text-white"
+                              }`}
+                              title={isVisible ? "Click to hide" : "Click to show"}
+                            >
+                              {isVisible ? (
+                                <>
+                                  <Eye className="h-3.5 w-3.5 text-emerald-400" />
+                                  <span>Visible</span>
+                                </>
+                              ) : (
+                                <>
+                                  <EyeOff className="h-3.5 w-3.5 text-slate-500" />
+                                  <span>Hidden</span>
+                                </>
+                              )}
+                            </button>
+
+                            {/* Expand / Collapse Button */}
+                            <button
+                              type="button"
+                              onClick={() => toggleSectionAccordion(section.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-navy-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
+                            >
+                              {isExpanded ? "Collapse" : "Edit Props"}
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 transition-transform ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Section Card Body (Polymorphic Props Editor) */}
+                        {isExpanded && (
+                          <div className="border-t border-white/10 bg-navy-950/70 p-4 space-y-4 rounded-b-xl animate-fadeIn">
+                            <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                              <span className="text-xs font-mono text-slate-400">
+                                Section Configuration:{" "}
+                                <strong className="text-white">{section.type}</strong>
+                              </span>
+                              <span className="text-[11px] text-slate-500">
+                                {Object.keys(section.props || {}).length} properties
+                              </span>
+                            </div>
+
+                            {/* Props Grid / Fields */}
+                            <div className="space-y-3">
+                              {Object.entries(section.props || {}).map(
+                                ([propKey, propVal]) => (
+                                  <FieldEditor
+                                    key={propKey}
+                                    propKey={propKey}
+                                    value={propVal}
+                                    onChange={(newVal) => {
+                                      updateSectionProps(section.id, {
+                                        ...section.props,
+                                        [propKey]: newVal,
+                                      })
+                                    }}
+                                    onPickImage={handleOpenMediaPicker}
+                                  />
+                                ),
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+
+              {/* Floating Bottom Save Bar when dirty */}
+              {isDirty && (
+                <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-xl border border-amber-500/30 bg-navy-950/95 p-4 shadow-2xl backdrop-blur-md animate-fadeIn">
+                  <div className="flex items-center gap-2.5">
+                    <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0" />
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        You have unsaved changes on this page
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Changes are pending and not yet published to the live website.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDiscard}
+                      disabled={saving}
+                      className="rounded-lg border border-white/10 bg-navy-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
+                    >
+                      Discard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={saving}
+                      className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/15 hover:bg-gold-light disabled:opacity-50 transition-all"
+                    >
+                      {saving ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-3.5 w-3.5" />
+                          Save & Publish
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── Unsaved Changes Warning Modal ── */}
+      {confirmLeaveSlug && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fadeIn">
+          <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-navy-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-amber-400">
+              <AlertTriangle className="h-6 w-6 shrink-0" />
+              <h3 className="text-base font-bold text-white">Unsaved Changes</h3>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              You have modified sections or metadata on this page without saving. If you
+              leave now, your unsaved changes will be discarded.
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmLeaveSlug(null)}
+                className="rounded-lg border border-white/10 bg-navy-800 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
+              >
+                Keep Editing
+              </button>
+              <button
+                type="button"
+                onClick={confirmLeave}
+                className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-500 transition-colors"
+              >
+                Discard Changes & Leave
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Reusable MediaPicker Modal ── */}
+      <MediaPicker
+        isOpen={mediaPickerOpen}
+        onClose={() => {
+          setMediaPickerOpen(false)
+          mediaCallbackRef.current = null
+        }}
+        onSelect={handleMediaSelected}
+        pageContext={selectedSlug || "pages"}
+      />
+    </div>
+  )
+}
+
+export default AdminPages

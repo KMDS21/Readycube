@@ -286,3 +286,35 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Verification:**
   - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
   - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
+
+---
+
+## [2026-10-07 17:02] â€” Pages editor with polymorphic section renderer (Step 8f)
+
+- **Pages Management Overview (`frontend/src/pages/admin/AdminPages.tsx`):**
+  - Table view of all 8 system pages (`home`, `services`, `modular-units`, `projects`, `about`, `contact`, `privacy`, `terms`) with URL slug, published/draft status badge, section counts with visible counters, last updated timestamp, and live preview links.
+  - Quick search filter by page title and slug.
+- **Section Structure & Reordering:**
+  - Sequential section reordering using Move Up (`ChevronUp`) and Move Down (`ChevronDown`) controls with automatic sequential index reassignment.
+  - Quick visibility toggle per section (`Eye` / `EyeOff`) with immediate state reflection and dirty tracking.
+  - Expand/collapse section accordions with global "Expand All" and "Collapse All" triggers.
+- **Polymorphic Section Props Editor (`FieldEditor`):**
+  - Image assets (`{ url, alt }`) rendered as dedicated media blocks with thumbnail preview, alt text input, and integration with `MediaPicker`.
+  - Link/CTA objects (`{ label, path }`) rendered as paired 2-column inputs.
+  - Primitive arrays (`chips`, `bullets`, `facts`) rendered as dynamic string list repeaters with add/remove actions.
+  - Complex object arrays (`cards`, `photos`, `steps`, `items`) rendered as structured card repeaters editing nested sub-properties with cloning and deletion.
+  - Long text, descriptions, and HTML rendered in adaptive multiline textareas with code-font styling for HTML.
+  - Primitive booleans (switches) and numbers (numeric inputs).
+- **Page Metadata & SEO:**
+  - In-place page title editor and status toggle (`published` | `draft`).
+  - Collapsible SEO settings: meta title, meta description, and OpenGraph share image with `MediaPicker` integration.
+- **Safety & Cache Management:**
+  - Dirty state tracking with prominent unsaved changes warning bar, discard button, and navigation departure confirmation modal.
+  - Mutation via `PUT /api/admin/pages/:slug` with automatic invalidation of `@tanstack/react-query` `["pages"]` and `["page", slug]` caches.
+- **Backend Projection Optimization (`backend/src/controllers/admin.controller.ts`):**
+  - Updated `listAdminPages` projection to include `sections: 1` for instant section count rendering.
+- **Routing Integration (`frontend/src/App.tsx`):**
+  - Mounted `/admin/pages` as a lazy-loaded route under `<AdminRouteGuard>`.
+- **Verification:**
+  - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
+  - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
