@@ -47,7 +47,7 @@ export function Hero({ props }: { props: HeroProps }) {
             initial={reduced ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="mx-auto w-full max-w-4xl p-6 md:p-8 min-[1281px]:max-w-5xl min-[1281px]:p-10"
+            className="mx-auto w-full max-w-[900px] p-6 md:p-8 min-[1281px]:p-10"
           >
             <div className="flex flex-row items-center gap-3 text-left">
               <img

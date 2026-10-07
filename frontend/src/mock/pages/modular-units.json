@@ -2,7 +2,7 @@
   "slug": "modular-units",
   "title": "Modular Units",
   "seo": {
-    "title": "Explore Modular Living Solutions",
+    "title": "Modular Units",
     "description": "ADUs, stairwell modules and prefab bathrooms — factory-built units delivered ready to install."
   },
   "status": "published",
@@ -72,9 +72,10 @@
       "order": 4,
       "props": {
         "title": "Let's build!",
-        "primary": { "label": "Get in touch", "path": "/contact" },
+        "primary": { "label": "Contact Us", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/box/box-2.webp", "alt": "Custom modular building" }
+        "image": { "url": "/images/box/box-2.webp", "alt": "Custom modular building" },
+        "newsletter": { "title": "Get project updates and offers" }
       }
     }
   ]

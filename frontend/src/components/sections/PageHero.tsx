@@ -33,7 +33,7 @@ export function PageHero({ props }: { props: PageHeroProps }) {
       )}
       <div className="container-site flex flex-col items-center text-center">
         <Reveal>
-          <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <div className="mx-auto flex max-w-[900px] flex-col items-center text-center">
             <h1 className="text-white">{props.title}</h1>
             {props.subtitle && (
               <p className="mt-5 max-w-2xl text-base text-gray-brand md:text-lg">

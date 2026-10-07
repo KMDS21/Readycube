@@ -30,30 +30,33 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
   }
 
   const fieldClass =
-    "h-10 w-full rounded-lg border border-gray-brand bg-white px-3 text-sm text-navy outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/40 min-[1281px]:h-11"
+    "h-10 w-full rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-white/50 outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/40 min-[1281px]:h-11 backdrop-blur-md"
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(19,34,41,0.18)] min-[1281px]:p-5"
+      className="rounded-2xl border border-white/20 bg-white/10 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl min-[1281px]:p-5"
       aria-label="Project details form"
     >
       {/* Heading */}
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-white/80">
         Enter your details — we'll evaluate and send you a full project breakdown
       </p>
 
       <div className="grid gap-3 md:grid-cols-[1.1fr_1.2fr_1.1fr_auto] md:items-end">
         {/* Project type */}
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-gold">
             Project type
           </span>
           <Controller
             control={control}
             name="projectType"
             render={({ field }) => (
-              <select {...field} className={fieldClass}>
+              <select
+                {...field}
+                className={cn(fieldClass, "[&>option]:bg-navy [&>option]:text-white")}
+              >
                 <option value="">Select type</option>
                 {props.projectTypes.map((type) => (
                   <option key={type} value={type}>
@@ -64,7 +67,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
             )}
           />
           {errors.projectType && (
-            <span className="mt-1 block text-xs text-destructive">
+            <span className="mt-1 block text-xs text-gold">
               {errors.projectType.message}
             </span>
           )}
@@ -72,7 +75,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
 
         {/* Location */}
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-gold">
             {props.locationLabel}
           </span>
           <Controller
@@ -87,7 +90,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
             )}
           />
           {errors.location && (
-            <span className="mt-1 block text-xs text-destructive">
+            <span className="mt-1 block text-xs text-gold">
               {errors.location.message}
             </span>
           )}
@@ -95,7 +98,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
 
         {/* Budget */}
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-widest text-gold">
             {props.budgetLabel}
           </span>
           <Controller
@@ -115,7 +118,7 @@ export function QuoteBar({ props }: { props: QuoteBarProps }) {
         <button
           type="submit"
           className={cn(
-            "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-navy px-7 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-navy-700 min-[1281px]:h-11",
+            "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-gold px-7 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/20 transition-all hover:bg-gold-600 hover:shadow-gold/30 min-[1281px]:h-11",
             "md:mb-0.5",
           )}
         >

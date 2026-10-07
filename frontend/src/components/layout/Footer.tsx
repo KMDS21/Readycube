@@ -25,7 +25,7 @@ export function Footer() {
     .filter((s) => s.href)
 
   return (
-    <footer className="bg-navy text-gray-brand">
+    <footer className="bg-[#132229] text-gray-brand">
       <div className="container-site pt-12 pb-8">
         <div className="mb-5 flex flex-col gap-16 xl:flex-row xl:items-start xl:justify-center xl:gap-44">
           <div className="flex shrink-0 flex-col items-start gap-4">

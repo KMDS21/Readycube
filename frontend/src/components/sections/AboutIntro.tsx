@@ -53,8 +53,6 @@ export function AboutIntro({ props }: { props: AboutIntroProps }) {
               className="absolute right-0 bottom-0 w-3/5 rounded-2xl border-4 border-paper shadow-[0_10px_30px_rgba(19,34,41,0.18)]"
               loading="lazy"
             />
-            <span className="absolute -top-4 -right-2 size-24 rounded-full border border-gold/50" />
-            <span className="absolute -bottom-6 -left-4 size-16 rounded-full bg-gold/20" />
           </Reveal>
         </div>
       </Container>

@@ -6,7 +6,8 @@ import { Seo } from "@/components/Seo"
 import { Container } from "@/components/ui/container"
 import { Eyebrow } from "@/components/ui/eyebrow"
 import { Reveal } from "@/components/ui/reveal"
-import { LinkButton } from "@/components/ui/link-button"
+import { LinkButton, ExternalLinkButton } from "@/components/ui/link-button"
+import { NewsletterForm } from "@/components/sections/NewsletterForm"
 
 /**
  * One template drives ADU / Stairwell / Bathrooms detail pages from
@@ -34,7 +35,7 @@ export function UnitDetail() {
   return (
     <>
       <Seo
-        title={unit.seo.title ?? unit.name}
+        title={unit.name}
         description={unit.seo.description}
         ogImage={unit.heroImage.url}
       />
@@ -157,15 +158,46 @@ export function UnitDetail() {
       </section>
 
       {/* CTA */}
-      <section className="bg-navy-700 py-14 text-center">
-        <Container>
-          <h2 className="text-white">Ready for your {unit.name}?</h2>
-          <div className="mt-6 flex justify-center">
-            <LinkButton to="/contact" variant="gold">
-              Free estimate and site evaluation
-            </LinkButton>
+      <section className="relative isolate overflow-hidden">
+        <img
+          src={unit.heroImage.url}
+          alt={unit.heroImage.alt}
+          loading="lazy"
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/75 via-navy/60 to-navy/85" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(223,177,107,0.18),transparent_60%)]" />
+        <div className="container-site pt-14 pb-20 text-center md:pt-20 md:pb-28">
+          <Reveal className="mx-auto max-w-2xl">
+            <div className="rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur-xl md:p-8">
+              <NewsletterForm title="Get project updates and offers" />
+            </div>
+          </Reveal>
+
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-10 mb-9 flex items-center justify-center gap-3"
+          >
+            <span className="h-px w-24 bg-gradient-to-r from-transparent to-gold/60" />
+            <span className="size-2 rotate-45 bg-gold" />
+            <span className="h-px w-24 bg-gradient-to-l from-transparent to-gold/60" />
           </div>
-        </Container>
+
+          <Reveal delay={0.08}>
+            <div className="flex flex-wrap justify-center gap-4">
+              <LinkButton to="/contact" variant="gold">
+                Contact Us
+              </LinkButton>
+              <ExternalLinkButton
+                href="tel:+19178319687"
+                variant="outline"
+                className="border-white/40 text-white! hover:text-navy!"
+              >
+                Call (917) 831 9687
+              </ExternalLinkButton>
+            </div>
+          </Reveal>
+        </div>
       </section>
     </>
   )
