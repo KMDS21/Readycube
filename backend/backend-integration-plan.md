@@ -259,13 +259,17 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 
 **Done when:** `tsc --noEmit` passes and the plan no longer references `shared/`.
 
-### Step 3. Scaffold `backend/`
-- [ ] `backend/` package with TypeScript, `tsx`, ESLint matching the frontend
-- [ ] `config/env.ts` (Zod-validated env), `config/db.ts`, `config/limits.ts`
-- [ ] `app.ts` / `server.ts` split, middleware stack, error handler, logger, `ApiError`, `/api/health`
-- [ ] Root workspace scripts (`dev:backend`, `build:backend`, `seed`)
+### Step 3. Scaffold `backend/` ✅
+- [x] `backend/` package with TypeScript, `tsx`, ESLint matching the frontend
+- [x] `config/env.ts` (Zod-validated env), `config/db.ts`, `config/limits.ts`
+- [x] `app.ts` / `server.ts` split, middleware stack, error handler, logger, `ApiError`, `/api/health`
+- [x] Root workspace scripts (`dev:backend`, `build:backend`) — `seed` arrives with Step 4
 
-**Done when:** `npm run dev:backend` starts the API, `/api/health` returns 200, and the frontend still passes typecheck and lint.
+**Notes:**
+- `express-mongo-sanitize` is **not** installed: it assigns to `req.query`/`req.body`, which Express 5 exposes as getters. The Zod `validate()` middleware strips unknown keys instead.
+- `MONGODB_URI` and `JWT_SECRET` may be empty at boot so `/api/health` answers before `.env` exists; `requireEnv()` throws where they are actually needed.
+
+**Done when:** `npm run dev:backend` starts the API, `/api/health` returns 200, and the frontend still passes typecheck and lint. ✅ — 200 `{"status":"ok","db":"not configured"}`; both tiers lint + typecheck clean.
 
 ### Step 4. Models and seed
 - [ ] Mongoose models from section 6

@@ -3,13 +3,16 @@
   "private": true,
   "version": "0.1.0",
   "workspaces": [
-    "frontend"
+    "frontend",
+    "backend"
   ],
   "scripts": {
     "dev": "npm run dev --workspace frontend",
+    "dev:backend": "npm run dev --workspace backend",
     "build": "npm run build --workspace frontend",
-    "lint": "npm run lint --workspace frontend",
-    "typecheck": "npm run typecheck --workspace frontend",
+    "build:backend": "npm run build --workspace backend",
+    "lint": "npm run lint --workspace frontend && npm run lint --workspace backend",
+    "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace backend",
     "preview": "npm run preview --workspace frontend"
   }
 }

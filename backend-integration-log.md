@@ -31,3 +31,27 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - Drift between the two type copies is caught in Step 5, where every response is compared against the mock JSON the seed loaded.
 - Files: `backend/src/types/contract.ts` (new), `backend/backend-integration-plan.md` (edited).
 - Result: committed as `add Contract A response types to the backend`.
+
+---
+
+## [2026-10-07 13:28] — Backend scaffolded: Express 5, TypeScript, middleware, health check
+
+- Created the `backend/` workspace:
+  - `package.json` — Express 5, Mongoose 8, Zod 3.25 (pinned to the frontend's `^3.25.76`), helmet, cors, express-rate-limit, cookie-parser, pino/pino-http, dotenv, bcryptjs, jsonwebtoken, multer. Scripts: `dev` (tsx watch), `build`, `start`, `typecheck`, `lint`, `format`.
+  - `tsconfig.json` — TS 6.0, `module/moduleResolution: nodenext`, strict, `noUnusedLocals/Parameters`, output to `dist/`.
+  - `eslint.config.mjs` — flat config matching the frontend (`@eslint/js` + `typescript-eslint` v8), Node globals, unused-var pattern `^_`. Named `.mjs` so Node parses it as ESM without a `"type"` field in `package.json`.
+  - `.prettierrc`, `.env.example`, `.gitignore` (ignores `uploads/`, `.env*`).
+- Source:
+  - `config/env.ts` — Zod-validated env. `MONGODB_URI`/`JWT_SECRET` are allowed to be empty at boot so the API starts before `.env` exists; `requireEnv()` throws a readable error where they are actually needed.
+  - `config/db.ts` — `connectDB` / `disconnectDB` / `isConnected` / `mongoReady`.
+  - `config/limits.ts` — rate limits, body/upload/list caps and the JWT session numbers from plan §8a (30-min idle, renew after 15, 8-h cap, 15-min lockout).
+  - `middleware/` — `errorHandler` (ApiError + Zod + Mongoose dup-key/cast → standard envelope), `rateLimit` (global/leads/newsletter/login/admin/upload), `requestId`, `validate`.
+  - `utils/` — `apiError`, `asyncHandler`, `logger` (pino + pino-pretty in dev), `plain` (`stripIds` drops `_id`/`__v`, converts Map/Date/ObjectId).
+  - `modules/health/health.routes.ts` — `GET /api/health` → `{status, timestamp, db}`.
+  - `types/express.d.ts` — augments `Express.Request` with `requestId` and `user` (typed for Step 6).
+  - `app.ts` (`createApp()`, importable by tests) and `server.ts` (graceful shutdown).
+- Root `package.json`: workspaces now `["frontend", "backend"]`; added `dev:backend`, `build:backend`, and `lint`/`typecheck` now cover both tiers.
+- **Deliberate deviation:** `express-mongo-sanitize` is not installed — it assigns to `req.query`/`req.body`, which Express 5 exposes as getters. Unknown keys are stripped by the Zod `validate()` middleware instead.
+- Verified: `npm install` clean (backend `npm audit` → 0 vulnerabilities), `tsc --noEmit` → 0, `eslint src` → 0 problems, `GET http://localhost:5000/api/health` → **200** `{"status":"ok","db":"not configured"}` (no `.env` yet).
+- Files: `backend/{package.json,tsconfig.json,eslint.config.mjs,.prettierrc,.env.example,.gitignore}`, `backend/src/**`, `package.json`, `package-lock.json`.
+- Result: committed as `scaffold backend with Express 5, TypeScript, middleware and health check`.
