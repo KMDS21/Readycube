@@ -205,6 +205,7 @@ async function main(): Promise<void> {
   await Project.bulkWrite(
     projects.map((doc) => ({ updateOne: { filter: { slug: doc.slug }, update: { $set: doc }, upsert: true } })),
   )
+  await Media.deleteMany({ uploadedBy: { $ne: "seed" } })
   await Media.bulkWrite(
     mediaDocs.map((doc) => ({ updateOne: { filter: { url: doc.url }, update: { $set: doc }, upsert: true } })),
   )

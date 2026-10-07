@@ -309,14 +309,14 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 
 **Done when:** protected routes return 401 without a cookie; a token idle for 30 minutes is rejected; the 6th failed login in 15 minutes is blocked. ✅ — verified with live API test suite.
 
-### Step 7. Admin API
-- [ ] Settings and page updates (publish/unpublish, `updatedBy`)
-- [ ] Units and projects CRUD with slug uniqueness and ordering
-- [ ] Leads and subscribers listing, status and notes
-- [ ] Media upload to local disk with MIME allowlist, list, delete; `express.static('/uploads')`
-- [ ] Light page validation now (id, type, order, visible, props is an object); per-section props schemas arrive with the admin UI in Step 8
+### Step 7. Admin API ✅
+- [x] Settings and page updates (publish/unpublish, `updatedBy`)
+- [x] Units and projects CRUD with slug uniqueness and ordering
+- [x] Leads and subscribers listing, status and notes
+- [x] Media upload to local disk with MIME allowlist, list, delete; local disk storage in `backend/media/uploads/`
+- [x] Light page validation (id, type, order, visible, props object); per-section schemas ready for Step 8
 
-**Done when:** changing a theme colour through `PUT /api/admin/settings` changes the public site.
+**Done when:** changing a theme colour through `PUT /api/admin/settings` changes the public site. ✅ — verified with live API test suite (login cookie, CSRF enforcement, settings mutation, page status, lead stats, media upload & deletion).
 
 ### Step 8. Admin panel (next round)
 - [ ] Login page, protected routes, admin layout (sidebar + top bar)

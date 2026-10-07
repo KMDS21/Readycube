@@ -174,6 +174,26 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
   - Logout clears cookie and invalidates session.
   - TypeScript typecheck and ESLint lint pass clean across entire workspace.
 
+---
 
+## [2026-10-07 16:05] â€” Step 7 complete: Admin CRUD API, media upload/delete, CSRF enforcement, and management routes
 
-
+- **Validation Schemas (`backend/src/schemas/admin.schema.ts`):**
+  - Added Zod schemas for site settings, page updates (sections array with type, order, visible, and props object), page status toggle (`draft` | `published`), units, projects, lead updates (`status` and `notes`), and pagination/filter queries (`page`, `limit`, `status`).
+- **File Signatures & Upload Security (`backend/src/utils/fileSignature.ts`):**
+  - Implemented magic bytes signature verification for JPEG (`FF D8 FF`), PNG (`89 50 4E 47`), and WebP (`RIFF...WEBP`). Rejects spoofed extensions.
+- **Admin Controllers & Routes (`backend/src/controllers/admin.controller.ts`, `backend/src/routes/admin.routes.ts`):**
+  - **Settings:** `GET /api/admin/settings`, `PUT /api/admin/settings` (enforces CSRF and updates site settings).
+  - **Pages:** `GET /api/admin/pages`, `GET /api/admin/pages/:slug`, `PUT /api/admin/pages/:slug` (explicitly updates `updatedAt`), `PATCH /api/admin/pages/:slug/status`.
+  - **Units:** `GET /api/admin/units`, `POST /api/admin/units`, `PUT /api/admin/units/:id`, `DELETE /api/admin/units/:id` (supports lookup by ObjectId or slug).
+  - **Projects:** `GET /api/admin/projects`, `POST /api/admin/projects`, `PUT /api/admin/projects/:id`, `DELETE /api/admin/projects/:id` (supports lookup by ObjectId or slug).
+  - **Leads:** `GET /api/admin/leads` (paginated max 50 with status filter), `GET /api/admin/leads/stats`, `PATCH /api/admin/leads/:id`, `DELETE /api/admin/leads/:id`.
+  - **Subscribers:** `GET /api/admin/subscribers` (view only).
+  - **Media:** `GET /api/admin/media`, `POST /api/admin/media` (5MB limit via `uploadLimiter`, validates magic bytes, writes file first then Media collection document, serves at `/images/uploads/<page>/<file>`), `DELETE /api/admin/media/:id` (removes DB document first then unlinks disk file).
+- **App & CORS Integration (`backend/src/app.ts`):**
+  - Mounted `adminRouter` under `/api/admin` with `adminLimiter`, `requireAuth`, and `requireCsrf`.
+  - Added `X-Requested-With` and `X-ReadyCube-Admin` to CORS `allowedHeaders`.
+- **Verification:**
+  - Verified live API suite: login cookie flow, unauthorized 401, missing CSRF header rejection (403), valid CSRF mutation (200), page listing, lead stats, media upload to disk with DB row (201), media deletion with disk unlink (200).
+  - Seed idempotency verified (`npm run seed` passed cleanly on 39/39 media and all collections).
+  - Typecheck (`tsc --noEmit` and `tsc -b`) and ESLint (`eslint src` and `eslint .`) clean with 0 errors across frontend and backend.
