@@ -19,6 +19,8 @@ import projectsPageJson from "@/mock/pages/projects.json"
 import unitsJson from "@/mock/units.json"
 import projectsJson from "@/mock/projects.json"
 import testimonialsJson from "@/mock/testimonials.json"
+import privacyJson from "@/mock/pages/privacy.json"
+import termsJson from "@/mock/pages/terms.json"
 
 /**
  * Contract A client (frontend-integration-plan.md §3).
@@ -58,6 +60,8 @@ const pages: Page[] = [
   aboutJson as Page,
   contactJson as Page,
   projectsPageJson as Page,
+  privacyJson as Page,
+  termsJson as Page,
 ]
 
 function publishedUnits(): Unit[] {

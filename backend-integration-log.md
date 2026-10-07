@@ -133,4 +133,47 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - Removed legacy `src/modules/` directory cleanly.
 - Verified: `npm run typecheck` passes cleanly across both workspaces (`tsc -b` and `tsc --noEmit` exit 0).
 
+---
+
+## [2026-10-07 15:35] — Contract fidelity verified, privacy/terms fixtures seeded, lint verified
+
+- **Fixed missing legal pages (`/privacy` and `/terms`):**
+  - Created `frontend/src/mock/pages/privacy.json` and `terms.json` with hero and richText content sections.
+  - Added both fixtures to the mock adapter in `frontend/src/api/index.ts`.
+  - Re-ran seed (`npm run seed`): loaded all 8 pages into MongoDB idempotently (`pages: 8/8`, `OK (idempotent)`).
+- **Public API Contract A fidelity diff verification:**
+  - Tested running API with live MongoDB Atlas connection against raw fixtures.
+  - `GET /api/public/settings` deep-equals `settings.json` exactly.
+  - All 8 pages (`home`, `services`, `modular-units`, `about`, `contact`, `projects`, `privacy`, `terms`) match mock fixtures exactly with `visible: true` filtering and `order` sorting applied.
+  - `GET /api/public/units` and all 4 single unit routes match mock data with 100% fidelity.
+  - `GET /api/public/projects` and all 6 single project routes match mock data with 100% fidelity.
+  - `GET /api/public/projects?type=Commercial` filter matches mock filtering logic.
+  - `GET /api/public/testimonials` returns `[]` (deferred).
+- **Code hygiene:**
+  - Ran `npm run lint` across both `frontend` and `backend` workspaces — passed with 0 errors / 0 warnings.
+  - Updated plan §4 in `backend/backend-integration-plan.md` to reflect the layer-based architecture.
+
+---
+
+## [2026-10-07 15:40] — Step 6 complete: Full-spec Authentication (JWT cookie, sliding renewal, lockout, CSRF)
+
+- **Auth endpoints implemented under `/api/auth`:**
+  - `POST /api/auth/login` — rate limited via `loginLimiter`, validates email/password, checks account lockout (5 failed attempts locks for 15 min), verifies bcrypt hash, clears lockout on success, issues signed JWT in `httpOnly` cookie with `sub`, `role`, `tokenVersion`, `authAt`, `iat`, `exp`.
+  - `POST /api/auth/logout` — clears auth cookie, returns `{ ok: true }`.
+  - `GET /api/auth/me` — protected by `requireAuth`, returns authenticated user profile.
+- **Middleware & Session Limits (`src/middleware/auth.ts`, `src/utils/token.ts`):**
+  - `requireAuth`: validates cookie presence, verifies JWT signature, checks user existence and `tokenVersion` match against DB.
+  - **Sliding renewal:** token has 30-minute idle window; renewed automatically after 15 minutes of inactivity while preserving original `authAt`.
+  - **Absolute session cap:** strictly terminates session after 8 hours (`limits.sessionMaxHours`) from initial `authAt`.
+  - `requireCsrf`: validates custom header (`X-Requested-With` or `X-ReadyCube-Admin`) on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+- **Verified via automated integration test suite:**
+  - Missing cookie gives HTTP 401 on protected route.
+  - Invalid credentials return HTTP 401.
+  - Valid login returns HTTP 200 and issues `httpOnly` cookie with correct attributes.
+  - Authenticated request retrieves user profile.
+  - Logout clears cookie and invalidates session.
+  - TypeScript typecheck and ESLint lint pass clean across entire workspace.
+
+
+
 

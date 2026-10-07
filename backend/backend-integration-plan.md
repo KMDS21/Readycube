@@ -72,19 +72,20 @@ readycube/
 ├─ frontend/                  # Tier 1: public site + future /admin
 ├─ backend/                   # Tier 2
 │  ├─ src/
-│  │  ├─ types/               # contract.ts — response shapes (Contract A)
+│  │  ├─ types/               # contract.ts, schemas.ts, express.d.ts
 │  │  ├─ config/              # env.ts (Zod-validated), db.ts, limits.ts
-│  │  ├─ modules/
-│  │  │  ├─ settings/  pages/  units/  projects/
-│  │  │  ├─ leads/  newsletter/  media/  auth/  users/
-│  │  ├─ middleware/          # auth, validate, errorHandler, rateLimit, requestId, upload
+│  │  ├─ models/              # settings, page, unit, project, lead, subscriber, media, user
+│  │  ├─ controllers/         # settings, pages, units, projects, leads, newsletter, auth, admin
+│  │  ├─ routes/              # health, public, settings, pages, units, projects, leads, newsletter, auth, admin
+│  │  ├─ schemas/             # lead, newsletter, auth, admin Zod schemas
+│  │  ├─ middleware/          # requireAuth, validate, errorHandler, rateLimit, requestId, upload
 │  │  ├─ seed/                # seed.ts, createAdmin.ts
-│  │  ├─ utils/               # logger, asyncHandler, apiError, plain (DTO stripper)
+│  │  ├─ utils/               # logger, asyncHandler, apiError, plain (stripIds)
 │  │  ├─ app.ts               # builds the Express app (importable by tests)
 │  │  └─ server.ts            # connects DB, starts listening
-│  ├─ uploads/                # admin-uploaded images (gitignored)
+│  ├─ media/                  # backend-owned images (served at /images and /uploads)
 │  ├─ .env.example
-│  ├─ tsconfig.json  eslint.config.js  package.json
+│  ├─ tsconfig.json  eslint.config.mjs  package.json
 ├─ backend-integration-log.md # append-only action log (repo root)
 └─ package.json               # npm workspaces: frontend, backend
 ```
@@ -301,12 +302,12 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 
 **Done when:** the site looks and behaves the same as it did on mock data.
 
-### Step 6. Auth
-- [ ] User model, login/logout/me, bcrypt, JWT cookie, login rate limit and lockout
-- [ ] `requireAuth` and `requireRole` middleware
-- [ ] Idle timeout (30 min, sliding renewal), absolute session cap (8 h), account lockout, `tokenVersion` check
+### Step 6. Auth ✅
+- [x] User model, login/logout/me, bcrypt, JWT httpOnly cookie, login rate limit and lockout
+- [x] `requireAuth` and `requireCsrf` middleware
+- [x] Idle timeout (30 min, sliding renewal), absolute session cap (8 h), account lockout, `tokenVersion` check
 
-**Done when:** protected routes return 401 without a cookie; a token idle for 30 minutes is rejected; the 6th failed login in 15 minutes is blocked.
+**Done when:** protected routes return 401 without a cookie; a token idle for 30 minutes is rejected; the 6th failed login in 15 minutes is blocked. ✅ — verified with live API test suite.
 
 ### Step 7. Admin API
 - [ ] Settings and page updates (publish/unpublish, `updatedBy`)

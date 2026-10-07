@@ -16,6 +16,7 @@ import { existsSync } from "node:fs"
 
 import { healthRouter } from "./routes/health.routes.js"
 import { publicRouter } from "./routes/public.routes.js"
+import { authRouter } from "./routes/auth.routes.js"
 
 /**
  * Builds the Express app. Kept separate from `server.ts` so tests can import
@@ -60,6 +61,7 @@ export function createApp() {
   app.use("/api", globalLimiter)
   app.use("/api", healthRouter)
   app.use("/api/public", publicRouter)
+  app.use("/api/auth", authRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
