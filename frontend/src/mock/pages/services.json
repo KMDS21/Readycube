@@ -1,0 +1,139 @@
+{
+  "slug": "services",
+  "title": "Services",
+  "seo": {
+    "title": "Services",
+    "description": "Custom design, modular construction, performance, resilience, cost-effective and sustainable building solutions from Ready Cube LLC."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "services-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "What we do",
+        "title": "Our Services",
+        "subtitle": "From custom design to turnkey delivery — one team for the whole build.",
+        "image": { "url": "/images/cover/cover-2.webp", "alt": "Modern modular building exterior" }
+      }
+    },
+    {
+      "id": "service-1",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "eyebrow": "01 — Design",
+        "title": "Custom Design Solutions",
+        "text": "Residential, commercial and specialized buildings designed around your site, budget and goals — with 3D models and VR tours before anything is built.",
+        "image": { "url": "/images/interior/in.webp", "alt": "Architect designing a modular building" },
+        "imageSide": "left"
+      }
+    },
+    {
+      "id": "service-2",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 3,
+      "props": {
+        "eyebrow": "02 — Build",
+        "title": "Modular Construction",
+        "text": "Factory prefabrication means tighter tolerances, fewer weather delays and far less waste than conventional on-site construction.",
+        "image": { "url": "/images/box/box.webp", "alt": "Modular units being fabricated in a factory" },
+        "imageSide": "right"
+      }
+    },
+    {
+      "id": "service-3",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 4,
+      "props": {
+        "eyebrow": "03 — Perform",
+        "title": "Performance Enhancements",
+        "text": "Energy-efficient systems, high-performance insulation, smart natural lighting and solar-ready power that lower running costs year after year.",
+        "image": { "url": "/images/interior/in-4.webp", "alt": "Energy efficient building performance" },
+        "imageSide": "left",
+        "bullets": ["High-performance insulation", "Energy-efficient windows", "Solar-ready power"]
+      }
+    },
+    {
+      "id": "service-4",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 5,
+      "props": {
+        "eyebrow": "04 — Protect",
+        "title": "Resilience & Safety",
+        "text": "Engineered to resist fire, flood, hurricane and earthquake conditions, with quality assurance checks at every stage of the build.",
+        "image": { "url": "/images/site/site-1.webp", "alt": "Engineered resilient modular structure" },
+        "imageSide": "right"
+      }
+    },
+    {
+      "id": "service-5",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 6,
+      "props": {
+        "eyebrow": "05 — Save",
+        "title": "Cost-Effective Solutions",
+        "text": "Transparent pricing with lower labor, financing and insurance costs — you know what you are paying for before we start.",
+        "image": { "url": "/images/plans/plan-2.webp", "alt": "Transparent cost planning" },
+        "imageSide": "left"
+      }
+    },
+    {
+      "id": "service-6",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 7,
+      "props": {
+        "eyebrow": "06 — Sustain",
+        "title": "Sustainability & Eco-Friendliness",
+        "text": "Rainwater harvesting, renewable-ready systems and materials chosen to shrink the footprint of every building we deliver.",
+        "image": { "url": "/images/interior/in-5.webp", "alt": "Sustainable green building features" },
+        "imageSide": "right"
+      }
+    },
+    {
+      "id": "service-7",
+      "type": "imageTextRow",
+      "visible": true,
+      "order": 8,
+      "props": {
+        "eyebrow": "07 — Support",
+        "title": "Comprehensive Support",
+        "text": "Project management and customer service from first sketch to final handover — one point of contact throughout.",
+        "image": { "url": "/images/interior/in-2.webp", "alt": "Project management and customer support" },
+        "imageSide": "left"
+      }
+    },
+    {
+      "id": "approach-band",
+      "type": "richText",
+      "visible": true,
+      "order": 9,
+      "props": {
+        "eyebrow": "Our approach",
+        "title": "Client-centric, start to finish",
+        "html": "<p>Personalized service, transparency and open communication at every stage. We are not finished until you are satisfied with the result.</p>"
+      }
+    },
+    {
+      "id": "services-cta",
+      "type": "finalCta",
+      "visible": true,
+      "order": 10,
+      "props": {
+        "title": "Let's build!",
+        "primary": { "label": "Contact Us Today", "path": "/contact" },
+        "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
+        "image": { "url": "/images/site/site.webp", "alt": "Modular building exterior" }
+      }
+    }
+  ]
+}

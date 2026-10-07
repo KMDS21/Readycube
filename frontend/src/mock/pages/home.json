@@ -1,0 +1,185 @@
+{
+  "slug": "home",
+  "title": "Home",
+  "seo": {
+    "title": "Home",
+    "description": "Zero-emission, net-zero, green modular buildings — factory-built and delivered ready to place."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "hero-1",
+      "type": "hero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "Ready Cube LLC",
+        "title": "Build Sustainable Today",
+        "subtitle": "Zero-emission, net-zero, green modular buildings, made in a factory and delivered ready to place.",
+        "image": { "url": "/images/cover/cover-1.webp", "alt": "Modular building exterior at dusk" },
+        "images": [
+          { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior at dusk" },
+          { "url": "/images/cover/cover-2.webp", "alt": "Completed modular home facade" },
+          { "url": "/images/cover/cover-3.jpg", "alt": "Prefab module prepared for delivery" },
+          { "url": "/images/cover/cover-4.webp", "alt": "Modular construction on site" }
+        ],
+        "chips": ["Factory-built", "Net-zero ready", "Fast on-site install"],
+        "quoteBar": {
+          "projectTypes": ["ADU", "Stairwell", "Bathroom", "Mixed-use", "Custom"],
+          "locationLabel": "Location or ZIP",
+          "budgetLabel": "Estimated Budget",
+          "cta": "Get My Project Details",
+          "source": "hero bar"
+        }
+      }
+    },
+    {
+      "id": "about-intro-1",
+      "type": "aboutIntro",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "eyebrow": "Who are we",
+        "title": "A better way to build",
+        "text": "Ready Cube builds with prefabricated modules, which cuts waste, build time and cost while giving you a comfortable, economical building.",
+        "imageNote": "Projects across New York — ADUs available throughout the U.S.",
+        "photos": [
+          { "url": "/images/interior/in-7.webp", "alt": "Glass-facade affordable housing building" },
+          { "url": "/images/box/box-3.webp", "alt": "Single family home on a small lot" }
+        ],
+        "chips": [
+          { "title": "Innovative", "text": "Modern design and smart engineering." },
+          { "title": "Reliable", "text": "Quality controlled in the factory." },
+          { "title": "Empowering", "text": "Build more, wait less." }
+        ],
+        "cta": { "label": "About Us", "path": "/about" }
+      }
+    },
+    {
+      "id": "unit-carousel-1",
+      "type": "unitCarousel",
+      "visible": true,
+      "order": 3,
+      "props": {
+        "eyebrow": "Built to fit your site",
+        "title": "Modular Units",
+        "cards": [
+          {
+            "slug": "adu",
+            "name": "ADUs",
+            "tagline": "Backyard home, delivered ready to live in",
+            "image": { "url": "/images/box/box-4.webp", "alt": "Modern backyard ADU unit" },
+            "facts": ["Delivered fully built", "Rental, office or guest use"],
+            "cta": { "label": "See details", "path": "/modular-units/adu" }
+          },
+          {
+            "slug": "stairwell",
+            "name": "Stairwell Modules",
+            "tagline": "Prebuilt, delivered, installed",
+            "image": { "url": "/images/staircase/stair-case.webp", "alt": "Prefabricated stairwell module" },
+            "facts": ["Code-compliant", "Craned into place"],
+            "cta": { "label": "See details", "path": "/modular-units/stairwell" }
+          },
+          {
+            "slug": "bathrooms",
+            "name": "Prefab Bathrooms",
+            "tagline": "Prebuilt, hygienic, hassle-free",
+            "image": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
+            "facts": ["Plumbing + electrical integrated", "Installed in a day"],
+            "cta": { "label": "See details", "path": "/modular-units/bathrooms" }
+          },
+          {
+            "slug": "custom-buildings",
+            "name": "Custom Buildings",
+            "tagline": "Residential, commercial or specialized",
+            "image": { "url": "/images/box/box-9.webp", "alt": "Custom modular building" },
+            "facts": ["Fully custom design"],
+            "cta": { "label": "Talk to us", "path": "/contact" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sustainability-1",
+      "type": "featureListWithImage",
+      "visible": true,
+      "order": 4,
+      "props": {
+        "eyebrow": "Built in harmony with nature",
+        "title": "Performance that pays you back",
+        "text": "Energy-efficient systems and materials that lower emissions and running costs.",
+        "bullets": [
+          "High-performance insulation",
+          "Energy-efficient windows",
+          "Solar-ready power",
+          "Rainwater harvesting",
+          "Natural light with skylights and large windows"
+        ],
+        "cta": { "label": "See sustainability features", "path": "/services" },
+        "image": { "url": "/images/plans/plan-8.jpg", "alt": "Modular energy efficiency architectural plan" },
+        "backgroundImage": { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior background" }
+      }
+    },
+    {
+      "id": "steps-1",
+      "type": "stepsRow",
+      "visible": true,
+      "order": 5,
+      "props": {
+        "eyebrow": "From design to delivery",
+        "title": "Factory-built, site-ready",
+        "text": "Modules are built in a controlled factory for precision and quality, then transported and assembled on site with far less noise and disruption.",
+        "steps": [
+          { "number": "01", "title": "Design & Approval", "description": "We design the module with you and handle permitting for your site." },
+          { "number": "02", "title": "Offsite Fabrication", "description": "Your module is built in a controlled factory with tight quality checks." },
+          { "number": "03", "title": "Delivery & Installation", "description": "Delivered and set in place — often in a single day." }
+        ],
+        "cta": { "label": "Watch the process", "path": "https://www.youtube.com/@ReadyCubeBuildingsLLC" },
+        "image": { "url": "/images/box/box-6.webp", "alt": "Factory fabrication of modular units" }
+      }
+    },
+    {
+      "id": "why-1",
+      "type": "threeColumnFeatures",
+      "visible": true,
+      "order": 6,
+      "props": {
+        "eyebrow": "Why choose us",
+        "title": "Built to last, priced to win",
+        "features": [
+          { "icon": "shield", "title": "Resilience & Safety", "text": "Engineered for fire, flood, hurricane and earthquake conditions — every module tested." },
+          { "icon": "timer", "title": "Speed & Less Disruption", "text": "Shorter schedules with less on-site noise and dust for your neighbors." },
+          { "icon": "piggy-bank", "title": "Cost Savings", "text": "Competitive pricing, lower labor and financing costs, possible insurance savings." }
+        ],
+        "cta": { "label": "Explore our services", "path": "/services" }
+      }
+    },
+    {
+      "id": "projects-teaser-1",
+      "type": "projectsTeaser",
+      "visible": true,
+      "order": 7,
+      "props": {
+        "eyebrow": "What we have built",
+        "title": "Our projects",
+        "projectTypes": ["Mixed use", "Affordable housing", "Senior housing", "Single family", "Multi-family additions"],
+        "slugs": ["mixed-use-nyc", "affordable-housing-mixed-use", "multi-family-rear-addition"],
+        "cta": { "label": "View all projects", "path": "/projects" }
+      }
+    },
+    {
+      "id": "final-cta-1",
+      "type": "finalCta",
+      "visible": true,
+      "order": 8,
+      "props": {
+        "title": "Let's build!",
+        "primary": { "label": "Get a Free Quote", "path": "/contact" },
+        "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
+        "image": { "url": "/images/box/box-2.webp", "alt": "Completed modular building" },
+        "newsletter": { "title": "Get project updates and offers" }
+      }
+    }
+  ]
+}

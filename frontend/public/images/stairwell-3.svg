@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Stairwell — Installed placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#132229"/>
+      <stop offset="1" stop-color="#1D3540"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g stroke="#DFB16B" stroke-opacity="0.3" stroke-width="2" fill="none">
+    <path d="M600 180 L780 285 L780 495 L600 600 L420 495 L420 285 Z"/>
+    <path d="M600 180 L600 390 L600 600"/>
+    <path d="M420 285 L600 390 L780 285"/>
+    <path d="M420 495 L600 390"/>
+    <path d="M780 495 L600 390"/>
+    <rect x="90" y="90" width="70" height="70"/>
+    <rect x="1040" y="640" width="70" height="70"/>
+  </g>
+  <text x="600" y="672" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="42" fill="#DFB16B">Stairwell — Installed</text>
+  <text x="600" y="716" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" letter-spacing="5" fill="#D9D9D9">READY CUBE - PLACEHOLDER IMAGE</text>
+</svg>
