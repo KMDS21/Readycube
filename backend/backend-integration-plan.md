@@ -127,7 +127,8 @@ No `cloudinary`, no `nodemailer`, no `fast-csv` (CSV export deferred).
 - `slug`, `name`, `tagline`, `heroImage`, `gallery[]`, `summary`, `highlights[]`, `facts[]`, `steps[]`, `testimonialIds[]`, `order`, `published`, `seo`
 
 **Project**
-- `slug`, `title`, `type`, `location`, `status` (completed / under construction), `year`, `highlights[]`, `description`, `heroImage`, `gallery[]`, `videoUrl`, `featured`, `order`, `published`, `seo`
+- `slug`, `title`, `type`, `location`, `status` (completed / under construction), `highlights[]`, `description`, `heroImage`, `gallery[]`, `videoUrl`, `featured`, `order`, `published`, `seo`
+- **Deviation:** `year` and `highlights` are **not** in the schema — neither appears in `frontend/src/mock/projects.json` nor in Contract A `Project`, and the mock is the source of truth. `videoUrl` is optional (only one fixture has it).
 
 **Lead**
 - `name`, `email`, `phone`, `projectType`, `location`, `budget`, `message`, `source`, `status` (new / contacted / closed), `notes`, timestamps
@@ -141,6 +142,13 @@ No `cloudinary`, no `nodemailer`, no `fast-csv` (CSV export deferred).
 
 **Media**
 - `url`, `publicId` (empty for local seed images), `origin` (local), `alt`, `width`, `height`, `tags[]`, `uploadedBy`
+- **Deviations (confirmed this round):**
+  - `width`/`height` stay optional and **unset** — no image-size dependency was added.
+  - `alt` is seeded as the title-cased filename (`box/box-5.webp` → `Box 5`); it is a default the admin may edit. Real alt text lives on each usage's `ImageAsset` in the fixtures.
+  - `tags` = folder name **plus every fixture that references the image** (`box-6.webp` → `["box","about","home","projects","units"]`), so the Step 8 library can filter by page for free.
+  - `uploadedBy: "seed"` marks fixture images; admin uploads carry the admin's email.
+  - Only the **39 content** webp/jpg files are registered. The 6 `brand/` files and the 28 unreferenced root SVGs stay frontend-owned and are not in the library.
+- **Upload/delete invariant:** a file exists on disk **iff** a row exists here. Upload writes file then row; delete removes row then file — never one without the other. New uploads go to `backend/media/uploads/<page>/` (page chosen at upload time); this supersedes the `backend/uploads/` path from §4/§7.
 
 **User**
 - `name`, `email` (unique), `passwordHash`, `role` (admin), `failedLogins`, `lockUntil`, `tokenVersion`, `lastLoginAt`
@@ -271,13 +279,19 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 
 **Done when:** `npm run dev:backend` starts the API, `/api/health` returns 200, and the frontend still passes typecheck and lint. ✅ — 200 `{"status":"ok","db":"not configured"}`; both tiers lint + typecheck clean.
 
-### Step 4. Models and seed
-- [ ] Mongoose models from section 6
-- [ ] `seed.ts`: loads `frontend/src/mock/settings.json`, `pages/*.json`, `units.json`, `projects.json`, upserting by slug so it is safe to re-run
-- [ ] `createAdmin.ts`: first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-- [ ] Register seeded local images in the Media collection
+### Step 4. Models and seed ✅
+- [x] Mongoose models from section 6
+- [x] `seed.ts`: loads `frontend/src/mock/settings.json`, `pages/*.json`, `units.json`, `projects.json`, upserting by slug so it is safe to re-run
+- [x] `createAdmin.ts`: first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+- [x] Register seeded local images in the Media collection
 
-**Done when:** `npm run seed` twice produces the same data with no duplicates.
+**Notes:**
+- Models live **inside their feature module** (`modules/pages/page.model.ts`, …), matching the layout in §4. Shared sub-schemas (`seoSchema`, `imageAssetSchema`, `linkSchema`) sit in `src/types/schemas.ts` with `_id: false`, so nested documents store exactly the shape the mock JSON has.
+- `Page` deliberately uses **no** Mongoose timestamps: `updatedAt` must round-trip the fixture value (`2026-10-05T00:00:00.000Z`) for the Step 5 response diff. Step 7 sets it explicitly on update.
+- The seed reports `countDocuments` before → after per collection and passes only when every seeded collection lands on its fixture count. Second run shows `before == after` on all five — no duplicates.
+- `createAdmin` never re-hashes an existing password (bcrypt salts are random, so a re-hash would change the bytes) — proven by running it twice with an identical hash descriptor.
+
+**Done when:** `npm run seed` twice produces the same data with no duplicates. ✅ — run 1: `0 → 1/6/4/6/39`; run 2: `1/6/4/6/39 → 1/6/4/6/39`, `PASS`. `create-admin` run 2 was a no-op.
 
 ### Step 5. Public read API
 - [ ] Settings, pages, units, projects routes and controllers

@@ -69,3 +69,34 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - Result: committed as `fix ProjectModal gallery selection lint error without an effect`.
 
 **Waiting on `backend/.env`** before Step 4 (Mongoose models + idempotent `seed.ts` + `createAdmin.ts`). Needed keys: `MONGODB_URI` (Atlas), `JWT_SECRET` (16+ chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`. Writing Step 4 can proceed, but running/verifying the seed cannot.
+
+---
+
+## [2026-10-07 14:50] — Mongoose models and idempotent seed scripts
+
+- `backend/.env` supplied (Atlas URI, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). `JWT_SECRET` was empty, so a **96-character hex secret from `RandomNumberGenerator.Create()`** was generated and written in place. First attempt silently produced 96 zeros — PowerShell 5.1 has no `RNG.Fill()` — caught by an all-zero assertion and regenerated. Value never echoed; file stays gitignored and untracked. `JWT_SECRET` unblocks Step 6, not Step 4.
+- **8 models**, each living inside its feature module per §4 (not a flat `src/models/`):
+  - `modules/settings/settings.model.ts` — singleton on `key: "site"`; `theme` is `Mixed` so the admin can add keys without a migration.
+  - `modules/pages/page.model.ts` — `sections[].props` is `Mixed`, `type` is an enum over the 17 exported `SECTION_TYPES`, unique `slug`. **No Mongoose timestamps**: `updatedAt` must round-trip the fixture value so the Step 5 diff is exact; Step 7 sets it explicitly.
+  - `modules/units/unit.model.ts`, `modules/projects/project.model.ts` — mirror Contract A.
+  - `modules/leads/lead.model.ts` — **honeypot `website` is absent from the schema**, so strict mode drops it even if posted. `status`/`notes` carry the offline outcome; nothing is emailed.
+  - `modules/newsletter/subscriber.model.ts` — unique, lowercased, trimmed `email`.
+  - `modules/media/media.model.ts` — unique `url`; `uploadedBy` defaults to `""` (seed sets `"seed"`).
+  - `modules/auth/user.model.ts` — `failedLogins`, `lockUntil`, `tokenVersion`, `lastLoginAt` for the §8a auth spec.
+- `src/types/schemas.ts` — shared `seoSchema` / `imageAssetSchema` / `linkSchema`, all `_id: false` so nested documents store exactly the fixture shape. Verified: `sections[0]`, `steps[0]`, `facts[0]` all report `_id_leak=false`.
+- `src/seed/seed.ts` — `requireEnv("MONGODB_URI")` → connect → `Model.init()` for all 8 **before** counting (so unique indexes exist first) → `bulkWrite` upserts keyed on `slug` / `key` / `url`. **No pruning**: content an admin created survives a re-seed. Snapshots `countDocuments` before and after and exits non-zero unless every seeded collection lands on its fixture count.
+- `src/seed/createAdmin.ts` — bcryptjs **cost 12**; if the address exists it returns without writing, so the password is never re-hashed (bcrypt salts are random — a re-hash would change the bytes).
+- Scripts: backend `seed` + `create-admin`; root pass-throughs of the same names.
+- **Media registration:** the 39 content webp/jpg files under `frontend/public/images/{bathroom,box,cover,interior,plans,site,staircase}`. The 6 `brand/` files and the 28 unreferenced root SVGs are frontend-owned and excluded. `alt` = title-cased filename; `tags` = folder **plus every fixture that references the image** — `box-6.webp` → `["box","about","home","projects","units"]`.
+- **Verified:**
+  - `create-admin` run 1 → `users=1 hash=2b/12, 60 chars`; run 2 → "already exists — left unchanged", identical descriptor, `tokenVersion=0`.
+  - `seed` run 1 → `0 → 1/6/4/6/39`; run 2 → `1/6/4/6/39 → 1/6/4/6/39`, every row `OK (idempotent)`, `PASS`.
+  - Fidelity spot-check: `contact.updatedAt` stored `2026-10-05T00:00:00.000Z` == mock; unit top-level keys == mock exactly; `settings` has all 12 `theme` keys (`navy=#132229`); `distinct == count` for pages/units/projects/media → no duplicates.
+  - Root `npm run lint` → 0 and `npm run typecheck` → 0 across both tiers.
+- **Plan §6 deviations recorded** (doc updated): `Project.year`/`highlights` omitted (absent from mock and Contract A); `Media.width`/`height` optional and unset (no image-size dependency); `Media.tags` carries page references; `Media.uploadedBy: "seed"` marks fixtures.
+- **Decisions parked for later steps:**
+  - *Step 5* physically relocates the 39 content files into a backend-owned folder and serves them **under the existing `/images` prefix** (`app.use("/images", express.static(...))` + a Vite proxy for just those 7 sub-prefixes). Keeping the prefix means mock JSON, the seed and frontend component code need no path rewriting and mock mode never breaks. The 2 spaced files (`cover- 3.jpg`, `cover- 5.jpg`) stay as-is.
+  - *Step 7/8*: one backend image folder; admin uploads go to `backend/media/uploads/<page>/` (page chosen at upload time). Upload = file then row; delete = row then file. This supersedes the `backend/uploads/` path in §4/§7.
+  - Known gap, unfixed: no `/privacy` or `/terms` fixture exists though the footer links to both → the Step 5 route walk will 404 there.
+- Files: `backend/src/modules/{settings,pages,units,projects,leads,newsletter,media,auth}/*.model.ts`, `backend/src/types/schemas.ts`, `backend/src/seed/{seed,createAdmin}.ts`, `backend/package.json`, `package.json`, `backend/backend-integration-plan.md` (§6 deviations + §9 Step 4 ✅).
+- Result: committed as `add Mongoose models and idempotent seed scripts`.
