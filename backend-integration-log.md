@@ -245,3 +245,23 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Verification:**
   - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
   - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
+
+---
+
+## [2026-10-07 16:45] â€” Settings Editor with live theme palette updater (Step 8d)
+
+- **Site Settings Management (`frontend/src/pages/admin/AdminSettings.tsx`):**
+  - **Brand tab:** Manages company brand name, legal name, tagline, logo URL, and favicon URL with integrated `MediaPicker` asset chooser.
+  - **Theme & Palette tab:** Live hex and color pickers for all 8 brand palette tokens (`--navy`, `--gold`, `--paper`, `--gray`, `--white`, `--navy-700`, `--gold-600`, `--ink-muted`). Real-time live updating: updates `document.documentElement.style.setProperty` immediately as colors are chosen, with a live sample card. Configurable corner radius, heading font, and body font.
+  - **Contact & Social tab:** Configurable direct phone, official email, physical headquarters address, map link, WhatsApp link, and social profiles (Instagram, YouTube, Facebook).
+  - **Navigation tab:** Reorderable header navigation list with label, path, show/hide visibility toggle (`Eye`/`EyeOff`), up/down reorder arrows, add nav link, delete, and header CTA button configuration (`label`, `path`).
+  - **Footer tab:** Column link manager (multi-column titles and link lists), copyright notice text, and legal links.
+  - **SEO Defaults tab:** Document title template (`%s`), default meta description, and OpenGraph preview image with `MediaPicker` integration.
+- **Backend Sync & Cache Invalidation:**
+  - Persists entire configuration through `PUT /api/admin/settings` with CSRF headers.
+  - Automatically invalidates `@tanstack/react-query` `["settings"]` query cache upon save, propagating updates across all public pages and components immediately.
+- **Routing Integration (`frontend/src/App.tsx`):**
+  - Mounted `/admin/settings` as a lazy-loaded route under `<AdminRouteGuard>`.
+- **Verification:**
+  - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
+  - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.

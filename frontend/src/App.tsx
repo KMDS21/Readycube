@@ -36,6 +36,7 @@ const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"))
 const AdminLeads = lazy(() => import("@/pages/admin/AdminLeads"))
 const AdminMedia = lazy(() => import("@/pages/admin/AdminMedia"))
 const AdminSubscribers = lazy(() => import("@/pages/admin/AdminSubscribers"))
+const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"))
 
 function PageFallback() {
   return (
@@ -79,6 +80,7 @@ export function App() {
               <Route path="leads" element={<AdminLeads />} />
               <Route path="media" element={<AdminMedia />} />
               <Route path="subscribers" element={<AdminSubscribers />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Route>
           </Route>
         </Routes>
