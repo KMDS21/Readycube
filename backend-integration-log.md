@@ -55,3 +55,17 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - Verified: `npm install` clean (backend `npm audit` → 0 vulnerabilities), `tsc --noEmit` → 0, `eslint src` → 0 problems, `GET http://localhost:5000/api/health` → **200** `{"status":"ok","db":"not configured"}` (no `.env` yet).
 - Files: `backend/{package.json,tsconfig.json,eslint.config.mjs,.prettierrc,.env.example,.gitignore}`, `backend/src/**`, `package.json`, `package-lock.json`.
 - Result: committed as `scaffold backend with Express 5, TypeScript, middleware and health check`.
+
+---
+
+## [2026-10-07 13:43] — Unblocked root lint: derived gallery selection in ProjectModal
+
+- Root `npm run lint` was failing on a **pre-existing** frontend error, unrelated to the backend work: `frontend/src/components/ProjectModal.tsx` triggered `react-hooks/set-state-in-effect` (`setActiveImage(...)` called inside a `useEffect` keyed on `project`).
+- Cause of it surfacing now: `package-lock.json` was removed by the `B1`/`B2` wipe and regenerated this session, re-resolving `eslint-plugin-react-hooks@7.1.1` — exactly what `frontend/package.json` pins (`^7.1.1`), so this is not version drift. Both parents (`ProjectsPage.tsx`, `ProjectsTeaser.tsx`) keep the modal mounted, so the reset effect really was load-bearing.
+- Fix: dropped the effect and made the image **derived**. State is now `{slug, url}` written only on thumbnail click; `activeImage` falls back to `project.heroImage.url` whenever the stored slug doesn't match the current project. Switching projects therefore resets automatically with no effect and no render-phase `setState`.
+- Deliberately did **not** run `prettier --write`: the resolved Prettier/Tailwind-plugin versions sort classes and place trailing commas differently from what committed this file, so a format run produced unrelated churn across the whole component. Kept the diff to 10 lines in / 10 out.
+- Verified: root `npm run lint` → 0 problems (both tiers), root `npm run typecheck` → 0 (both tiers).
+- Files: `frontend/src/components/ProjectModal.tsx` (edited).
+- Result: committed as `fix ProjectModal gallery selection lint error without an effect`.
+
+**Waiting on `backend/.env`** before Step 4 (Mongoose models + idempotent `seed.ts` + `createAdmin.ts`). Needed keys: `MONGODB_URI` (Atlas), `JWT_SECRET` (16+ chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`. Writing Step 4 can proceed, but running/verifying the seed cannot.

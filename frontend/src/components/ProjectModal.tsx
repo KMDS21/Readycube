@@ -11,14 +11,12 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
-  const [activeImage, setActiveImage] = useState<string>("")
+  const [selection, setSelection] = useState<{ slug: string; url: string } | null>(null)
 
-  // Reset active image when project changes
-  useEffect(() => {
-    if (project) {
-      setActiveImage(project.heroImage.url)
-    }
-  }, [project])
+  const activeImage =
+    selection && project && selection.slug === project.slug
+      ? selection.url
+      : (project?.heroImage.url ?? "")
 
   // Close on Escape key and lock body scroll
   useEffect(() => {
@@ -85,7 +83,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             {/* Main Photo Display */}
             <div className="relative aspect-[16/9] w-full bg-navy sm:aspect-[21/10]">
               <img
-                src={activeImage || project.heroImage.url}
+                src={activeImage}
                 alt={project.title}
                 className="size-full object-cover transition-opacity duration-300"
               />
@@ -131,10 +129,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                       <button
                         key={img.url + idx}
                         type="button"
-                        onClick={() => setActiveImage(img.url)}
+                        onClick={() =>
+                          setSelection({ slug: project.slug, url: img.url })
+                        }
                         className={cn(
                           "relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border-2 transition-all",
-                          (activeImage || project.heroImage.url) === img.url
+                          activeImage === img.url
                             ? "border-gold ring-2 ring-gold/40 scale-[1.02]"
                             : "border-transparent opacity-70 hover:opacity-100",
                         )}
