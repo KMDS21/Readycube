@@ -249,11 +249,64 @@ Corrections are appended as new entries, not edits.
 
 - **Files:** `src/mock/pages/home.json`, `src/pages/UnitDetail.tsx`
 - **Home page cleanup:** Deleted the `testimonials-1` section from `home.json` and adjusted section order.
-- **Unit detail pages cleanup:** Removed the `getTestimonials` data query, testimonial filtering, and the testimonials section markup from `UnitDetail.tsx`.
+- **Unit detail pages cleanup:** Removed the getTestimonials data query, testimonial filtering, and the testimonials section markup from UnitDetail.tsx.
 - **Result:** Testimonial blocks have been completely removed across all pages.
 
+## [2026-10-07 09:18] — Hero content box max width updated to 900px across all resolutions
 
+- **Command/files:** `src/components/sections/Hero.tsx`, `src/components/sections/PageHero.tsx`
+- **Hero width adjustment:** Removed the higher-resolution expansion (`min-[1281px]:max-w-5xl`) and updated the home page hero content box container to `max-w-[900px]`. Synchronized `PageHero` content box max width to `max-w-[900px]`.
+- **Result:** Hero content box maintains a clean, uniform 900px max width across standard and high-resolution screens. Build verified clean.
 
+## [2026-10-07 09:19] — Removed decorative background circles from "A better way to build" image container
+
+- **Command/files:** `src/components/sections/AboutIntro.tsx`
+- **Design adjustment:** Removed the floating gold border circle (`-top-4 -right-2`) and gold tinted circle (`-bottom-6 -left-4`) positioned behind/beside the overlapping image card stack.
+- **Result:** Clean, modern image presentation without surrounding circle decorations.
+
+## [2026-10-07 09:20] — Footer background color set to #132229
+
+- **Command/files:** `src/components/layout/Footer.tsx`
+- **Color styling:** Explicitly assigned `bg-[#132229]` on the main `<footer>` element.
+- **Result:** Footer consistently displays brand navy `#132229`.
+
+## [2026-10-07 09:29] — Added background image, newsletter signup, and Contact Us button to Modular Units and Unit Detail pages
+
+- **Command/files:** `src/mock/pages/modular-units.json`, `src/pages/UnitDetail.tsx`
+- **Modular Units page (`/modular-units`):** Added newsletter block (`Get project updates and offers`) and updated CTA primary action to "Contact Us" with photographic background image.
+- **Unit detail pages (`/modular-units/:slug`):** Upgraded bottom CTA section to feature the unit photo background with layered dark overlay, frosted glass `NewsletterForm`, gold diamond divider, and "Contact Us" + "Call (917) 831 9687" action buttons.
+- **Result:** Consistent full-width newsletter + Contact Us call-to-action with background imagery across Modular Units and all unit detail pages.
+
+## [2026-10-07 09:32] — Centered QuoteBar topic heading
+
+- **Command/files:** `src/components/sections/QuoteBar.tsx`
+- **Typography alignment:** Added `text-center` to the QuoteBar heading ("Enter your details — we'll evaluate and send you a full project breakdown").
+- **Result:** Topic heading is centered above the input fields.
+
+## [2026-10-07 09:34] — Reverted QuoteBar topic heading alignment to default
+
+- **Command/files:** `src/components/sections/QuoteBar.tsx`
+- **Typography:** Reverted heading text back to clean left-aligned positioning.
+- **Result:** Topic heading sits left-aligned above the form grid.
+
+## [2026-10-07 09:36] — Added frosted glass effect to QuoteBar
+
+- **Command/files:** `src/components/sections/QuoteBar.tsx`
+- **Styling:** Replaced solid opaque box with translucent frosted glass surface (`bg-white/10 border border-white/20 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.35)]`), translucent glass input fields, gold field labels, and gold submit pill button.
+- **Result:** QuoteBar integrates seamlessly over hero background photos with rich glassmorphism aesthetics.
+
+## [2026-10-07 09:45] — Updated favicon to single-logo-color and standardized page title format
+
+- **Command/files:** `index.html`, `src/components/Seo.tsx`, `src/mock/settings.json`, `src/mock/pages/*.json`, `src/pages/UnitDetail.tsx`, `src/pages/ProjectDetail.tsx`
+- **Favicon:** Replaced `/images/logo.svg` with `/images/brand/single-logo-color.webp` across HTML header, settings config, and dynamic `Seo` updater.
+- **Title format:** Standardized all document titles to `Ready Cube LLC | <Page Name>` (e.g. `Ready Cube LLC | Home`, `Ready Cube LLC | Services`, `Ready Cube LLC | Modular Units`, `Ready Cube LLC | ADUs`).
+- **Result:** Consistent brand geometric favicon and structured title hierarchy on all routes. Build verified clean.
+
+## [2026-10-07 09:46] — Updated contact page naming to "Contact Us"
+
+- **Command/files:** `src/mock/pages/contact.json`, `src/mock/settings.json`
+- **Label updates:** Updated contact page title and eyebrow to "Contact Us", and updated header nav and footer links to "Contact Us".
+- **Result:** Navigation, footer, and page title consistently show "Contact Us".
 
 
 

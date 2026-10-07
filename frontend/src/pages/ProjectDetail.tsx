@@ -33,7 +33,7 @@ export function ProjectDetail() {
   return (
     <>
       <Seo
-        title={project.seo.title ?? project.title}
+        title={project.title}
         description={project.seo.description}
         ogImage={project.heroImage.url}
       />

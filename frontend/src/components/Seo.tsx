@@ -32,19 +32,37 @@ export function Seo({ title, description, ogImage }: SeoProps): null {
 
   useEffect(() => {
     const defaults = settings?.seoDefaults
-    const fullTitle = !title
-      ? settings?.brand.name
-      : defaults?.titleTemplate?.includes("%s")
-        ? defaults.titleTemplate.replace("%s", title)
-        : `${title} | ${settings?.brand.name ?? "Ready Cube"}`
-    document.title = fullTitle ?? "Ready Cube LLC"
+    const brandPrefix = settings?.brand.name ?? "Ready Cube LLC"
+
+    let pageName = title?.trim() ?? ""
+    // Strip redundant brand name if present
+    if (pageName.startsWith(`${brandPrefix} | `)) {
+      pageName = pageName.replace(`${brandPrefix} | `, "")
+    } else if (pageName.endsWith(` | ${brandPrefix}`)) {
+      pageName = pageName.replace(` | ${brandPrefix}`, "")
+    } else if (pageName.toLowerCase().startsWith("ready cube llc | ")) {
+      pageName = pageName.slice(17)
+    }
+
+    const fullTitle = pageName ? `${brandPrefix} | ${pageName}` : `${brandPrefix} | Home`
+    document.title = fullTitle
+
+    // Update favicon
+    const favicon = settings?.brand.faviconUrl ?? "/images/brand/single-logo-color.webp"
+    let linkEl = document.head.querySelector<HTMLLinkElement>("link[rel~='icon']")
+    if (!linkEl) {
+      linkEl = document.createElement("link")
+      linkEl.rel = "icon"
+      document.head.appendChild(linkEl)
+    }
+    linkEl.href = favicon
 
     const desc = description ?? defaults?.description
     if (desc) upsertMeta("name", "description", desc)
 
     const image = ogImage ?? defaults?.ogImage
     if (image) {
-      upsertMeta("property", "og:title", document.title)
+      upsertMeta("property", "og:title", fullTitle)
       upsertMeta("property", "og:description", desc ?? "")
       upsertMeta("property", "og:image", image)
       upsertMeta("name", "twitter:card", "summary_large_image")

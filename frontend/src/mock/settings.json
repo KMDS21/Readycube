@@ -2,7 +2,7 @@
   "brand": {
     "name": "Ready Cube LLC",
     "logoUrl": "/images/brand/logo.webp",
-    "faviconUrl": "/images/logo.svg",
+    "faviconUrl": "/images/brand/single-logo-color.webp",
     "tagline": "Build Sustainable Today"
   },
   "theme": {
@@ -38,7 +38,7 @@
       { "label": "Modular Units", "path": "/modular-units", "visible": true, "order": 2 },
       { "label": "Projects", "path": "/projects", "visible": true, "order": 3 },
       { "label": "About Us", "path": "/about", "visible": true, "order": 4 },
-      { "label": "Contact", "path": "/contact", "visible": true, "order": 5 }
+      { "label": "Contact Us", "path": "/contact", "visible": true, "order": 5 }
     ],
     "cta": { "label": "Let's Build!", "path": "/contact" }
   },
@@ -51,7 +51,7 @@
           { "label": "Modular Units", "path": "/modular-units" },
           { "label": "Projects", "path": "/projects" },
           { "label": "About", "path": "/about" },
-          { "label": "Contact", "path": "/contact" }
+          { "label": "Contact Us", "path": "/contact" }
         ]
       },
       {
