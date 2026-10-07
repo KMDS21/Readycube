@@ -265,3 +265,24 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Verification:**
   - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
   - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
+
+---
+
+## [2026-10-07 16:50] â€” Units and Projects managers integration (Step 8e)
+
+- **Modular Units Manager (`frontend/src/pages/admin/AdminUnits.tsx`):**
+  - Table view of all models with order, hero cover photo, model name, slug, highlights/facts count, published status toggle, and actions.
+  - Slide-over create/edit form with automated slugification from title, duplicate slug error display, summary, tagline, order, and published switch.
+  - Asset management: hero photo picker and multi-photo gallery picker powered by `MediaPicker`.
+  - Repeater components: Key Facts (`label`, `value`), Construction Process Steps (`title`, `description`), and Key Highlights.
+  - Full CRUD operations connected to `POST /api/admin/units`, `PUT /api/admin/units/:id`, and `DELETE /api/admin/units/:id` with cache invalidation.
+- **Projects Portfolio Manager (`frontend/src/pages/admin/AdminProjects.tsx`):**
+  - Table view of all portfolio builds with order, cover photo thumbnail, title, category type, location, build progress status, and published toggle.
+  - Slide-over create/edit form with title, slug conflict handling, category type, location, build status (`completed` | `under construction`), description, video tour URL, featured on home toggle, and published switch.
+  - Asset management: hero cover photo picker and multi-photo gallery picker powered by `MediaPicker`.
+  - Full CRUD operations connected to `POST /api/admin/projects`, `PUT /api/admin/projects/:id`, and `DELETE /api/admin/projects/:id` with cache invalidation.
+- **Routing Integration (`frontend/src/App.tsx`):**
+  - Mounted `/admin/units` and `/admin/projects` as lazy-loaded routes under `<AdminRouteGuard>`.
+- **Verification:**
+  - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
+  - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
