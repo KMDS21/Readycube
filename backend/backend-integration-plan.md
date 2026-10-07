@@ -293,11 +293,11 @@ All numbers are starting defaults, kept in `config/limits.ts` so they can be tun
 
 **Done when:** `npm run seed` twice produces the same data with no duplicates. ✅ — run 1: `0 → 1/6/4/6/39`; run 2: `1/6/4/6/39 → 1/6/4/6/39`, `PASS`. `create-admin` run 2 was a no-op.
 
-### Step 5. Public read API
-- [ ] Settings, pages, units, projects routes and controllers
-- [ ] `POST /public/leads` and `POST /public/newsletter` (stored only)
-- [ ] Frontend: Vite dev proxy to `:5000`, `VITE_USE_MOCK=false`
-- [ ] Walk every route: `/`, `/services`, `/modular-units`, `/modular-units/:slug`, `/projects` (modal), `/about`, `/contact`, `/privacy`, 404
+### Step 5. Public read API ✅
+- [x] Settings, pages, units, projects routes and controllers
+- [x] `POST /public/leads` and `POST /public/newsletter` (stored only)
+- [x] Static media `/images` serving and Vite dev proxy to `:5000`
+- [ ] Walk every route with `VITE_USE_MOCK=false`: `/`, `/services`, `/modular-units`, `/modular-units/:slug`, `/projects` (modal), `/about`, `/contact`, `/privacy`, 404
 
 **Done when:** the site looks and behaves the same as it did on mock data.
 

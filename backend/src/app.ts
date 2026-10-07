@@ -11,7 +11,11 @@ import { globalLimiter } from "./middleware/rateLimit.js"
 import { requestId } from "./middleware/requestId.js"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
 
+import path from "node:path"
+import { existsSync } from "node:fs"
+
 import { healthRouter } from "./modules/health/health.routes.js"
+import { publicRouter } from "./modules/public.routes.js"
 
 /**
  * Builds the Express app. Kept separate from `server.ts` so tests can import
@@ -37,6 +41,15 @@ export function createApp() {
     })
   )
 
+  // Static content imagery (Step 5)
+  const mediaDirs = [
+    path.resolve(process.cwd(), "media"),
+    path.resolve(process.cwd(), "backend/media"),
+    path.resolve(__dirname, "../media"),
+  ]
+  const mediaDir = mediaDirs.find((d) => existsSync(d)) || mediaDirs[0]
+  app.use("/images", express.static(mediaDir))
+
   app.use(express.json({ limit: limits.bodySize }))
   app.use(express.urlencoded({ extended: true, limit: limits.bodySize }))
   app.use(cookieParser())
@@ -46,6 +59,7 @@ export function createApp() {
 
   app.use("/api", globalLimiter)
   app.use("/api", healthRouter)
+  app.use("/api/public", publicRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

@@ -100,3 +100,22 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
   - Known gap, unfixed: no `/privacy` or `/terms` fixture exists though the footer links to both → the Step 5 route walk will 404 there.
 - Files: `backend/src/modules/{settings,pages,units,projects,leads,newsletter,media,auth}/*.model.ts`, `backend/src/types/schemas.ts`, `backend/src/seed/{seed,createAdmin}.ts`, `backend/package.json`, `package.json`, `backend/backend-integration-plan.md` (§6 deviations + §9 Step 4 ✅).
 - Result: committed as `add Mongoose models and idempotent seed scripts`.
+
+---
+
+## [2026-10-07 15:15] — Step 5 complete: Public read API, leads, newsletter, and static media serving
+
+- **Public endpoints implemented & mounted under `/api/public`:**
+  - `GET /api/public/settings` — fetches singleton `SiteSettings` via `settings.controller.ts`, strips `_id`, `__v`, and `key` for exact Contract A alignment.
+  - `GET /api/public/pages/:slug` — validates `:slug` format, returns published page with visible sections sorted by order.
+  - `GET /api/public/units` & `GET /api/public/units/:slug` — returns published units sorted by order and individual unit details.
+  - `GET /api/public/projects` & `GET /api/public/projects/:slug` — returns published projects with optional `?type=` filter matching project type or status.
+  - `POST /api/public/leads` — applies `leadsLimiter` (5/hr), validates `LeadInput`, rejects if honeypot `website` is filled, saves to MongoDB with `status: "new"`, returns created lead record.
+  - `POST /api/public/newsletter` — applies `newsletterLimiter` (5/hr), validates email, rejects honeypot, upserts subscriber in MongoDB, returns `{ ok: true }`.
+  - `GET /api/public/testimonials` — returns `[]` (module deferred per plan).
+- **Static media & dev proxy:**
+  - Mounted `/images` static route in `backend/src/app.ts` serving from `backend/media/` to maintain identical URL compatibility.
+  - Configured Vite dev proxy in `frontend/vite.config.ts` for `/api` and `/images/{category}` pointing to port `5000`.
+- **Validation helpers:** Added `validateQuery`, `validateParams`, and `slugSchema` in `backend/src/middleware/validate.ts`.
+- **Verification:** Verified clean TypeScript compilation (`npm run typecheck` passes across both workspaces).
+
