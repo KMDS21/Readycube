@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
-import { Project } from "./project.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import { stripIds } from "../../utils/plain.js"
-import type { Project as ProjectContract } from "../../types/contract.js"
+import { Project } from "../models/project.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { stripIds } from "../utils/plain.js"
+import type { Project as ProjectContract } from "../types/contract.js"
 
 export async function getPublicProjects(req: Request, res: Response): Promise<void> {
   const { type } = req.query

@@ -2,14 +2,14 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { connectDB, disconnectDB } from "../config/db.js"
-import { SiteSettings, SETTINGS_KEY } from "../modules/settings/settings.model.js"
-import { Page } from "../modules/pages/page.model.js"
-import { Unit } from "../modules/units/unit.model.js"
-import { Project } from "../modules/projects/project.model.js"
-import { Lead } from "../modules/leads/lead.model.js"
-import { Subscriber } from "../modules/newsletter/subscriber.model.js"
-import { Media } from "../modules/media/media.model.js"
-import { User } from "../modules/auth/user.model.js"
+import { SiteSettings, SETTINGS_KEY } from "../models/settings.model.js"
+import { Page } from "../models/page.model.js"
+import { Unit } from "../models/unit.model.js"
+import { Project } from "../models/project.model.js"
+import { Lead } from "../models/lead.model.js"
+import { Subscriber } from "../models/subscriber.model.js"
+import { Media } from "../models/media.model.js"
+import { User } from "../models/user.model.js"
 
 /**
  * Idempotent seed. Loads the frontend's mock fixtures into MongoDB.

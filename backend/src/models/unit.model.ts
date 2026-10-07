@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose"
-import { imageAssetSchema, seoSchema } from "../../types/schemas.js"
+import { imageAssetSchema, seoSchema } from "../types/schemas.js"
 
 const factSchema = new Schema(
   {

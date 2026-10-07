@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose"
-import { linkSchema } from "../../types/schemas.js"
+import { linkSchema } from "../types/schemas.js"
 
 const navItemSchema = new Schema(
   {

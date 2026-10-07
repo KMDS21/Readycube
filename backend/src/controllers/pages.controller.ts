@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
-import { Page } from "./page.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import { stripIds } from "../../utils/plain.js"
-import type { Page as PageContract, Section } from "../../types/contract.js"
+import { Page } from "../models/page.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { stripIds } from "../utils/plain.js"
+import type { Page as PageContract, Section } from "../types/contract.js"
 
 export async function getPublicPage(req: Request, res: Response): Promise<void> {
   const { slug } = req.params

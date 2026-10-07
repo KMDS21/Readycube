@@ -14,8 +14,8 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
 import path from "node:path"
 import { existsSync } from "node:fs"
 
-import { healthRouter } from "./modules/health/health.routes.js"
-import { publicRouter } from "./modules/public.routes.js"
+import { healthRouter } from "./routes/health.routes.js"
+import { publicRouter } from "./routes/public.routes.js"
 
 /**
  * Builds the Express app. Kept separate from `server.ts` so tests can import

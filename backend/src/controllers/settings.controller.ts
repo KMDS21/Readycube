@@ -1,7 +1,7 @@
 import type { Request, Response } from "express"
-import { SiteSettings, SETTINGS_KEY } from "./settings.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import { stripIds } from "../../utils/plain.js"
+import { SiteSettings, SETTINGS_KEY } from "../models/settings.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { stripIds } from "../utils/plain.js"
 
 export async function getPublicSettings(_req: Request, res: Response): Promise<void> {
   const settings = await SiteSettings.findOne({ key: SETTINGS_KEY }).lean()

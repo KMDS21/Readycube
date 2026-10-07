@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose"
-import { seoSchema } from "../../types/schemas.js"
+import { seoSchema } from "../types/schemas.js"
 
 /**
  * The 17 section types the frontend registers (`SectionVariantMap` in

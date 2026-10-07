@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs"
 
 import { connectDB, disconnectDB } from "../config/db.js"
 import { requireEnv } from "../config/env.js"
-import { User } from "../modules/auth/user.model.js"
+import { User } from "../models/user.model.js"
 
 /**
  * Creates the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.

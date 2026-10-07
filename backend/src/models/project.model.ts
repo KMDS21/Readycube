@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose"
-import { imageAssetSchema, seoSchema } from "../../types/schemas.js"
+import { imageAssetSchema, seoSchema } from "../types/schemas.js"
 
 /**
  * Mirrors Contract A `Project` and `frontend/src/mock/projects.json`.

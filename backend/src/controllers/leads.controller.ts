@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
-import { Lead } from "./lead.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import { stripIds } from "../../utils/plain.js"
-import type { LeadInputDto } from "./lead.schema.js"
+import { Lead } from "../models/lead.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { stripIds } from "../utils/plain.js"
+import type { LeadInputDto } from "../schemas/lead.schema.js"
 
 export async function createLead(req: Request, res: Response): Promise<void> {
   const body = req.body as LeadInputDto

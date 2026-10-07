@@ -1,7 +1,7 @@
 import type { Request, Response } from "express"
-import { Subscriber } from "./subscriber.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import type { NewsletterInputDto } from "./newsletter.schema.js"
+import { Subscriber } from "../models/subscriber.model.js"
+import { ApiError } from "../utils/apiError.js"
+import type { NewsletterInputDto } from "../schemas/newsletter.schema.js"
 
 export async function subscribeNewsletter(req: Request, res: Response): Promise<void> {
   const body = req.body as NewsletterInputDto

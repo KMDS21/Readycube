@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { isConnected, mongoReady } from "../../config/db.js"
+import { isConnected, mongoReady } from "../config/db.js"
 
 export const healthRouter = Router()
 

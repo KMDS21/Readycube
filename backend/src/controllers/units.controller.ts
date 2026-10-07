@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
-import { Unit } from "./unit.model.js"
-import { ApiError } from "../../utils/apiError.js"
-import { stripIds } from "../../utils/plain.js"
-import type { Unit as UnitContract } from "../../types/contract.js"
+import { Unit } from "../models/unit.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { stripIds } from "../utils/plain.js"
+import type { Unit as UnitContract } from "../types/contract.js"
 
 export async function getPublicUnits(_req: Request, res: Response): Promise<void> {
   const units = await Unit.find({ published: true }).sort({ order: 1 }).lean()

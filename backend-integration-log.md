@@ -119,3 +119,18 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Validation helpers:** Added `validateQuery`, `validateParams`, and `slugSchema` in `backend/src/middleware/validate.ts`.
 - **Verification:** Verified clean TypeScript compilation (`npm run typecheck` passes across both workspaces).
 
+---
+
+## [2026-10-07 15:26] â€” Refactor: Reorganize backend into layer-based architecture
+
+- Reorganized `backend/src/` from `modules/<feature>/` into standard layer-based directories:
+  - `src/models/`: `settings.model.ts`, `page.model.ts`, `unit.model.ts`, `project.model.ts`, `lead.model.ts`, `subscriber.model.ts`, `media.model.ts`, `user.model.ts`
+  - `src/controllers/`: `settings.controller.ts`, `pages.controller.ts`, `units.controller.ts`, `projects.controller.ts`, `leads.controller.ts`, `newsletter.controller.ts`
+  - `src/routes/`: `health.routes.ts`, `settings.routes.ts`, `pages.routes.ts`, `units.routes.ts`, `projects.routes.ts`, `leads.routes.ts`, `newsletter.routes.ts`, `testimonials.routes.ts`, `public.routes.ts`
+  - `src/schemas/`: `lead.schema.ts`, `newsletter.schema.ts`
+  - `src/middleware/`: `errorHandler.ts`, `rateLimit.ts`, `requestId.ts`, `validate.ts`
+- Updated all import paths in `src/app.ts`, `src/seed/seed.ts`, and `src/seed/createAdmin.ts`.
+- Removed legacy `src/modules/` directory cleanly.
+- Verified: `npm run typecheck` passes cleanly across both workspaces (`tsc -b` and `tsc --noEmit` exit 0).
+
+
