@@ -14,7 +14,6 @@ import {
   LogOut,
   ExternalLink,
   Clock,
-  Shield,
   Menu,
   X,
 } from "lucide-react"
@@ -63,7 +62,7 @@ export function AdminLayout() {
   ]
 
   return (
-    <div className="flex min-h-screen bg-stone-950 text-stone-200">
+    <div className="admin-root flex min-h-screen bg-stone-950 text-stone-200">
       {/* ── Idle session warning banner ── */}
       {sessionWarning && (
         <div className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-amber-500/40 bg-amber-950/95 px-6 py-2.5 text-xs text-amber-200 backdrop-blur-md">
@@ -97,23 +96,18 @@ export function AdminLayout() {
         }`}
       >
         {/* Brand header */}
-        <div className="flex h-16 items-center justify-between border-b border-stone-800 px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/30">
-              <Shield className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="font-serif text-lg font-light tracking-wide text-stone-100">
-                ReadyCube
-              </span>
-              <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-400">
-                ADMIN
-              </span>
-            </div>
-          </div>
+        <div className="relative flex h-16 items-center justify-center gap-3 border-b border-stone-800 px-5">
+          <img
+            src="/images/brand/logo.webp"
+            alt="ReadyCube"
+            className="h-14 w-auto shrink-0 object-contain brightness-0 invert"
+          />
+          <span className="shrink-0 text-[0.6875rem] font-semibold tracking-wider text-gold uppercase">
+            Admin Panel
+          </span>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="text-stone-400 hover:text-stone-200 md:hidden"
+            className="absolute right-4 text-stone-400 hover:text-stone-200 md:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -142,7 +136,7 @@ export function AdminLayout() {
                   <span>{item.label}</span>
                 </div>
                 {typeof item.badge === "number" && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-stone-950">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[0.625rem] font-bold text-stone-950">
                     {item.badge}
                   </span>
                 )}
@@ -161,7 +155,7 @@ export function AdminLayout() {
               <p className="truncate text-xs font-medium text-stone-200">
                 {user?.email || "Administrator"}
               </p>
-              <p className="text-[10px] text-stone-500 capitalize">
+              <p className="text-[0.625rem] text-stone-500 capitalize">
                 {user?.role || "admin"}
               </p>
             </div>
@@ -187,7 +181,7 @@ export function AdminLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-xs font-medium tracking-wide text-stone-400 uppercase">
+            <span className="text-xs font-medium tracking-wide text-gold uppercase">
               Management Portal
             </span>
           </div>
@@ -197,10 +191,10 @@ export function AdminLayout() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 rounded-lg border border-stone-800 bg-stone-900/80 px-3 py-1.5 text-xs text-stone-300 transition hover:border-stone-700 hover:text-stone-100"
+              className="flex items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-xs font-medium text-gold transition hover:border-gold/70 hover:bg-gold/20"
             >
               <span>View Live Site</span>
-              <ExternalLink className="h-3.5 w-3.5 text-stone-500" />
+              <ExternalLink className="h-3.5 w-3.5 text-gold/80" />
             </a>
           </div>
         </header>

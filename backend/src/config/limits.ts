@@ -24,6 +24,8 @@ export const limits = {
   /** Single image upload */
   uploadBytes: 5 * 1024 * 1024,
   uploadMimeTypes: ["image/jpeg", "image/png", "image/webp"] as const,
+  /** Total site-image storage budget on the server (500 MB) */
+  storageMaxBytes: 500 * 1024 * 1024,
   /** Lead message max length */
   leadMessageMax: 2000,
   /** List page default / max */

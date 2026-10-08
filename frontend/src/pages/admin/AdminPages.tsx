@@ -123,7 +123,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
 
           <div className="flex-1 space-y-2">
             <div>
-              <span className="block text-[11px] text-slate-400 mb-0.5">Image URL</span>
+              <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Image URL</span>
               <input
                 type="text"
                 value={value.url || ""}
@@ -133,7 +133,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
               />
             </div>
             <div>
-              <span className="block text-[11px] text-slate-400 mb-0.5">Alt text</span>
+              <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Alt text</span>
               <input
                 type="text"
                 value={value.alt || ""}
@@ -158,7 +158,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
-            <span className="block text-[11px] text-slate-400 mb-0.5">Button Label</span>
+            <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Button Label</span>
             <input
               type="text"
               value={value.label || ""}
@@ -167,7 +167,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
             />
           </div>
           <div>
-            <span className="block text-[11px] text-slate-400 mb-0.5">Target Path</span>
+            <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Target Path</span>
             <input
               type="text"
               value={value.path || ""}
@@ -291,7 +291,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
                       const updated = objectList.filter((_, i) => i !== itemIdx)
                       onChange(updated)
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 transition-colors"
+                    className="inline-flex items-center gap-1 text-[0.6875rem] text-red-400 hover:text-red-300 transition-colors"
                   >
                     <Trash2 className="h-3 w-3" />
                     Remove
@@ -396,7 +396,7 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
             onClick={() => {
               onPickImage((selected) => onChange(selected.url))
             }}
-            className="text-[11px] text-gold hover:text-gold-light inline-flex items-center gap-1"
+            className="text-[0.6875rem] text-gold hover:text-gold-light inline-flex items-center gap-1"
           >
             <ImageIcon className="h-3 w-3" />
             Pick Media
@@ -430,14 +430,14 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
             {isHtml && <Code className="h-3 w-3 text-gold" />}
             {label}
           </label>
-          {isHtml && <span className="text-[10px] text-slate-500">HTML supported</span>}
+          {isHtml && <span className="text-[0.625rem] text-slate-500">HTML supported</span>}
         </div>
         <textarea
           rows={isHtml ? 5 : 3}
           value={strVal}
           onChange={(e) => onChange(e.target.value)}
           className={`w-full rounded border border-white/10 bg-navy-900 px-3 py-2 text-xs text-white focus:border-gold focus:outline-none ${
-            isHtml ? "font-mono text-[11px] text-slate-200" : ""
+            isHtml ? "font-mono text-[0.6875rem] text-slate-200" : ""
           }`}
         />
       </div>
@@ -907,7 +907,7 @@ export function AdminPages() {
                           </td>
                           <td className="px-5 py-4">
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium ${
                                 page.status === "published"
                                   ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                                   : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
@@ -928,7 +928,7 @@ export function AdminPages() {
                               <Layers className="h-3.5 w-3.5 text-slate-400" />
                               <span>{sectionCount} sections</span>
                               {sectionCount > 0 && (
-                                <span className="text-[10px] text-slate-500">
+                                <span className="text-[0.625rem] text-slate-500">
                                   ({visibleCount} visible)
                                 </span>
                               )}
@@ -995,7 +995,7 @@ export function AdminPages() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div>
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <span className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400">
                         Page Title
                       </span>
                       <input
@@ -1009,7 +1009,7 @@ export function AdminPages() {
                     </div>
 
                     <div>
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <span className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400">
                         Publish Status
                       </span>
                       <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-navy-950 p-1">
@@ -1094,7 +1094,7 @@ export function AdminPages() {
                               })
                             })
                           }}
-                          className="text-[11px] text-gold hover:text-gold-light inline-flex items-center gap-1"
+                          className="text-[0.6875rem] text-gold hover:text-gold-light inline-flex items-center gap-1"
                         >
                           <ImageIcon className="h-3 w-3" />
                           Pick Image
@@ -1224,7 +1224,7 @@ export function AdminPages() {
                             </div>
 
                             {/* Section Number */}
-                            <span className="flex h-6 w-6 items-center justify-center rounded bg-navy-950 border border-white/10 text-[11px] font-mono text-slate-400 font-bold">
+                            <span className="flex h-6 w-6 items-center justify-center rounded bg-navy-950 border border-white/10 text-[0.6875rem] font-mono text-slate-400 font-bold">
                               {index + 1}
                             </span>
 
@@ -1289,7 +1289,7 @@ export function AdminPages() {
                                 Section Configuration:{" "}
                                 <strong className="text-white">{section.type}</strong>
                               </span>
-                              <span className="text-[11px] text-slate-500">
+                              <span className="text-[0.6875rem] text-slate-500">
                                 {Object.keys(section.props || {}).length} properties
                               </span>
                             </div>
@@ -1330,7 +1330,7 @@ export function AdminPages() {
                       <p className="text-xs font-semibold text-white">
                         You have unsaved changes on this page
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[0.6875rem] text-slate-400">
                         Changes are pending and not yet published to the live website.
                       </p>
                     </div>

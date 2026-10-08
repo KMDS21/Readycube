@@ -36,7 +36,7 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-950 px-4 py-12 text-stone-100">
+    <div className="admin-root flex min-h-screen items-center justify-center bg-stone-950 px-4 py-12 text-stone-100">
       <div className="w-full max-w-md">
         {/* Brand header */}
         <div className="mb-8 text-center">

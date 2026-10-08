@@ -225,7 +225,7 @@ export function AdminUnits() {
       <div className="overflow-hidden rounded-xl border border-stone-800 bg-stone-900/50 shadow-xl backdrop-blur-md">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-stone-800 bg-stone-900/90 text-[11px] font-medium tracking-wider text-stone-400 uppercase">
+            <thead className="border-b border-stone-800 bg-stone-900/90 text-[0.6875rem] font-medium tracking-wider text-stone-400 uppercase">
               <tr>
                 <th className="px-5 py-3.5">Order</th>
                 <th className="px-5 py-3.5">Unit Model</th>
@@ -278,7 +278,7 @@ export function AdminUnits() {
                         </div>
                         <div>
                           <div className="font-medium text-stone-100">{unit.name}</div>
-                          <div className="mt-0.5 text-[11px] text-stone-400 truncate max-w-xs">
+                          <div className="mt-0.5 text-[0.6875rem] text-stone-400 truncate max-w-xs">
                             {unit.tagline}
                           </div>
                         </div>
@@ -287,7 +287,7 @@ export function AdminUnits() {
                     <td className="px-5 py-4 font-mono text-stone-400">
                       /{unit.slug}
                     </td>
-                    <td className="px-5 py-4 text-[11px] text-stone-400">
+                    <td className="px-5 py-4 text-[0.6875rem] text-stone-400">
                       <span>{unit.highlights?.length || 0} highlights</span>
                       <span className="mx-1.5">&bull;</span>
                       <span>{unit.facts?.length || 0} facts</span>
@@ -295,7 +295,7 @@ export function AdminUnits() {
                     <td className="px-5 py-4">
                       <button
                         onClick={() => handleTogglePublished(unit)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.625rem] font-medium transition ${
                           unit.published
                             ? "bg-emerald-950/40 text-emerald-400 ring-1 ring-emerald-800/40"
                             : "bg-stone-800 text-stone-400 ring-1 ring-stone-700"
@@ -452,7 +452,7 @@ export function AdminUnits() {
 
                 {/* Hero Image */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
-                  <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                  <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                     Hero Cover Photo *
                   </span>
                   <div className="mt-3 flex items-center gap-4">
@@ -475,7 +475,7 @@ export function AdminUnits() {
                         value={editingUnit.heroImage?.url || ""}
                         readOnly
                         placeholder="Choose from media library..."
-                        className="w-full rounded border border-stone-800 bg-stone-950 px-2.5 py-1.5 font-mono text-[11px] text-stone-400"
+                        className="w-full rounded border border-stone-800 bg-stone-950 px-2.5 py-1.5 font-mono text-[0.6875rem] text-stone-400"
                       />
                       <button
                         type="button"
@@ -492,7 +492,7 @@ export function AdminUnits() {
                 {/* Multi-Image Gallery */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                    <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                       Gallery Images ({editingUnit.gallery?.length || 0})
                     </span>
                     <button
@@ -534,7 +534,7 @@ export function AdminUnits() {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-[11px] text-stone-500">
+                    <p className="mt-2 text-[0.6875rem] text-stone-500">
                       No gallery images added yet.
                     </p>
                   )}
@@ -543,7 +543,7 @@ export function AdminUnits() {
                 {/* Key Facts Repeater */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                    <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                       Key Facts &amp; Specifications ({editingUnit.facts?.length || 0})
                     </span>
                     <button
@@ -605,7 +605,7 @@ export function AdminUnits() {
                 {/* Construction Steps Repeater */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                    <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                       Construction Process Steps ({editingUnit.steps?.length || 0})
                     </span>
                     <button
@@ -672,7 +672,7 @@ export function AdminUnits() {
                 {/* Highlights Repeater */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                    <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                       Key Highlights ({editingUnit.highlights?.length || 0})
                     </span>
                     <button

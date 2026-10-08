@@ -95,8 +95,8 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
   - Root `npm run lint` → 0 and `npm run typecheck` → 0 across both tiers.
 - **Plan §6 deviations recorded** (doc updated): `Project.year`/`highlights` omitted (absent from mock and Contract A); `Media.width`/`height` optional and unset (no image-size dependency); `Media.tags` carries page references; `Media.uploadedBy: "seed"` marks fixtures.
 - **Decisions parked for later steps:**
-  - *Step 5* physically relocates the 39 content files into a backend-owned folder and serves them **under the existing `/images` prefix** (`app.use("/images", express.static(...))` + a Vite proxy for just those 7 sub-prefixes). Keeping the prefix means mock JSON, the seed and frontend component code need no path rewriting and mock mode never breaks. The 2 spaced files (`cover- 3.jpg`, `cover- 5.jpg`) stay as-is.
-  - *Step 7/8*: one backend image folder; admin uploads go to `backend/media/uploads/<page>/` (page chosen at upload time). Upload = file then row; delete = row then file. This supersedes the `backend/uploads/` path in §4/§7.
+  - _Step 5_ physically relocates the 39 content files into a backend-owned folder and serves them **under the existing `/images` prefix** (`app.use("/images", express.static(...))` + a Vite proxy for just those 7 sub-prefixes). Keeping the prefix means mock JSON, the seed and frontend component code need no path rewriting and mock mode never breaks. The 2 spaced files (`cover- 3.jpg`, `cover- 5.jpg`) stay as-is.
+  - _Step 7/8_: one backend image folder; admin uploads go to `backend/media/uploads/<page>/` (page chosen at upload time). Upload = file then row; delete = row then file. This supersedes the `backend/uploads/` path in §4/§7.
   - Known gap, unfixed: no `/privacy` or `/terms` fixture exists though the footer links to both → the Step 5 route walk will 404 there.
 - Files: `backend/src/modules/{settings,pages,units,projects,leads,newsletter,media,auth}/*.model.ts`, `backend/src/types/schemas.ts`, `backend/src/seed/{seed,createAdmin}.ts`, `backend/package.json`, `package.json`, `backend/backend-integration-plan.md` (§6 deviations + §9 Step 4 ✅).
 - Result: committed as `add Mongoose models and idempotent seed scripts`.
@@ -341,5 +341,33 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
   - Full history scan (33 commits, 1.87 MB) → `no leaks found`.
   - Hook on a clean staged tree → exit 0; same hook with a staged fake `API_KEY` literal → detected, exit 1 (test file removed afterwards).
   - `npm run lint --workspace backend` (eslint src) and `npm run typecheck --workspace backend` (tsc --noEmit) pass with 0 problems.
-- **Still manual:** rotate the MongoDB Atlas DB password and replace `ADMIN_PASSWORD=admin123` in `backend/.env` — neither was ever published, but both are weak.
+- **Still manual:** rotate the MongoDB Atlas DB password and replace `ADMIN_PASSWORD=` in `backend/.env` — neither was ever published, but both are weak.
 - Result: committed as `add secret scanning, log redaction, and env ignore hardening`.
+
+---
+
+## [2026-10-08 11:41] — Leak-prevention commit landed and hook verified in production use
+
+- Commit `59eb8af` `add secret scanning, log redaction, and env ignore hardening` — 6 files, +103/−3: `.gitignore`, `.gitleaks.toml` (new), `githooks/pre-commit` (new), `backend/src/utils/logger.ts`, `package.json`, `backend-integration-log.md`.
+- The pre-commit hook ran during that very commit: `gitleaks protect --staged` scanned the 5.68 KB of staged content → `no leaks found`, exit 0 → commit proceeded. The hook is active for this clone straight from `.git/hooks/pre-commit`, with no `core.hooksPath` change required (`npm run hooks:install` opts into the tracked `githooks/` copy instead).
+- Post-commit verification: working tree clean (`git status` empty); only `59eb8af` added locally, nothing pushed to `origin/backend`.
+- Open follow-ups (unchanged): rotate the MongoDB Atlas DB password and replace `ADMIN_PASSWORD=` in `backend/.env`.
+- Result: log updated; this entry is staged for the next commit.
+
+---
+
+## [2026-10-08 12:15] — Admin panel polish pass + storage capacity bar (new backend endpoint)
+
+- **Admin type scale:** `html:has(.admin-root) { font-size: 18px; }` added in `frontend/src/index.css`; `.admin-root` set on `AdminLayout`, `AdminLogin`, `AdminRouteGuard`. ~71 px→rem conversions across 10 admin files so admin type scales from one knob. Public site stays 16px.
+- **Sidebar (`AdminLayout.tsx`):** centered `logo.webp` (white via `brightness-0 invert`) with a `text-gold` "ADMIN PANEL" label; typed "ReadyCube" wordmark and `Shield` import removed; mobile close button absolute right-4; Sign Out restored to full width (`w-full`, `px-3 py-2`).
+- **Top bar:** "Management Portal" → `text-gold`; "View Live Site" → gold-tinted box (`border-gold/40 bg-gold/10 text-gold`, hover `border-gold/70 bg-gold/20`).
+- **Dashboard rewrite (`AdminDashboard.tsx`):** 4 metric cards forced onto one `grid grid-cols-4` row and restyled as identical neutral `stone-900/60` cards (`text-2xl sm:text-3xl` numbers, sub-captions `hidden sm:inline`); removed all 4 card links, the Recent Inquiries section and the Quick Action cards (plus unused imports/state: `Link`, `ArrowRight`, `TrendingUp`, `Clock`, `Sparkles`, `getAdminLeads`, `recentLeads`).
+- **Storage capacity bar (500 MB budget for site images):**
+  - `backend/src/config/limits.ts`: added `storageMaxBytes: 500 * 1024 * 1024`.
+  - `backend/src/controllers/admin.controller.ts`: new `getAdminStorage` — recursive `measureDir` over `getMediaBaseDir()` and each top-level folder, returns `{ usedBytes, limitBytes, percent, fileCount, folders }` sorted by usage.
+  - `backend/src/routes/admin.routes.ts`: `adminRouter.get("/storage", ...)` behind `requireAuth` + `requireCsrf`.
+  - `frontend/src/api/admin.ts`: `AdminStorage` / `AdminStorageFolder` types + `getAdminStorage()` via `adminFetch`.
+  - Dashboard card: used MB vs 500 MB, percentage (gold <70%, amber 70–89%, red ≥90%), `progressbar`-role bar. User dropped the "…MB free" and "N images on disk" footer lines — the card ends at the bar.
+- **Duplicate public images removed:** 68 files deleted from `frontend/public/images` (decorative SVG set, cover/plans/site/box/interior/bathroom/staircase rasters, `vite.svg`). Verified safe: `frontend/vite.config.ts` already proxies `/images/{bathroom,box,cover,interior,plans,site,staircase}` → `localhost:5000`, and every referenced path exists in `backend/media`; `frontend/public/images/brand/*` (6 files) retained because it is not proxied and is used by `AdminLayout`/Hero. No code references any of the deleted `.svg` files.
+- **Verification:** backend `eslint src` + `tsc --noEmit` clean (one `no-useless-assignment` fixed in `getAdminStorage`); frontend `eslint .` + `tsc -b` + `vite build` clean. Actual disk state measured: 39 files / 27.13 MB under `backend/media`.
+- Result: log updated; this entry rides along with the changes below in one commit.

@@ -299,7 +299,7 @@ export function MediaPicker({
                     )}
 
                     {/* Bottom label */}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2 text-[10px] text-stone-200 opacity-0 transition group-hover:opacity-100">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2 text-[0.625rem] text-stone-200 opacity-0 transition group-hover:opacity-100">
                       <p className="truncate font-medium">{item.alt || item.url}</p>
                     </div>
                   </div>

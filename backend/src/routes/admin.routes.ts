@@ -36,6 +36,7 @@ import {
   listAdminMedia,
   uploadAdminMedia,
   deleteAdminMedia,
+  getAdminStorage,
 } from "../controllers/admin.controller.js"
 
 const upload = multer({
@@ -85,3 +86,6 @@ adminRouter.get("/subscribers", asyncHandler(listAdminSubscribers))
 adminRouter.get("/media", asyncHandler(listAdminMedia))
 adminRouter.post("/media", uploadLimiter, upload.single("file"), asyncHandler(uploadAdminMedia))
 adminRouter.delete("/media/:id", asyncHandler(deleteAdminMedia))
+
+// ── Storage ─────────────────────────────────────────────────────
+adminRouter.get("/storage", asyncHandler(getAdminStorage))

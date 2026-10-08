@@ -523,7 +523,7 @@ export function AdminSettings() {
                           style={{ backgroundColor: currentColor }}
                         />
                       </div>
-                      <p className="mt-1 text-[11px] text-stone-500">{item.desc}</p>
+                      <p className="mt-1 text-[0.6875rem] text-stone-500">{item.desc}</p>
                     </div>
 
                     <div className="mt-4 flex items-center gap-2">
@@ -863,7 +863,7 @@ export function AdminSettings() {
               </h3>
               <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[11px] text-stone-400">
+                  <label className="block text-[0.6875rem] text-stone-400">
                     Button Label
                   </label>
                   <input
@@ -882,7 +882,7 @@ export function AdminSettings() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-stone-400">
+                  <label className="block text-[0.6875rem] text-stone-400">
                     Destination Path
                   </label>
                   <input
@@ -947,7 +947,7 @@ export function AdminSettings() {
                     className="rounded-xl border border-stone-800 bg-stone-900/40 p-4"
                   >
                     <div className="mb-3">
-                      <label className="block text-[11px] text-stone-500 uppercase">
+                      <label className="block text-[0.6875rem] text-stone-500 uppercase">
                         Column Title
                       </label>
                       <input
@@ -966,7 +966,7 @@ export function AdminSettings() {
                     </div>
 
                     <div className="space-y-2">
-                      <span className="block text-[11px] text-stone-500 uppercase">
+                      <span className="block text-[0.6875rem] text-stone-500 uppercase">
                         Links ({col.links.length})
                       </span>
                       {col.links.map((link, lIdx) => (
@@ -1034,7 +1034,7 @@ export function AdminSettings() {
                   }
                   className="mt-1.5 w-full rounded-lg border border-stone-800 bg-stone-900 px-3 py-2 text-xs font-mono text-stone-200 focus:border-amber-500 focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-stone-500">
+                <p className="mt-1 text-[0.6875rem] text-stone-500">
                   Use <code>%s</code> as the placeholder for the page-specific title.
                 </p>
               </div>

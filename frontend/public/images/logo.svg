@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 440 120" role="img" aria-label="Ready Cube logo placeholder">
-  <g stroke="#DFB16B" stroke-width="3" fill="none">
-    <path d="M60 20 L95 40 L95 80 L60 100 L25 80 L25 40 Z"/>
-    <path d="M60 20 L60 60 L60 100"/>
-    <path d="M25 40 L60 60 L95 40"/>
-  </g>
-  <text x="120" y="55" font-family="Georgia, serif" font-size="34" fill="#132229">Ready Cube</text>
-  <text x="120" y="84" font-family="Arial, sans-serif" font-size="13" letter-spacing="4" fill="#5B686E">BUILD SUSTAINABLE TODAY</text>
-</svg>

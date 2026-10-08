@@ -148,6 +148,9 @@
     html {
         @apply scroll-smooth font-sans;
     }
+    html:has(.admin-root) {
+        font-size: 18px;
+    }
     h1,
     h2,
     h3,

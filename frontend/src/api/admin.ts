@@ -334,3 +334,23 @@ export async function deleteAdminMedia(id: string): Promise<{ ok: boolean }> {
     method: "DELETE",
   })
 }
+
+// ── Storage Types & Methods ──────────────────────────────────────────────────
+
+export interface AdminStorageFolder {
+  name: string
+  usedBytes: number
+  fileCount: number
+}
+
+export interface AdminStorage {
+  usedBytes: number
+  limitBytes: number
+  percent: number
+  fileCount: number
+  folders: AdminStorageFolder[]
+}
+
+export async function getAdminStorage(): Promise<AdminStorage> {
+  return adminFetch<AdminStorage>("/admin/storage")
+}

@@ -208,7 +208,7 @@ export function AdminLeads() {
       <div className="overflow-hidden rounded-xl border border-stone-800 bg-stone-900/50 shadow-xl backdrop-blur-md">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-stone-800 bg-stone-900/90 text-[11px] font-medium tracking-wider text-stone-400 uppercase">
+            <thead className="border-b border-stone-800 bg-stone-900/90 text-[0.6875rem] font-medium tracking-wider text-stone-400 uppercase">
               <tr>
                 <th className="px-5 py-3.5">Contact</th>
                 <th className="px-5 py-3.5">Project Details</th>
@@ -246,7 +246,7 @@ export function AdminLeads() {
                       <div className="font-medium text-stone-100">{lead.name}</div>
                       <div className="mt-0.5 text-stone-400">{lead.email}</div>
                       {lead.phone && (
-                        <div className="mt-0.5 text-[11px] text-stone-500">{lead.phone}</div>
+                        <div className="mt-0.5 text-[0.6875rem] text-stone-500">{lead.phone}</div>
                       )}
                     </td>
                     <td className="px-5 py-4">
@@ -254,18 +254,18 @@ export function AdminLeads() {
                         {lead.projectType || lead.source || "General Inquiry"}
                       </div>
                       {lead.location && (
-                        <div className="mt-0.5 text-[11px] text-stone-400">{lead.location}</div>
+                        <div className="mt-0.5 text-[0.6875rem] text-stone-400">{lead.location}</div>
                       )}
                     </td>
                     <td className="px-5 py-4">
                       <div className="text-stone-300">{lead.budget || "Not specified"}</div>
                       {lead.timeline && (
-                        <div className="mt-0.5 text-[11px] text-stone-500">{lead.timeline}</div>
+                        <div className="mt-0.5 text-[0.6875rem] text-stone-500">{lead.timeline}</div>
                       )}
                     </td>
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium capitalize ${
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.625rem] font-medium capitalize ${
                           lead.status === "new"
                             ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30"
                             : lead.status === "contacted"
@@ -394,32 +394,32 @@ export function AdminLeads() {
               {/* Client Info Grid */}
               <div className="space-y-4 rounded-xl border border-stone-800 bg-stone-900/40 p-4 text-xs">
                 <div>
-                  <span className="text-[11px] text-stone-500 uppercase">Client Name</span>
+                  <span className="text-[0.6875rem] text-stone-500 uppercase">Client Name</span>
                   <p className="text-sm font-medium text-stone-200">{selectedLead.name}</p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-stone-500 uppercase">Email</span>
+                  <span className="text-[0.6875rem] text-stone-500 uppercase">Email</span>
                   <p className="font-mono text-stone-200">{selectedLead.email}</p>
                 </div>
                 {selectedLead.phone && (
                   <div>
-                    <span className="text-[11px] text-stone-500 uppercase">Phone</span>
+                    <span className="text-[0.6875rem] text-stone-500 uppercase">Phone</span>
                     <p className="font-mono text-stone-200">{selectedLead.phone}</p>
                   </div>
                 )}
                 {selectedLead.location && (
                   <div>
-                    <span className="text-[11px] text-stone-500 uppercase">Location</span>
+                    <span className="text-[0.6875rem] text-stone-500 uppercase">Location</span>
                     <p className="text-stone-200">{selectedLead.location}</p>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-4 border-t border-stone-800/60 pt-3">
                   <div>
-                    <span className="text-[11px] text-stone-500 uppercase">Budget</span>
+                    <span className="text-[0.6875rem] text-stone-500 uppercase">Budget</span>
                     <p className="text-stone-200">{selectedLead.budget || "Not set"}</p>
                   </div>
                   <div>
-                    <span className="text-[11px] text-stone-500 uppercase">Timeline</span>
+                    <span className="text-[0.6875rem] text-stone-500 uppercase">Timeline</span>
                     <p className="text-stone-200">{selectedLead.timeline || "Not set"}</p>
                   </div>
                 </div>

@@ -94,7 +94,7 @@ export function AdminSubscribers() {
       <div className="overflow-hidden rounded-xl border border-stone-800 bg-stone-900/50 shadow-xl backdrop-blur-md">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-stone-800 bg-stone-900/90 text-[11px] font-medium tracking-wider text-stone-400 uppercase">
+            <thead className="border-b border-stone-800 bg-stone-900/90 text-[0.6875rem] font-medium tracking-wider text-stone-400 uppercase">
               <tr>
                 <th className="px-5 py-3.5">#</th>
                 <th className="px-5 py-3.5">Email Address</th>
@@ -122,7 +122,7 @@ export function AdminSubscribers() {
               ) : (
                 filtered.map((item, index) => (
                   <tr key={item._id || item.id} className="transition hover:bg-stone-800/30">
-                    <td className="px-5 py-3.5 text-stone-500 font-mono text-[11px]">
+                    <td className="px-5 py-3.5 text-stone-500 font-mono text-[0.6875rem]">
                       {index + 1}
                     </td>
                     <td className="px-5 py-3.5">
@@ -143,7 +143,7 @@ export function AdminSubscribers() {
                         onClick={() => {
                           navigator.clipboard.writeText(item.email)
                         }}
-                        className="rounded bg-stone-800 px-2.5 py-1 text-[11px] text-stone-300 hover:bg-stone-700 hover:text-stone-100"
+                        className="rounded bg-stone-800 px-2.5 py-1 text-[0.6875rem] text-stone-300 hover:bg-stone-700 hover:text-stone-100"
                         title="Copy email address"
                       >
                         Copy Email

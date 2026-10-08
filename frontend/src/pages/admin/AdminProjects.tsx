@@ -223,7 +223,7 @@ export function AdminProjects() {
       <div className="overflow-hidden rounded-xl border border-stone-800 bg-stone-900/50 shadow-xl backdrop-blur-md">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-stone-800 bg-stone-900/90 text-[11px] font-medium tracking-wider text-stone-400 uppercase">
+            <thead className="border-b border-stone-800 bg-stone-900/90 text-[0.6875rem] font-medium tracking-wider text-stone-400 uppercase">
               <tr>
                 <th className="px-5 py-3.5">Order</th>
                 <th className="px-5 py-3.5">Project</th>
@@ -284,14 +284,14 @@ export function AdminProjects() {
                               <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                             )}
                           </div>
-                          <div className="mt-0.5 font-mono text-[11px] text-stone-500">
+                          <div className="mt-0.5 font-mono text-[0.6875rem] text-stone-500">
                             /{project.slug}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4 text-stone-300">
-                      <span className="rounded bg-stone-800 px-2 py-0.5 text-[10px]">
+                      <span className="rounded bg-stone-800 px-2 py-0.5 text-[0.625rem]">
                         {project.type || "General"}
                       </span>
                     </td>
@@ -299,14 +299,14 @@ export function AdminProjects() {
                       {project.location || "N/A"}
                     </td>
                     <td className="px-5 py-4">
-                      <span className="capitalize text-[11px] text-stone-400">
+                      <span className="capitalize text-[0.6875rem] text-stone-400">
                         {project.status || "completed"}
                       </span>
                     </td>
                     <td className="px-5 py-4">
                       <button
                         onClick={() => handleTogglePublished(project)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.625rem] font-medium transition ${
                           project.published
                             ? "bg-emerald-950/40 text-emerald-400 ring-1 ring-emerald-800/40"
                             : "bg-stone-800 text-stone-400 ring-1 ring-stone-700"
@@ -507,7 +507,7 @@ export function AdminProjects() {
 
                 {/* Cover Hero Photo */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
-                  <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                  <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                     Hero Cover Photo *
                   </span>
                   <div className="mt-3 flex items-center gap-4">
@@ -530,7 +530,7 @@ export function AdminProjects() {
                         value={editingProject.heroImage?.url || ""}
                         readOnly
                         placeholder="Choose from media library..."
-                        className="w-full rounded border border-stone-800 bg-stone-950 px-2.5 py-1.5 font-mono text-[11px] text-stone-400"
+                        className="w-full rounded border border-stone-800 bg-stone-950 px-2.5 py-1.5 font-mono text-[0.6875rem] text-stone-400"
                       />
                       <button
                         type="button"
@@ -547,7 +547,7 @@ export function AdminProjects() {
                 {/* Multi-Image Gallery */}
                 <div className="rounded-xl border border-stone-800 bg-stone-900/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="block font-medium text-stone-200 uppercase text-[11px]">
+                    <span className="block font-medium text-stone-200 uppercase text-[0.6875rem]">
                       Gallery Images ({editingProject.gallery?.length || 0})
                     </span>
                     <button
@@ -592,7 +592,7 @@ export function AdminProjects() {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-[11px] text-stone-500">
+                    <p className="mt-2 text-[0.6875rem] text-stone-500">
                       No gallery images added yet.
                     </p>
                   )}

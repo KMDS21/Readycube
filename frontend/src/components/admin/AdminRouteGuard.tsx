@@ -7,7 +7,7 @@ export function AdminRouteGuard() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-950 text-stone-200">
+      <div className="admin-root flex min-h-screen items-center justify-center bg-stone-950 text-stone-200">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
           <p className="text-sm font-medium tracking-wide text-stone-400">

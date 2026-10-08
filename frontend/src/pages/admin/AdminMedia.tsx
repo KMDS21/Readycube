@@ -212,7 +212,7 @@ export function AdminMedia() {
         <p className="mt-2 text-xs font-medium text-stone-300">
           Drag and drop images here, or click to browse
         </p>
-        <p className="mt-1 text-[11px] text-stone-500">
+        <p className="mt-1 text-[0.6875rem] text-stone-500">
           Supports JPEG, PNG, and WebP up to 5 MB each
         </p>
       </div>
@@ -233,7 +233,7 @@ export function AdminMedia() {
 
         {/* Tags */}
         <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
-          <div className="flex items-center gap-1 text-[11px] text-stone-500">
+          <div className="flex items-center gap-1 text-[0.6875rem] text-stone-500">
             <Filter className="h-3 w-3" />
             <span>Tags:</span>
           </div>
@@ -297,7 +297,7 @@ export function AdminMedia() {
 
                 {/* Origin tag */}
                 <span
-                  className={`absolute top-2 left-2 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                  className={`absolute top-2 left-2 rounded px-1.5 py-0.5 text-[0.5625rem] font-semibold uppercase ${
                     item.origin === "seeded"
                       ? "bg-stone-900/80 text-stone-400"
                       : "bg-amber-500/90 text-stone-950"
@@ -308,7 +308,7 @@ export function AdminMedia() {
               </div>
 
               {/* Metadata and Actions */}
-              <div className="flex flex-1 flex-col justify-between p-2.5 text-[11px]">
+              <div className="flex flex-1 flex-col justify-between p-2.5 text-[0.6875rem]">
                 <p className="truncate font-medium text-stone-200" title={item.alt || item.url}>
                   {item.alt || item.url.split("/").pop()}
                 </p>
@@ -322,12 +322,12 @@ export function AdminMedia() {
                     {copiedUrl === item.url ? (
                       <>
                         <Check className="h-3 w-3 text-emerald-400" />
-                        <span className="text-[10px] text-emerald-400">Copied</span>
+                        <span className="text-[0.625rem] text-emerald-400">Copied</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3 w-3" />
-                        <span className="text-[10px]">Copy URL</span>
+                        <span className="text-[0.625rem]">Copy URL</span>
                       </>
                     )}
                   </button>
@@ -376,7 +376,7 @@ export function AdminMedia() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-800 bg-stone-900/60 p-4 text-xs">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[11px] text-stone-400">{previewItem.url}</span>
+                <span className="font-mono text-[0.6875rem] text-stone-400">{previewItem.url}</span>
                 <button
                   onClick={() => handleCopy(previewItem.url)}
                   className="flex items-center gap-1 rounded bg-stone-800 px-2.5 py-1 text-stone-200 hover:bg-stone-700"

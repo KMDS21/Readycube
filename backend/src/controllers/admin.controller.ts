@@ -12,6 +12,7 @@ import { Media } from "../models/media.model.js"
 import { ApiError } from "../utils/apiError.js"
 import { stripIds } from "../utils/plain.js"
 import { detectImageType } from "../utils/fileSignature.js"
+import { limits } from "../config/limits.js"
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
@@ -267,4 +268,79 @@ export async function deleteAdminMedia(req: Request, res: Response): Promise<voi
   }
 
   res.json({ ok: true })
+}
+
+// ── Storage ──────────────────────────────────────────────────────────────────
+
+interface FolderUsage {
+  name: string
+  usedBytes: number
+  fileCount: number
+}
+
+async function measureDir(dir: string): Promise<FolderUsage> {
+  let usedBytes = 0
+  let fileCount = 0
+
+  let entries: import("node:fs").Dirent[]
+  try {
+    entries = await fs.promises.readdir(dir, { withFileTypes: true })
+  } catch {
+    return { name: path.basename(dir), usedBytes, fileCount }
+  }
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      const sub = await measureDir(fullPath)
+      usedBytes += sub.usedBytes
+      fileCount += sub.fileCount
+      continue
+    }
+    if (!entry.isFile()) continue
+    try {
+      const stat = await fs.promises.stat(fullPath)
+      usedBytes += stat.size
+      fileCount += 1
+    } catch {
+      // File vanished mid-walk; ignore
+    }
+  }
+
+  return { name: path.basename(dir), usedBytes, fileCount }
+}
+
+/**
+ * Disk usage of the site-image tree against the server's storage budget.
+ * Powers the capacity bar on the admin dashboard.
+ */
+export async function getAdminStorage(_req: Request, res: Response): Promise<void> {
+  const baseMediaDir = getMediaBaseDir()
+  const total = await measureDir(baseMediaDir)
+
+  let entries: import("node:fs").Dirent[]
+  try {
+    entries = await fs.promises.readdir(baseMediaDir, { withFileTypes: true })
+  } catch {
+    entries = []
+  }
+
+  const folders: FolderUsage[] = []
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue
+    folders.push(await measureDir(path.join(baseMediaDir, entry.name)))
+  }
+  folders.sort((a, b) => b.usedBytes - a.usedBytes)
+
+  const limitBytes = limits.storageMaxBytes
+  const percent =
+    limitBytes > 0 ? Math.min(100, Math.round((total.usedBytes / limitBytes) * 1000) / 10) : 0
+
+  res.json({
+    usedBytes: total.usedBytes,
+    limitBytes,
+    percent,
+    fileCount: total.fileCount,
+    folders,
+  })
 }
