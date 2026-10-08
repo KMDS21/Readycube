@@ -5,7 +5,6 @@ import type {
   Page,
   Project,
   SiteSettings,
-  Testimonial,
   Unit,
 } from "@/types"
 
@@ -18,19 +17,18 @@ import contactJson from "@/mock/pages/contact.json"
 import projectsPageJson from "@/mock/pages/projects.json"
 import unitsJson from "@/mock/units.json"
 import projectsJson from "@/mock/projects.json"
-import testimonialsJson from "@/mock/testimonials.json"
 import privacyJson from "@/mock/pages/privacy.json"
 import termsJson from "@/mock/pages/terms.json"
 
 /**
  * Contract A client (frontend-integration-plan.md §3).
  *
- * Phase 1 (VITE_USE_MOCK=true): reads local mock JSON with the exact
- * shapes the Express API will return. Phase 2: set VITE_USE_MOCK=false
- * and this file is the ONLY thing that changes — no UI edits.
+ * Live API is the default: every function below hits the Express backend
+ * through the Vite /api proxy. Set VITE_USE_MOCK=true (see .env.example)
+ * to fall back to the local mock JSON — no UI edits required either way.
  */
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false"
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true"
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api"
 
 const MOCK_LATENCY_MS = 150
@@ -94,11 +92,6 @@ const mockAdapter = {
     }
   },
 
-  async getUnits(): Promise<Unit[]> {
-    await mockDelay()
-    return publishedUnits()
-  },
-
   async getUnit(slug: string): Promise<Unit> {
     await mockDelay()
     const unit = publishedUnits().find((u) => u.slug === slug)
@@ -118,11 +111,6 @@ const mockAdapter = {
     const project = publishedProjects().find((p) => p.slug === slug)
     if (!project) throw new Error(`Mock project not found: ${slug}`)
     return project
-  },
-
-  async getTestimonials(): Promise<Testimonial[]> {
-    await mockDelay()
-    return (testimonialsJson as Testimonial[]).filter((t) => t.published)
   },
 
   async postLead(input: LeadInput): Promise<Lead> {
@@ -155,11 +143,6 @@ export async function getPage(slug: string): Promise<Page> {
   return request<Page>(`/public/pages/${slug}`)
 }
 
-export async function getUnits(): Promise<Unit[]> {
-  if (USE_MOCK) return mockAdapter.getUnits()
-  return request<Unit[]>("/public/units")
-}
-
 export async function getUnit(slug: string): Promise<Unit> {
   if (USE_MOCK) return mockAdapter.getUnit(slug)
   return request<Unit>(`/public/units/${slug}`)
@@ -174,11 +157,6 @@ export async function getProjects(type?: string): Promise<Project[]> {
 export async function getProject(slug: string): Promise<Project> {
   if (USE_MOCK) return mockAdapter.getProject(slug)
   return request<Project>(`/public/projects/${slug}`)
-}
-
-export async function getTestimonials(): Promise<Testimonial[]> {
-  if (USE_MOCK) return mockAdapter.getTestimonials()
-  return request<Testimonial[]>("/public/testimonials")
 }
 
 export async function postLead(input: LeadInput): Promise<Lead> {

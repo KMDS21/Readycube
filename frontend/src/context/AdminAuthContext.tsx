@@ -12,6 +12,7 @@ import {
   getAdminMe,
   loginAdmin,
   logoutAdmin,
+  AdminApiError,
   type AdminUser,
   AUTH_EXPIRED_EVENT,
 } from "@/api/admin"
@@ -29,10 +30,19 @@ interface AdminAuthContextValue {
 
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null)
 
-// 30 minute idle timeout in ms, warning at 28 minutes
+// 30 minute inactivity timeout in ms, warning at 28 minutes
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000
 const WARNING_BEFORE_MS = 2 * 60 * 1000
 const WARNING_TIMEOUT_MS = IDLE_TIMEOUT_MS - WARNING_BEFORE_MS // 28 minutes
+
+// User activity that counts as "not idle" (admin routes only)
+const ACTIVITY_EVENTS = [
+  "pointerdown",
+  "keydown",
+  "wheel",
+  "touchstart",
+  "scroll",
+] as const
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(null)
@@ -43,11 +53,28 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
 
+  // Everything admin-scoped: the public site must never run session logic.
+  const isAdminPath = location.pathname.startsWith("/admin")
+
   const warningTimerRef = useRef<number | null>(null)
   const expiryTimerRef = useRef<number | null>(null)
+  const userRef = useRef<AdminUser | null>(null)
+  const isAdminPathRef = useRef(false)
+  const hadSessionRef = useRef(false)
 
-  // Enforce noindex for all admin pages
+  const setUserState = useCallback((next: AdminUser | null) => {
+    userRef.current = next
+    setUser(next)
+  }, [])
+
+  // Keep the path ref current before any effect reads it
   useEffect(() => {
+    isAdminPathRef.current = isAdminPath
+  }, [isAdminPath])
+
+  // noindex only while inside /admin — the public site stays indexable
+  useEffect(() => {
+    if (!isAdminPath) return
     let meta = document.querySelector('meta[name="robots"]')
     const created = !meta
     if (!meta) {
@@ -65,63 +92,126 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         meta.setAttribute("content", prevContent)
       }
     }
+  }, [isAdminPath])
+
+  // Pure timer handle cleanup — no React state (safe to call from effects)
+  const clearTimerHandles = useCallback(() => {
+    if (warningTimerRef.current) {
+      window.clearTimeout(warningTimerRef.current)
+      warningTimerRef.current = null
+    }
+    if (expiryTimerRef.current) {
+      window.clearTimeout(expiryTimerRef.current)
+      expiryTimerRef.current = null
+    }
   }, [])
 
-  // Timer reset helper
-  const resetIdleTimers = useCallback(() => {
-    if (warningTimerRef.current) window.clearTimeout(warningTimerRef.current)
-    if (expiryTimerRef.current) window.clearTimeout(expiryTimerRef.current)
+  // Arm warning + expiry timers (pure — only touches window timers)
+  const armIdleTimers = useCallback(() => {
+    clearTimerHandles()
+    if (!userRef.current || !isAdminPathRef.current) return
 
-    setSessionWarning(false)
-
-    // Only set timers if user is logged in
     warningTimerRef.current = window.setTimeout(() => {
       setSessionWarning(true)
     }, WARNING_TIMEOUT_MS)
 
     expiryTimerRef.current = window.setTimeout(() => {
-      setUser(null)
+      setUserState(null)
+      clearTimerHandles()
       setSessionWarning(false)
-      navigate("/admin/login?expired=1", { replace: true })
+      if (hadSessionRef.current && isAdminPathRef.current) {
+        navigate("/admin/login?expired=1", { replace: true })
+      }
     }, IDLE_TIMEOUT_MS)
-  }, [navigate])
+  }, [clearTimerHandles, navigate, setUserState])
 
-  // Clear timers on unmount
+  // Event-handler variant: also hides any visible warning banner
+  const resetIdleTimers = useCallback(() => {
+    setSessionWarning(false)
+    armIdleTimers()
+  }, [armIdleTimers])
+
+  const clearIdleTimers = useCallback(() => {
+    clearTimerHandles()
+    setSessionWarning(false)
+  }, [clearTimerHandles])
+
+  // Session lifecycle: timers run only while an admin session exists on an
+  // admin route. Leaving /admin (or logging out) always clears them, so the
+  // public site can never be redirected by session expiry.
   useEffect(() => {
-    return () => {
-      if (warningTimerRef.current) window.clearTimeout(warningTimerRef.current)
-      if (expiryTimerRef.current) window.clearTimeout(expiryTimerRef.current)
+    if (user && isAdminPath) {
+      armIdleTimers()
+    } else {
+      clearTimerHandles()
     }
-  }, [])
+    return clearTimerHandles
+  }, [user, isAdminPath, armIdleTimers, clearTimerHandles])
 
-  // Check auth state on mount
+  // Real inactivity tracking: any activity inside /admin restarts the clock
   useEffect(() => {
+    if (!user || !isAdminPath) return
+    const onActivity = () => resetIdleTimers()
+    for (const event of ACTIVITY_EVENTS) {
+      window.addEventListener(event, onActivity, {
+        passive: true,
+        capture: true,
+      })
+    }
+    return () => {
+      for (const event of ACTIVITY_EVENTS) {
+        window.removeEventListener(event, onActivity, { capture: true })
+      }
+    }
+  }, [user, isAdminPath, resetIdleTimers])
+
+  // Validate the session only when entering /admin. Public loads make no
+  // auth request at all (no 401, no redirect, no expired banner).
+  useEffect(() => {
+    if (!isAdminPath) return
     let mounted = true
     async function checkAuth() {
       try {
-        const res = await getAdminMe()
+        // Silent: never dispatch AUTH_EXPIRED_EVENT for the bootstrap probe
+        const res = await getAdminMe({ suppressAuthEvent: true })
         if (mounted && res?.user) {
-          setUser(res.user)
-          resetIdleTimers()
+          hadSessionRef.current = true
+          setIsLoading(false)
+          setSessionWarning(false)
+          setUserState(res.user)
+        } else if (mounted) {
+          setIsLoading(false)
+          setSessionWarning(false)
         }
-      } catch {
-        if (mounted) setUser(null)
-      } finally {
-        if (mounted) setIsLoading(false)
+      } catch (err: unknown) {
+        if (!mounted) return
+        setUserState(null)
+        setIsLoading(false)
+        setSessionWarning(false)
+        // Returning admin with a dead cookie gets the expired banner;
+        // a first-ever visitor just gets redirected to the plain login.
+        if (
+          err instanceof AdminApiError &&
+          err.status === 401 &&
+          hadSessionRef.current
+        ) {
+          navigate("/admin/login?expired=1", { replace: true })
+        }
       }
     }
     checkAuth()
     return () => {
       mounted = false
     }
-  }, [resetIdleTimers])
+  }, [isAdminPath, navigate, setUserState])
 
-  // Listen for 401 auth expired events from api/admin
+  // 401s from admin calls: end the session, but only ever navigate away
+  // from an admin route (never from the public site).
   useEffect(() => {
     function handleAuthExpired() {
-      setUser(null)
-      setSessionWarning(false)
-      if (!location.pathname.includes("/admin/login")) {
+      setUserState(null)
+      clearIdleTimers()
+      if (isAdminPathRef.current && !location.pathname.includes("/admin/login")) {
         navigate("/admin/login?expired=1", { replace: true })
       }
     }
@@ -129,21 +219,23 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
     }
-  }, [navigate, location])
+  }, [navigate, location.pathname, clearIdleTimers, setUserState])
 
-  // Extend / renew session
+  // Extend / renew session (admin routes only, "Stay Signed In")
   const refreshSession = useCallback(async () => {
     try {
       const res = await getAdminMe()
       if (res?.user) {
-        setUser(res.user)
+        hadSessionRef.current = true
+        setUserState(res.user)
         resetIdleTimers()
       }
     } catch {
-      setUser(null)
+      setUserState(null)
+      clearIdleTimers()
       navigate("/admin/login?expired=1", { replace: true })
     }
-  }, [resetIdleTimers, navigate])
+  }, [resetIdleTimers, clearIdleTimers, navigate, setUserState])
 
   const login = useCallback(
     async (credentials: { email: string; password: string }) => {
@@ -151,7 +243,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await loginAdmin(credentials)
         if (res?.user) {
-          setUser(res.user)
+          hadSessionRef.current = true
+          setUserState(res.user)
           resetIdleTimers()
           navigate("/admin", { replace: true })
         }
@@ -161,20 +254,19 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         throw err
       }
     },
-    [navigate, resetIdleTimers],
+    [navigate, resetIdleTimers, setUserState],
   )
 
   const logout = useCallback(async () => {
     try {
       await logoutAdmin()
     } finally {
-      setUser(null)
-      setSessionWarning(false)
-      if (warningTimerRef.current) window.clearTimeout(warningTimerRef.current)
-      if (expiryTimerRef.current) window.clearTimeout(expiryTimerRef.current)
+      hadSessionRef.current = false
+      setUserState(null)
+      clearIdleTimers()
       navigate("/admin/login", { replace: true })
     }
-  }, [navigate])
+  }, [navigate, clearIdleTimers, setUserState])
 
   const dismissSessionWarning = useCallback(() => {
     setSessionWarning(false)

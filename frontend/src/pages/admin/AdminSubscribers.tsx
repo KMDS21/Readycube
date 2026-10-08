@@ -132,8 +132,8 @@ export function AdminSubscribers() {
                       <div className="flex items-center gap-1.5">
                         <Calendar className="h-3 w-3 text-stone-500" />
                         <span>
-                          {item.subscribedAt
-                            ? new Date(item.subscribedAt).toLocaleString()
+                          {item.createdAt
+                            ? new Date(item.createdAt).toLocaleString()
                             : "N/A"}
                         </span>
                       </div>

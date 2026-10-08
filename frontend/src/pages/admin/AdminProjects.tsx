@@ -5,9 +5,9 @@ import {
   createAdminProject,
   updateAdminProject,
   deleteAdminProject,
+  type AdminProjectItem,
 } from "@/api/admin"
 import { MediaPicker } from "@/components/admin/MediaPicker"
-import type { Project } from "@/types"
 import {
   FolderGit2,
   Plus,
@@ -23,11 +23,6 @@ import {
   Loader2,
   X,
 } from "lucide-react"
-
-interface AdminProjectItem extends Project {
-  _id?: string
-  id?: string
-}
 
 const DEFAULT_PROJECT: Omit<AdminProjectItem, "_id" | "id"> = {
   slug: "",
@@ -70,7 +65,7 @@ export function AdminProjects() {
     let ignore = false
     async function load() {
       try {
-        const data = (await getAdminProjects()) as unknown as AdminProjectItem[]
+        const data = await getAdminProjects()
         if (!ignore) setProjects(data)
       } catch {
         // Silently catch
@@ -147,16 +142,11 @@ export function AdminProjects() {
     setSaving(true)
     try {
       if (isNew) {
-        const created = (await createAdminProject(
-          editingProject as unknown as Record<string, unknown>,
-        )) as unknown as AdminProjectItem
+        const created = await createAdminProject(editingProject)
         setProjects((prev) => [...prev, created])
       } else {
         const id = editingProject._id || editingProject.id || editingProject.slug
-        const updated = (await updateAdminProject(
-          id,
-          editingProject as unknown as Record<string, unknown>,
-        )) as unknown as AdminProjectItem
+        const updated = await updateAdminProject(id, editingProject)
         setProjects((prev) =>
           prev.map((p) =>
             (p._id || p.id || p.slug) === id ? updated : p,

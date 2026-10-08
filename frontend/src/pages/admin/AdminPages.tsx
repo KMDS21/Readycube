@@ -4,6 +4,7 @@ import {
   getAdminPages,
   getAdminPage,
   updateAdminPage,
+  setAdminPageStatus,
   type AdminPageListItem,
 } from "@/api/admin"
 import { MediaPicker, type SelectedImage } from "@/components/admin/MediaPicker"
@@ -756,6 +757,7 @@ export function AdminPages() {
   const [saving, setSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [statusSaving, setStatusSaving] = useState(false)
 
   // Discard / Unsaved warning state
   const [confirmLeaveSlug, setConfirmLeaveSlug] = useState<string | null>(null)
@@ -909,6 +911,35 @@ export function AdminPages() {
       setSaveError(err instanceof Error ? err.message : "Failed to save page")
     } finally {
       setSaving(false)
+    }
+  }
+
+  // Publish / Draft toggle — persists immediately via PATCH status endpoint
+  const handleStatusChange = async (status: "draft" | "published") => {
+    if (!activePage || !selectedSlug || activePage.status === status) return
+    try {
+      setStatusSaving(true)
+      setSaveError(null)
+      setSaveSuccess(false)
+
+      await setAdminPageStatus(selectedSlug, status)
+
+      // Keep dirty-tracking in sync: status itself is no longer "unsaved"
+      setActivePage({ ...activePage, status })
+      if (originalPage) {
+        setOriginalPage({ ...originalPage, status })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ["page", selectedSlug] })
+      await queryClient.invalidateQueries({ queryKey: ["pages"] })
+      loadPagesList()
+    } catch (err) {
+      console.error("Failed to update page status:", err)
+      setSaveError(
+        err instanceof Error ? err.message : "Failed to update page status",
+      )
+    } finally {
+      setStatusSaving(false)
     }
   }
 
@@ -1247,28 +1278,33 @@ export function AdminPages() {
                       <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-navy-950 p-1">
                         <button
                           type="button"
-                          onClick={() =>
-                            setActivePage({ ...activePage, status: "published" })
-                          }
-                          className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                          disabled={statusSaving}
+                          onClick={() => handleStatusChange("published")}
+                          className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                             activePage.status === "published"
                               ? "bg-emerald-500/20 text-emerald-300 font-semibold"
                               : "text-slate-400 hover:text-white"
                           }`}
                         >
+                          {statusSaving &&
+                          activePage.status !== "published" ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : null}
                           Published
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            setActivePage({ ...activePage, status: "draft" })
-                          }
-                          className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                          disabled={statusSaving}
+                          onClick={() => handleStatusChange("draft")}
+                          className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                             activePage.status === "draft"
                               ? "bg-amber-500/20 text-amber-300 font-semibold"
                               : "text-slate-400 hover:text-white"
                           }`}
                         >
+                          {statusSaving && activePage.status !== "draft" ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : null}
                           Draft
                         </button>
                       </div>

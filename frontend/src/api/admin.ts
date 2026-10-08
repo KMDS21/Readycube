@@ -20,7 +20,7 @@ export class AdminApiError extends Error {
   }
 }
 
-import type { Page } from "@/types"
+import type { Page, Project, Unit } from "@/types"
 
 // Session expired event dispatched when any admin call hits a 401
 export const AUTH_EXPIRED_EVENT = "readycube:auth:expired"
@@ -28,6 +28,7 @@ export const AUTH_EXPIRED_EVENT = "readycube:auth:expired"
 export async function adminFetch<T>(
   endpoint: string,
   options: RequestInit = {},
+  fetchOpts: { suppressAuthEvent?: boolean } = {},
 ): Promise<T> {
   const method = (options.method || "GET").toUpperCase()
   const headers = new Headers(options.headers || {})
@@ -50,8 +51,19 @@ export async function adminFetch<T>(
   })
 
   if (res.status === 401) {
-    window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT))
-    throw new AdminApiError(401, "Session expired or unauthorized")
+    let errMsg = "Session expired or unauthorized"
+    try {
+      const errJson = await res.json()
+      if (errJson?.message) errMsg = errJson.message
+    } catch {
+      // Non-JSON 401 body — keep the generic message
+    }
+    // A wrong password on /auth/login is a form error, not a dead session.
+    const isLoginAttempt = endpoint === "/auth/login"
+    if (!fetchOpts.suppressAuthEvent && !isLoginAttempt) {
+      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT))
+    }
+    throw new AdminApiError(401, errMsg)
   }
 
   if (!res.ok) {
@@ -95,8 +107,14 @@ export async function logoutAdmin(): Promise<{ ok: boolean }> {
   })
 }
 
-export async function getAdminMe(): Promise<{ ok: boolean; user: AdminUser }> {
-  return adminFetch<{ ok: boolean; user: AdminUser }>("/auth/me")
+export async function getAdminMe(opts?: {
+  suppressAuthEvent?: boolean
+}): Promise<{ ok: boolean; user: AdminUser }> {
+  return adminFetch<{ ok: boolean; user: AdminUser }>(
+    "/auth/me",
+    {},
+    { suppressAuthEvent: opts?.suppressAuthEvent },
+  )
 }
 
 // ── Leads Types & Methods (8b) ───────────────────────────────────────────────
@@ -223,14 +241,23 @@ export async function setAdminPageStatus(
 
 // ── Units Types & Methods ────────────────────────────────────────────────────
 
-export async function getAdminUnits(): Promise<Record<string, unknown>[]> {
-  return adminFetch<Record<string, unknown>[]>("/admin/units")
+/** A unit as returned by /admin/units (adds Mongo id fields to `Unit`). */
+export interface AdminUnitItem extends Unit {
+  _id?: string
+  id?: string
+}
+
+/** Payload for creating a unit — no server-side id fields. */
+export type AdminUnitInput = Omit<AdminUnitItem, "_id" | "id">
+
+export async function getAdminUnits(): Promise<AdminUnitItem[]> {
+  return adminFetch<AdminUnitItem[]>("/admin/units")
 }
 
 export async function createAdminUnit(
-  data: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>("/admin/units", {
+  data: AdminUnitInput,
+): Promise<AdminUnitItem> {
+  return adminFetch<AdminUnitItem>("/admin/units", {
     method: "POST",
     body: JSON.stringify(data),
   })
@@ -238,9 +265,9 @@ export async function createAdminUnit(
 
 export async function updateAdminUnit(
   id: string,
-  data: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>(`/admin/units/${id}`, {
+  data: Partial<AdminUnitInput>,
+): Promise<AdminUnitItem> {
+  return adminFetch<AdminUnitItem>(`/admin/units/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
   })
@@ -254,14 +281,23 @@ export async function deleteAdminUnit(id: string): Promise<{ ok: boolean }> {
 
 // ── Projects Types & Methods ─────────────────────────────────────────────────
 
-export async function getAdminProjects(): Promise<Record<string, unknown>[]> {
-  return adminFetch<Record<string, unknown>[]>("/admin/projects")
+/** A project as returned by /admin/projects (adds Mongo id fields to `Project`). */
+export interface AdminProjectItem extends Project {
+  _id?: string
+  id?: string
+}
+
+/** Payload for creating a project — no server-side id fields. */
+export type AdminProjectInput = Omit<AdminProjectItem, "_id" | "id">
+
+export async function getAdminProjects(): Promise<AdminProjectItem[]> {
+  return adminFetch<AdminProjectItem[]>("/admin/projects")
 }
 
 export async function createAdminProject(
-  data: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>("/admin/projects", {
+  data: AdminProjectInput,
+): Promise<AdminProjectItem> {
+  return adminFetch<AdminProjectItem>("/admin/projects", {
     method: "POST",
     body: JSON.stringify(data),
   })
@@ -269,9 +305,9 @@ export async function createAdminProject(
 
 export async function updateAdminProject(
   id: string,
-  data: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
-  return adminFetch<Record<string, unknown>>(`/admin/projects/${id}`, {
+  data: Partial<AdminProjectInput>,
+): Promise<AdminProjectItem> {
+  return adminFetch<AdminProjectItem>(`/admin/projects/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
   })
@@ -289,7 +325,8 @@ export interface AdminSubscriber {
   _id: string
   id: string
   email: string
-  subscribedAt: string
+  createdAt: string
+  updatedAt: string
 }
 
 export async function getAdminSubscribers(): Promise<AdminSubscriber[]> {

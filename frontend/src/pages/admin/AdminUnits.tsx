@@ -5,9 +5,9 @@ import {
   createAdminUnit,
   updateAdminUnit,
   deleteAdminUnit,
+  type AdminUnitItem,
 } from "@/api/admin"
 import { MediaPicker } from "@/components/admin/MediaPicker"
-import type { Unit } from "@/types"
 import {
   Boxes,
   Plus,
@@ -22,11 +22,6 @@ import {
   Loader2,
   X,
 } from "lucide-react"
-
-interface AdminUnitItem extends Unit {
-  _id?: string
-  id?: string
-}
 
 const DEFAULT_UNIT: Omit<AdminUnitItem, "_id" | "id"> = {
   slug: "",
@@ -69,7 +64,7 @@ export function AdminUnits() {
     let ignore = false
     async function load() {
       try {
-        const data = (await getAdminUnits()) as unknown as AdminUnitItem[]
+        const data = await getAdminUnits()
         if (!ignore) setUnits(data)
       } catch {
         // Silently catch
@@ -149,16 +144,11 @@ export function AdminUnits() {
     setSaving(true)
     try {
       if (isNew) {
-        const created = (await createAdminUnit(
-          editingUnit as unknown as Record<string, unknown>,
-        )) as unknown as AdminUnitItem
+        const created = await createAdminUnit(editingUnit)
         setUnits((prev) => [...prev, created])
       } else {
         const id = editingUnit._id || editingUnit.id || editingUnit.slug
-        const updated = (await updateAdminUnit(
-          id,
-          editingUnit as unknown as Record<string, unknown>,
-        )) as unknown as AdminUnitItem
+        const updated = await updateAdminUnit(id, editingUnit)
         setUnits((prev) =>
           prev.map((u) =>
             (u._id || u.id || u.slug) === id ? updated : u,

@@ -50,6 +50,7 @@ export async function login(req: Request, res: Response): Promise<void> {
   setAuthCookie(res, token)
 
   res.json({
+    ok: true,
     user: {
       id: String(user._id),
       email: user.email,
@@ -72,6 +73,7 @@ export async function getMe(req: Request, res: Response): Promise<void> {
   }
 
   res.json({
+    ok: true,
     user: {
       id: String(user._id),
       email: user.email,
