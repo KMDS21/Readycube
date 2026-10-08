@@ -12,6 +12,13 @@ import { Media } from "../models/media.model.js"
 import { ApiError } from "../utils/apiError.js"
 import { stripIds } from "../utils/plain.js"
 import { detectImageType } from "../utils/fileSignature.js"
+import {
+  getMediaBaseDir,
+  getMediaUploadDir,
+  mediaFilePath,
+  resolveMediaPath,
+  toMediaUrl,
+} from "../utils/mediaPath.js"
 import { limits } from "../config/limits.js"
 
 // ── Settings ─────────────────────────────────────────────────────────────────
@@ -203,15 +210,6 @@ export async function listAdminMedia(_req: Request, res: Response): Promise<void
   res.json(media.map((m) => toAdminDoc(m)))
 }
 
-function getMediaBaseDir(): string {
-  const candidates = [
-    path.resolve(process.cwd(), "backend/media"),
-    path.resolve(process.cwd(), "media"),
-    path.resolve(__dirname, "../../media"),
-  ]
-  return candidates.find((d) => fs.existsSync(d)) || candidates[0]
-}
-
 export async function uploadAdminMedia(req: Request, res: Response): Promise<void> {
   const file = req.file
   if (!file) throw ApiError.badRequest("No image file provided")
@@ -223,26 +221,28 @@ export async function uploadAdminMedia(req: Request, res: Response): Promise<voi
 
   const page = String(req.body.page || "general").replace(/[^a-z0-9_-]/gi, "").toLowerCase()
   const fileName = `${randomUUID()}${detected.ext}`
+  const filePath = mediaFilePath(fileName)
 
-  const baseMediaDir = getMediaBaseDir()
-  const uploadDir = path.join(baseMediaDir, "uploads", page)
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true })
-  }
+  fs.mkdirSync(getMediaUploadDir(), { recursive: true })
 
-  const filePath = path.join(uploadDir, fileName)
-  // Step 7 invariant: Upload writes the file first, then the row
+  // Invariant: the file is written first, then the row. If the row fails the
+  // file is removed again so disk and database never disagree.
   fs.writeFileSync(filePath, file.buffer)
 
-  const url = `/images/uploads/${page}/${fileName}`
-  const doc = await Media.create({
-    url,
-    publicId: "",
-    origin: "local",
-    alt: String(req.body.alt || path.basename(file.originalname, path.extname(file.originalname))),
-    tags: [page, "upload"],
-    uploadedBy: req.user?.id || "admin",
-  })
+  let doc
+  try {
+    doc = await Media.create({
+      url: toMediaUrl(fileName),
+      publicId: "",
+      origin: "local",
+      alt: String(req.body.alt || path.basename(file.originalname, path.extname(file.originalname))),
+      tags: [page, "upload"],
+      uploadedBy: req.user?.id || "admin",
+    })
+  } catch (error) {
+    fs.rmSync(filePath, { force: true })
+    throw error
+  }
 
   res.status(201).json(toAdminDoc(doc.toObject()))
 }
@@ -250,20 +250,16 @@ export async function uploadAdminMedia(req: Request, res: Response): Promise<voi
 export async function deleteAdminMedia(req: Request, res: Response): Promise<void> {
   const id = String(req.params.id)
   if (!Types.ObjectId.isValid(id)) throw ApiError.badRequest("Invalid identifier")
-  // Step 7 invariant: Delete removes the row first, then the file
+  // Invariant: the row is removed first, then the file it pointed at.
   const doc = await Media.findByIdAndDelete(id)
   if (!doc) throw ApiError.notFound("Media record not found")
 
-  if (doc.origin === "local" && doc.url.startsWith("/images/uploads/")) {
-    const rel = doc.url.replace("/images/", "")
-    const baseMediaDir = getMediaBaseDir()
-    const fullPath = path.join(baseMediaDir, rel)
-    if (fs.existsSync(fullPath)) {
-      try {
-        fs.unlinkSync(fullPath)
-      } catch {
-        // Disk cleanup failure is non-fatal to API response
-      }
+  const filePath = resolveMediaPath(doc.url)
+  if (filePath) {
+    try {
+      fs.rmSync(filePath, { force: true })
+    } catch {
+      // Disk cleanup failure is non-fatal to the API response
     }
   }
 

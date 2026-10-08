@@ -10,9 +10,7 @@ import { logger } from "./utils/logger.js"
 import { globalLimiter } from "./middleware/rateLimit.js"
 import { requestId } from "./middleware/requestId.js"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
-
-import path from "node:path"
-import { existsSync } from "node:fs"
+import { getMediaBaseDir } from "./utils/mediaPath.js"
 
 import { healthRouter } from "./routes/health.routes.js"
 import { publicRouter } from "./routes/public.routes.js"
@@ -48,14 +46,9 @@ export function createApp() {
     })
   )
 
-  // Static content imagery (Step 5)
-  const mediaDirs = [
-    path.resolve(process.cwd(), "backend/media"),
-    path.resolve(process.cwd(), "media"),
-    path.resolve(__dirname, "../media"),
-  ]
-  const mediaDir = mediaDirs.find((d) => existsSync(d)) || mediaDirs[0]
-  app.use("/images", express.static(mediaDir))
+  // All site imagery (seeded content + admin uploads) lives flat in
+  // backend/media/uploads and is served at /images/uploads/<file>.
+  app.use("/images", express.static(getMediaBaseDir()))
 
   app.use(express.json({ limit: limits.bodySize }))
   app.use(express.urlencoded({ extended: true, limit: limits.bodySize }))

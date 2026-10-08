@@ -10,6 +10,7 @@ import { Lead } from "../models/lead.model.js"
 import { Subscriber } from "../models/subscriber.model.js"
 import { Media } from "../models/media.model.js"
 import { User } from "../models/user.model.js"
+import { getMediaUploadDir, toMediaUrl } from "../utils/mediaPath.js"
 
 /**
  * Idempotent seed. Loads the frontend's mock fixtures into MongoDB.
@@ -18,6 +19,8 @@ import { User } from "../models/user.model.js"
  * `key`, `url`), so a second run overwrites the same documents instead of
  * duplicating them. Nothing is ever pruned — a page or lead an admin created
  * by hand survives a re-seed; only fixtures present in the mock are touched.
+ * The one exception is `Media`, which is synced to the uploads folder on disk
+ * (rows without a file are dropped) so the collection always mirrors reality.
  *
  * Proves its own idempotency: it snapshots `countDocuments()` before and after
  * the writes, and reports PASS only when every seeded collection lands on the
@@ -26,15 +29,7 @@ import { User } from "../models/user.model.js"
 
 const REPO_ROOT = path.resolve(__dirname, "../../..")
 const MOCK_DIR = path.join(REPO_ROOT, "frontend", "src", "mock")
-const IMAGES_DIR = path.join(REPO_ROOT, "frontend", "public", "images")
 
-/**
- * Top-level folders under `frontend/public/images` that hold content imagery
- * (the ones destined for backend ownership in Step 5). `brand/` and the loose
- * SVGs at the root stay with the frontend — they are hard-coded into components
- * and `index.html`.
- */
-const CONTENT_FOLDERS = ["bathroom", "box", "cover", "interior", "plans", "site", "staircase"]
 const IMAGE_EXTENSIONS = [".webp", ".jpg", ".jpeg", ".png", ".avif"]
 
 type Json = Record<string, unknown>
@@ -91,13 +86,25 @@ function collectRefs(node: unknown, source: string, into: Map<string, Set<string
   }
 }
 
-function buildMediaDocs(refs: Map<string, Set<string>>): Json[] {
-  return walk(IMAGES_DIR)
-    .filter((rel) => CONTENT_FOLDERS.includes(rel.split("/")[0]))
+interface MediaFixture {
+  url: string
+  publicId: string
+  origin: string
+  alt: string
+  tags: string[]
+  uploadedBy: string
+}
+
+/**
+ * One Media document per file in the flat uploads folder — seeded content and
+ * admin uploads alike. `url` is always `/images/uploads/<file>`.
+ */
+function buildMediaDocs(refs: Map<string, Set<string>>): MediaFixture[] {
+  return walk(getMediaUploadDir())
+    .filter((rel) => !rel.includes("/"))
     .filter((rel) => IMAGE_EXTENSIONS.includes(path.extname(rel).toLowerCase()))
     .map((rel) => {
-      const url = `/images/${rel}`
-      const folder = rel.split("/")[0]
+      const url = toMediaUrl(rel)
       const stem = path.basename(rel, path.extname(rel))
       const sources = refs.get(url)
 
@@ -106,7 +113,7 @@ function buildMediaDocs(refs: Map<string, Set<string>>): Json[] {
         publicId: "",
         origin: "local",
         alt: titleCase(stem),
-        tags: sources ? [folder, ...[...sources].sort()] : [folder],
+        tags: sources ? [...sources].sort() : ["general"],
         uploadedBy: "seed",
       }
     })
@@ -190,7 +197,7 @@ async function main(): Promise<void> {
 
   console.log(
     `Loaded ${pages.length} pages, ${units.length} units, ${projects.length} projects, ` +
-      `${mediaDocs.length} images from ${path.relative(REPO_ROOT, MOCK_DIR)}`,
+      `${mediaDocs.length} images from ${path.relative(REPO_ROOT, getMediaUploadDir())}`,
   )
 
   await SiteSettings.bulkWrite([
@@ -205,10 +212,29 @@ async function main(): Promise<void> {
   await Project.bulkWrite(
     projects.map((doc) => ({ updateOne: { filter: { slug: doc.slug }, update: { $set: doc }, upsert: true } })),
   )
-  await Media.deleteMany({ uploadedBy: { $ne: "seed" } })
+  // Sync the Media collection to the disk: every file gets a row, and every row
+  // whose file has moved or vanished is pruned. Admin uploads are rows for real
+  // files, so a re-seed keeps them (only `alt`/`uploadedBy` are left alone).
   await Media.bulkWrite(
-    mediaDocs.map((doc) => ({ updateOne: { filter: { url: doc.url }, update: { $set: doc }, upsert: true } })),
+    mediaDocs.map((doc) => ({
+      updateOne: {
+        filter: { url: doc.url },
+        update: {
+          $set: { url: doc.url, origin: doc.origin, tags: doc.tags },
+          $setOnInsert: { publicId: doc.publicId, alt: doc.alt, uploadedBy: doc.uploadedBy },
+        },
+        upsert: true,
+      },
+    })),
   )
+  const onDisk = new Set(mediaDocs.map((doc) => doc.url))
+  const stale = (
+    await Media.find({ url: { $regex: "^/images/" } }, { url: 1 }).lean()
+  ).filter((row) => !onDisk.has(row.url))
+  if (stale.length > 0) {
+    await Media.deleteMany({ _id: { $in: stale.map((row) => row._id) } })
+    console.log(`Pruned ${stale.length} media row(s) with no file on disk`)
+  }
 
   const after = {
     settings: await SiteSettings.countDocuments(),

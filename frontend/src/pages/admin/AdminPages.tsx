@@ -199,7 +199,7 @@ const FIELD_GUIDE: Record<string, FieldGuide> = {
   },
   image: {
     label: "Image",
-    help: "Main photo for this block. Pick one from the media library or paste a path such as /images/...",
+    help: "Main photo for this block. Pick one from the media library or paste a path such as /images/uploads/...",
   },
   images: {
     label: "Photo strip",
@@ -311,7 +311,7 @@ const FIELD_GUIDE: Record<string, FieldGuide> = {
   },
   url: {
     label: "Address",
-    help: "Where this item points — a site path such as /images/... or /contact.",
+    help: "Where this item points — a site path such as /images/uploads/... or /contact.",
   },
   path: {
     label: "Destination",
@@ -391,7 +391,7 @@ function FieldEditorInner({ propKey, value, onChange, onPickImage }: FieldEditor
                 type="text"
                 value={value.url || ""}
                 onChange={(e) => onChange({ ...value, url: e.target.value })}
-                placeholder="/images/..."
+                placeholder="/images/uploads/..."
                 className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
               />
             </div>
@@ -677,7 +677,7 @@ function FieldEditorInner({ propKey, value, onChange, onPickImage }: FieldEditor
             type="text"
             value={strVal}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="/images/..."
+            placeholder="/images/uploads/..."
             className="flex-1 rounded border border-white/10 bg-navy-900 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
           />
         </div>
@@ -1385,7 +1385,7 @@ export function AdminPages() {
                               seo: { ...activePage.seo, ogImage: e.target.value } as Seo,
                             })
                           }
-                          placeholder="/images/..."
+                          placeholder="/images/uploads/..."
                           className="flex-1 rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
                         />
                       </div>

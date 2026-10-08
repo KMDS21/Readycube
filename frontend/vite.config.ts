@@ -17,13 +17,9 @@ export default defineConfig({
         target: "http://localhost:5000",
         changeOrigin: true,
       },
-      "/images/bathroom": "http://localhost:5000",
-      "/images/box": "http://localhost:5000",
-      "/images/cover": "http://localhost:5000",
-      "/images/interior": "http://localhost:5000",
-      "/images/plans": "http://localhost:5000",
-      "/images/site": "http://localhost:5000",
-      "/images/staircase": "http://localhost:5000",
+      // All site imagery lives flat in backend/media/uploads and is served by
+      // Express at /images/uploads/... ; /images/brand/* stays in public/.
+      "/images/uploads": "http://localhost:5000",
     },
   },
 })

@@ -427,3 +427,24 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - Everything else untouched: header/X close, click-to-call/email buttons, client info grid, message, status buttons, notes textarea, Delete Record and Save Changes all carry over unchanged; one now-redundant wrapper `</div>` removed with the old right-dock structure. The separate delete-confirmation modal was already centered and is unaffected.
 - **Verification:** frontend `eslint .` and `tsc -b` clean; `vite build` clean (? built in 2.70s).
 - Result: 1 file, +12/-13; committed as `center the leads inbox detail panel`.
+
+---
+
+## [2026-10-08 16:04] - All media consolidated into one flat folder: `backend/media/uploads/`
+
+- **Storage layout:** every image now lives in a single folder, `backend/media/uploads/<file>`. The 39 seeded content images moved out of `bathroom/ box/ cover/ interior/ plans/ site/ staircase/` and the accidental `uploads/uploads/` nesting is gone. All of them are served at `/images/uploads/<file>`. `frontend/public/images/brand/*` stays with the frontend (hard-coded logo/favicon assets, not backend media).
+- **New `backend/src/utils/mediaPath.ts`** - the single source of truth for `getMediaBaseDir()`, `getMediaUploadDir()`, `toMediaUrl()`, `toMediaFileName()` and `resolveMediaPath()` (the last one rejects any url that would resolve outside the uploads folder). `app.ts` now mounts `express.static(getMediaBaseDir())` instead of carrying its own, slightly different, candidate list.
+- **Upload (`POST /api/admin/media`):** writes `<media>/uploads/<uuid>.<ext>` flat. The `page` form field is now tag metadata only, so the `<page>` subfolder (and therefore `uploads/uploads/`) can no longer be created. If `Media.create` throws, the file that was just written is unlinked again, so disk and DB cannot drift apart.
+- **Delete (`DELETE /api/admin/media/:id`):** removes the row first, then unlinks whatever file the row pointed at - any local media record, not just the old `/images/uploads/<page>/...` shape - routed through `resolveMediaPath()` for path-traversal safety. Seeded files are git-tracked, so an accidental delete is recoverable from the repo.
+- **Seed:** `buildMediaDocs()` now walks `backend/media/uploads` (it used `frontend/public/images` + `CONTENT_FOLDERS`, which yielded 0 rows after Step 5 moved the imagery). The `Media.deleteMany({ uploadedBy: { $ne: "seed" } })` purge is gone; `Media` is synced to disk instead - upsert one row per file (`$set` for `url`/`origin`/`tags`, `$setOnInsert` so an admin row keeps its `alt` and `uploadedBy`) and prune every row whose file is no longer on disk.
+- **References:** 85 occurrences of `/images/<folder>/` rewritten to `/images/uploads/` across the 11 mock JSON fixtures and `frontend/index.html`, plus 5 help/placeholder strings in `AdminPages.tsx`. Also fixed a pre-existing broken reference - `cover-1.webp` was never in `backend/media` (it was deleted from `frontend/public/images` in an earlier commit) - now `cover-1.jpg` in the `home` hero, `settings.json` `seoDefaults.ogImage` and the `index.html` `og:image`.
+- **Vite dev proxy:** the 7 per-folder entries collapsed to one `"/images/uploads"` entry; `/images/brand/*` still resolves straight from `frontend/public/`.
+- **Git:** dropped the `uploads/` rule from `backend/.gitignore` - left in place it would have silently untracked the 39 seeded images the moment they moved. All 40 media files are tracked again.
+- **Verification:**
+  - backend `eslint src` + `tsc --noEmit` clean; frontend `eslint .` + `tsc -b` + `vite build` clean (built in 2.48s).
+  - `npm run seed` run twice: PASS both times (`media 39 -> 40 OK (initial load)`, then `40 -> 40 OK (idempotent)`); the first run logged `Pruned 39 media row(s) with no file on disk`.
+  - Live round trip on `localhost:5000`: login -> `POST /admin/media` -> `201 /images/uploads/<uuid>.png` -> HEAD 200 -> file on disk -> `DELETE /admin/media/:id` -> `{ ok: true }` -> file gone -> HEAD 404 -> media count 40 before and after.
+  - Every one of the 34 `/images/uploads/*` urls returned by the public settings/pages/units/projects endpoints answers HEAD 200; `/api/admin/storage` reports `fileCount: 40`, a single `uploads` folder, 5.5% of the 500 MB budget.
+  - Vite proxy: `5173/images/uploads/box.webp` 200 and `5173/images/brand/logo.webp` 200.
+- **Loose end left in place:** `backend/media/uploads/2e8ab642-81ff-4ca5-bc76-d15ead67715d.webp` is a leftover smoke-test upload (byte-identical to `plan-5.webp`) that had been sitting in the old `uploads/uploads/` nesting. It moved along with everything else and is now tracked like any other media file; it was deliberately not deleted here, pending the user's call.
+- Result: 60 files, +253/-162; staged.
