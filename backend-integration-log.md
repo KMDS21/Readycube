@@ -418,3 +418,12 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
   - Live smoke matrix against `localhost:5000` (DB connected, admin `admin@readycube.lk`): public GET settings/pages/units/projects/testimonials 200; POST lead 201 + honeypot 400; newsletter 200; login ? `ok:true` ? `/auth/me` ? logout ? me 401; all 9 admin GETs 200 (settings, pages, units, projects, leads, leads/stats `newCount`, subscribers with `createdAt`, media, storage); CSRF negative (mutation without headers) 403; page `home` draft ? public 404 ? published ? public 200; unit create/partial-PUT/delete round-trip; project partial PUT; lead PATCH + delete; wrong password ? 401 "Invalid email or password"; Vite proxy `/api/health` 200.
   - Test artifacts cleaned from DB (smoke unit, smoke lead, smoke subscriber); `mixed-use-nyc.featured` was already `true` (no revert needed); `pages.home.status` restored to `published`.
 - Result: 9 files, +257/-129; committed as `wire public/admin API contracts and isolate admin session from public site`.
+
+---
+
+## [2026-10-08 14:05] — Leads inbox detail view: right slide-over ? centered modal
+
+- **`frontend/src/pages/admin/AdminLeads.tsx`:** the inquiry detail panel (select "View" on a lead) was a right-side slide-over (`absolute inset-y-0 right-0`, `w-screen max-w-lg border-l`); converted to a centered popup in the same style as the Units/Projects editors — `fixed inset-0 z-50 flex items-center justify-center p-4` overlay with backdrop click-to-close, and a `relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950 p-6 shadow-2xl` panel (content scrolls inside the modal).
+- Everything else untouched: header/X close, click-to-call/email buttons, client info grid, message, status buttons, notes textarea, Delete Record and Save Changes all carry over unchanged; one now-redundant wrapper `</div>` removed with the old right-dock structure. The separate delete-confirmation modal was already centered and is unaffected.
+- **Verification:** frontend `eslint .` and `tsc -b` clean; `vite build` clean (? built in 2.70s).
+- Result: 1 file, +12/-13; committed as `center the leads inbox detail panel`.

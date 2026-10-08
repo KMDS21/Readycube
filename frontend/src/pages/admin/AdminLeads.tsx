@@ -336,17 +336,16 @@ export function AdminLeads() {
         )}
       </div>
 
-      {/* ── Detail Drawer ── */}
+      {/* ── Detail Modal (centered) ── */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             onClick={handleCloseDrawer}
             className="absolute inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="absolute inset-y-0 right-0 flex max-w-full pl-10">
-            <div className="w-screen max-w-lg border-l border-stone-800 bg-stone-950 p-6 shadow-2xl overflow-y-auto">
-              {/* Drawer Header */}
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950 p-6 shadow-2xl">
+              {/* Modal Header */}
               <div className="flex items-center justify-between border-b border-stone-800 pb-4">
                 <div>
                   <h2 className="font-serif text-xl font-light text-stone-100">
@@ -503,7 +502,6 @@ export function AdminLeads() {
                   </button>
                 </div>
               </div>
-            </div>
           </div>
         </div>
       )}
