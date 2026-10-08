@@ -22,14 +22,11 @@ import {
   AlertTriangle,
   Loader2,
   ExternalLink,
-  Search,
-  ArrowLeft,
   Sliders,
   Layers,
   Image as ImageIcon,
   Plus,
   Trash2,
-  ChevronRight,
   Code,
   Link as LinkIcon,
 } from "lucide-react"
@@ -64,6 +61,271 @@ function isLinkObject(val: unknown): val is { label: string; path: string } {
   )
 }
 
+// ── Friendly labels & guidance ───────────────────────────────────────────────
+
+interface SectionGuide {
+  title: string
+  blurb: string
+}
+
+/** Plain-English name and purpose for every section type used by the site. */
+const SECTION_GUIDE: Record<string, SectionGuide> = {
+  hero: {
+    title: "Homepage Hero",
+    blurb: "The opening banner visitors see first: eyebrow, headline, supporting text, background photo, photo strip, feature tags and the customer quote.",
+  },
+  aboutIntro: {
+    title: "About Teaser",
+    blurb: "A short introduction to the company with a photo collage, key facts and a link to the full About page.",
+  },
+  unitCarousel: {
+    title: "Units Carousel",
+    blurb: "The swipeable row of modular unit cards — name, size, price and link for each model.",
+  },
+  featureListWithImage: {
+    title: "Key Features",
+    blurb: "A headline with bullet points beside a large image, plus an optional button.",
+  },
+  stepsRow: {
+    title: "How It Works",
+    blurb: "The numbered steps that walk visitors from first enquiry through to delivery.",
+  },
+  threeColumnFeatures: {
+    title: "Three Benefits",
+    blurb: "Three short selling points in equal columns, closed off with a call to action.",
+  },
+  projectsTeaser: {
+    title: "Projects Preview",
+    blurb: "A hand-picked selection of completed projects shown as cards on the homepage.",
+  },
+  pageHero: {
+    title: "Page Banner",
+    blurb: "The banner at the top of an inner page: eyebrow, main heading, supporting text and background photo.",
+  },
+  richText: {
+    title: "Text Block",
+    blurb: "A heading with formatted body copy — use it for policy text, company history or any long-form content.",
+  },
+  imageTextRow: {
+    title: "Image & Text Row",
+    blurb: "One story block: eyebrow, heading, paragraph and a photo that sits on the left or right.",
+  },
+  cardsGrid: {
+    title: "Cards Grid",
+    blurb: "A grid of cards — each with its own title, image and details. Used for unit catalogues and listings.",
+  },
+  finalCta: {
+    title: "Closing Call To Action",
+    blurb: "The banner at the bottom of the page with the main and secondary buttons and an optional newsletter sign-up.",
+  },
+}
+
+function guideFor(type: string): SectionGuide {
+  return (
+    SECTION_GUIDE[type] || {
+      title: formatKeyLabel(type),
+      blurb: "Content block shown on this page. Edit the fields below to change what visitors see.",
+    }
+  )
+}
+
+interface PageGuide {
+  purpose: string
+}
+
+/** What each page is for and where visitors find it. */
+const PAGE_GUIDE: Record<string, PageGuide> = {
+  home: {
+    purpose: "Your homepage — the first impression. It carries the hero, featured units, benefits, the buying process, recent projects and the closing call to action.",
+  },
+  about: {
+    purpose: "Your company story: who you are, how you build and why buyers should trust you. Visitors reach it from the main menu at /about.",
+  },
+  services: {
+    purpose: "Everything you offer, explained one service at a time with photos, bullet points and a closing call to action.",
+  },
+  projects: {
+    purpose: "Your portfolio — the completed buildings visitors browse to judge the quality of your work.",
+  },
+  "modular-units": {
+    purpose: "The catalogue of modular unit models, shown as cards with size, price and a link to enquire.",
+  },
+  contact: {
+    purpose: "The enquiry page: contact details, opening hours and the form that sends leads into the admin inbox.",
+  },
+  privacy: {
+    purpose: "How you collect and use visitor data. Keeping this accurate builds trust and is required for advertising.",
+  },
+  terms: {
+    purpose: "The rules that govern quotations, deposits and delivery. Visitors accept these when they enquire.",
+  },
+}
+
+function pageGuideFor(slug: string): PageGuide {
+  return (
+    PAGE_GUIDE[slug] || {
+      purpose: "Edit the sections below to change what visitors see on this page. Nothing changes on the live site until you save.",
+    }
+  )
+}
+
+interface FieldGuide {
+  label: string
+  help: string
+}
+
+/** Plain-English name and hint for each field key used across sections. */
+const FIELD_GUIDE: Record<string, FieldGuide> = {
+  eyebrow: {
+    label: "Eyebrow",
+    help: "Small line of text above the heading — sets the context, e.g. “Modular homes, made simple”.",
+  },
+  title: {
+    label: "Heading",
+    help: "The main heading people read first. Keep it short and specific.",
+  },
+  subtitle: {
+    label: "Supporting text",
+    help: "One or two sentences under the heading that explain it further.",
+  },
+  text: {
+    label: "Body text",
+    help: "The paragraph shown in this block.",
+  },
+  html: {
+    label: "Content",
+    help: "Formatted content — bold, lists and links are allowed using HTML tags.",
+  },
+  image: {
+    label: "Image",
+    help: "Main photo for this block. Pick one from the media library or paste a path such as /images/...",
+  },
+  images: {
+    label: "Photo strip",
+    help: "The small rotating photos shown inside this block.",
+  },
+  photos: {
+    label: "Photos",
+    help: "The collage of photos shown alongside the text.",
+  },
+  backgroundImage: {
+    label: "Background image",
+    help: "Photo behind the whole block. Use a high-resolution image with plenty of empty space for the text.",
+  },
+  imageSide: {
+    label: "Image position",
+    help: "Whether the photo sits on the left or the right of the text.",
+  },
+  imageNote: {
+    label: "Photo caption",
+    help: "Short caption displayed with the photos.",
+  },
+  chips: {
+    label: "Feature tags",
+    help: "Short labels shown as pills, e.g. “Turnkey”, “4-week delivery”.",
+  },
+  quoteBar: {
+    label: "Customer quote",
+    help: "A short customer testimonial displayed in the hero.",
+  },
+  cards: {
+    label: "Cards",
+    help: "Each card is one item in the grid or carousel — add, remove or edit them here.",
+  },
+  bullets: {
+    label: "Bullet points",
+    help: "Short one-line benefits, one per row.",
+  },
+  steps: {
+    label: "Steps",
+    help: "The numbered stages shown in order — a title and a sentence each.",
+  },
+  features: {
+    label: "Features",
+    help: "One entry per column: a title plus a short explanation.",
+  },
+  projectTypes: {
+    label: "Project types",
+    help: "Which categories of project to show in the preview.",
+  },
+  slugs: {
+    label: "Featured projects",
+    help: "The projects to highlight, one per row.",
+  },
+  cta: {
+    label: "Button",
+    help: "The label and destination of the button under this content.",
+  },
+  primary: {
+    label: "Main button",
+    help: "The main action button at the bottom of the page — the one you want people to click.",
+  },
+  secondary: {
+    label: "Second button",
+    help: "The quieter alternative shown next to the main button.",
+  },
+  newsletter: {
+    label: "Newsletter sign-up",
+    help: "The email sign-up box shown in the closing banner.",
+  },
+  tagline: {
+    label: "Tagline",
+    help: "A short line under the heading that adds context.",
+  },
+  description: {
+    label: "Description",
+    help: "One or two sentences describing this item.",
+  },
+  facts: {
+    label: "Key facts",
+    help: "Short facts listed under the text, e.g. “1,200 sq ft” or “4–6 weeks”.",
+  },
+  name: {
+    label: "Name",
+    help: "The name of this item exactly as visitors see it.",
+  },
+  label: {
+    label: "Label",
+    help: "The wording shown on this item or button.",
+  },
+  icon: {
+    label: "Icon",
+    help: "Icon shown beside the title.",
+  },
+  number: {
+    label: "Number",
+    help: "The number shown in this item, such as a step or a statistic.",
+  },
+  source: {
+    label: "Source",
+    help: "Who the quote or fact came from, e.g. a customer name.",
+  },
+  budgetLabel: {
+    label: "Price",
+    help: "The price wording on the card, e.g. “From $49,900”.",
+  },
+  locationLabel: {
+    label: "Location",
+    help: "Where this project or unit is located.",
+  },
+  url: {
+    label: "Address",
+    help: "Where this item points — a site path such as /images/... or /contact.",
+  },
+  path: {
+    label: "Destination",
+    help: "The page this link opens, e.g. /services or /contact.",
+  },
+  slug: {
+    label: "Reference",
+    help: "The unique address of the item it links to.",
+  },
+  alt: {
+    label: "Alt text",
+    help: "Describes the picture for search engines and screen readers.",
+  },
+}
+
 // ── Generic Field Editor ─────────────────────────────────────────────────────
 
 interface FieldEditorProps {
@@ -73,8 +335,8 @@ interface FieldEditorProps {
   onPickImage: (callback: (img: SelectedImage) => void) => void
 }
 
-function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps) {
-  const label = formatKeyLabel(propKey)
+function FieldEditorInner({ propKey, value, onChange, onPickImage }: FieldEditorProps) {
+  const label = FIELD_GUIDE[propKey]?.label || formatKeyLabel(propKey)
 
   // 1. Image Object ({ url, alt })
   if (isImageAsset(value)) {
@@ -458,6 +720,19 @@ function FieldEditor({ propKey, value, onChange, onPickImage }: FieldEditorProps
   )
 }
 
+/** Field control plus a plain-English hint explaining what the field does. */
+function FieldEditor(props: FieldEditorProps) {
+  const help = FIELD_GUIDE[props.propKey]?.help
+  const control = <FieldEditorInner {...props} />
+  if (!help) return control
+  return (
+    <div className="space-y-1.5">
+      {control}
+      <p className="text-[0.6875rem] leading-snug text-slate-500">{help}</p>
+    </div>
+  )
+}
+
 // ── Main AdminPages Component ────────────────────────────────────────────────
 
 export function AdminPages() {
@@ -466,7 +741,6 @@ export function AdminPages() {
   // Pages list state
   const [pages, setPages] = useState<AdminPageListItem[]>([])
   const [loadingList, setLoadingList] = useState(true)
-  const [search, setSearch] = useState("")
 
   // Active page editing state
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
@@ -558,6 +832,10 @@ export function AdminPages() {
       ? JSON.stringify(activePage) !== JSON.stringify(originalPage)
       : false
 
+  // Sections a visitor can actually see on the live page
+  const visibleSections =
+    activePage?.sections?.filter((s) => s.visible !== false).length ?? 0
+
   // Handle back to list
   const handleBackToList = () => {
     if (isDirty) {
@@ -566,15 +844,6 @@ export function AdminPages() {
       setSelectedSlug(null)
       setActivePage(null)
       setOriginalPage(null)
-    }
-  }
-
-  // Handle switching pages
-  const handleRequestSwitchPage = (slug: string) => {
-    if (isDirty) {
-      setConfirmLeaveSlug(slug)
-    } else {
-      selectPage(slug)
     }
   }
 
@@ -712,42 +981,22 @@ export function AdminPages() {
     setMediaPickerOpen(false)
   }
 
-  // Filtered pages list for view
-  const filteredPages = pages.filter(
-    (p) =>
-      p.title.toLowerCase().includes(search.toLowerCase()) ||
-      p.slug.toLowerCase().includes(search.toLowerCase()),
-  )
-
   return (
     <div className="space-y-6 pb-20">
       {/* ── Breadcrumb & Global Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-5">
         <div>
           {selectedSlug && activePage ? (
-            <div className="flex items-center gap-2">
+            <div>
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+                className="mb-1 block text-xs text-slate-400 hover:text-white transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Pages
+                Back to list
               </button>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
-              <h1 className="font-heading text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                <select
-                  value={activePage.slug}
-                  onChange={(e) => handleRequestSwitchPage(e.target.value)}
-                  className="rounded bg-navy-800 border border-white/10 px-2 py-0.5 text-xs font-mono text-gold focus:border-gold focus:outline-none cursor-pointer"
-                  title="Switch to another page"
-                >
-                  {pages.map((p) => (
-                    <option key={p.slug} value={p.slug} className="bg-navy-950 text-white font-sans">
-                      {p.title} (/{p.slug})
-                    </option>
-                  ))}
-                </select>
+              <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
+                {activePage.title}
               </h1>
             </div>
           ) : (
@@ -837,23 +1086,6 @@ export function AdminPages() {
       {/* ────────────────────────────────────────────────────────────────────── */}
       {!selectedSlug && (
         <div className="space-y-4">
-          {/* Search bar */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="relative max-w-sm flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search page name or slug..."
-                className="w-full rounded-lg border border-white/10 bg-navy-900/80 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-gold focus:outline-none"
-              />
-            </div>
-            <span className="text-xs text-slate-400">
-              Showing {filteredPages.length} of {pages.length} pages
-            </span>
-          </div>
-
           {/* Table Container */}
           <div className="overflow-hidden rounded-xl border border-white/10 bg-navy-900/60 shadow-xl backdrop-blur-sm">
             <div className="overflow-x-auto">
@@ -876,14 +1108,14 @@ export function AdminPages() {
                         <span className="mt-2 block text-xs">Loading pages...</span>
                       </td>
                     </tr>
-                  ) : filteredPages.length === 0 ? (
+                  ) : pages.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-slate-400">
-                        No pages match your search.
+                        No pages yet.
                       </td>
                     </tr>
                   ) : (
-                    filteredPages.map((page) => {
+                    pages.map((page) => {
                       const sectionCount = page.sections?.length ?? 0
                       const visibleCount =
                         page.sections?.filter((s) => s.visible !== false).length ?? 0
@@ -1147,6 +1379,16 @@ export function AdminPages() {
                 )}
               </div>
 
+              {/* What this page is for */}
+              <div className="rounded-xl border border-gold/20 bg-gold/[0.05] px-4 py-3">
+                <p className="text-xs font-semibold text-gold">
+                  What this page is for
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  {pageGuideFor(activePage.slug).purpose}
+                </p>
+              </div>
+
               {/* Sections Header Bar */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1154,8 +1396,13 @@ export function AdminPages() {
                     Page Sections
                   </h2>
                   <span className="rounded-full bg-navy-800 border border-white/10 px-2.5 py-0.5 text-xs text-gold">
-                    {activePage.sections.length} total
+                    {visibleSections} of {activePage.sections.length} visible
                   </span>
+                  {visibleSections < activePage.sections.length && (
+                    <span className="hidden text-[0.6875rem] text-slate-500 sm:inline">
+                      — hidden sections are not shown on the live page
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -1181,7 +1428,13 @@ export function AdminPages() {
               <div className="space-y-3">
                 {activePage.sections.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/15 bg-navy-900/30 p-12 text-center text-slate-400">
-                    <p className="text-sm">This page has no sections configured.</p>
+                    <p className="text-sm font-medium text-slate-300">
+                      Nothing to edit on this page yet
+                    </p>
+                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
+                      This page has no content blocks between its banner and footer, so
+                      visitors currently see only your site header and footer.
+                    </p>
                   </div>
                 ) : (
                   activePage.sections.map((section: Section, index: number) => {
@@ -1228,14 +1481,9 @@ export function AdminPages() {
                               {index + 1}
                             </span>
 
-                            {/* Section Type */}
-                            <span className="rounded bg-gold/15 border border-gold/30 px-2 py-0.5 text-xs font-semibold text-gold font-mono">
-                              {section.type}
-                            </span>
-
-                            {/* Section ID */}
-                            <span className="text-xs font-mono text-slate-400 hidden sm:inline">
-                              id: {section.id}
+                            {/* Section Title */}
+                            <span className="rounded bg-gold/15 border border-gold/30 px-2 py-0.5 text-xs font-semibold text-gold">
+                              {guideFor(section.type).title}
                             </span>
                           </div>
 
@@ -1281,17 +1529,23 @@ export function AdminPages() {
                           </div>
                         </div>
 
+                        {/* Plain-English description of what this block does */}
+                        <p className="px-3.5 pb-3 -mt-1 text-[0.6875rem] leading-relaxed text-slate-500">
+                          {guideFor(section.type).blurb}
+                        </p>
+
                         {/* Section Card Body (Polymorphic Props Editor) */}
                         {isExpanded && (
                           <div className="border-t border-white/10 bg-navy-950/70 p-4 space-y-4 rounded-b-xl animate-fadeIn">
-                            <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                              <span className="text-xs font-mono text-slate-400">
-                                Section Configuration:{" "}
-                                <strong className="text-white">{section.type}</strong>
-                              </span>
-                              <span className="text-[0.6875rem] text-slate-500">
-                                {Object.keys(section.props || {}).length} properties
-                              </span>
+                            <div className="pb-2 border-b border-white/5 space-y-1">
+                              <p className="text-xs font-semibold text-white">
+                                {guideFor(section.type).title}
+                              </p>
+                              <p className="text-[0.6875rem] leading-relaxed text-slate-400">
+                                {isVisible
+                                  ? "Fill in the fields below — your changes go live only after you press Save Changes."
+                                  : "This section is hidden, so visitors will not see it on the live page. Fill in the fields below, then save."}
+                              </p>
                             </div>
 
                             {/* Props Grid / Fields */}

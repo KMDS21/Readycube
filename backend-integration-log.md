@@ -371,3 +371,22 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - **Duplicate public images removed:** 68 files deleted from `frontend/public/images` (decorative SVG set, cover/plans/site/box/interior/bathroom/staircase rasters, `vite.svg`). Verified safe: `frontend/vite.config.ts` already proxies `/images/{bathroom,box,cover,interior,plans,site,staircase}` → `localhost:5000`, and every referenced path exists in `backend/media`; `frontend/public/images/brand/*` (6 files) retained because it is not proxied and is used by `AdminLayout`/Hero. No code references any of the deleted `.svg` files.
 - **Verification:** backend `eslint src` + `tsc --noEmit` clean (one `no-useless-assignment` fixed in `getAdminStorage`); frontend `eslint .` + `tsc -b` + `vite build` clean. Actual disk state measured: 39 files / 27.13 MB under `backend/media`.
 - Result: log updated; this entry rides along with the changes below in one commit.
+
+---
+
+## [2026-10-08 13:26] — Admin UX pass: pages editor guidance, centered editors, contact-only settings
+
+- **Pages editor de-clutter (`frontend/src/pages/admin/AdminPages.tsx`):**
+  - Removed the list search box, the `Showing 8 of 8 pages` counter, the `search` state/filter and the `Search` icon import; empty state now reads `No pages yet.`
+  - Removed the page-switcher `<select>` ("About Us (/about)") and both breadcrumb arrows (`ArrowLeft` "Pages", `ChevronRight`) plus their now-dead handlers; replaced by a plain text `Back to list` button that still routes through the unsaved-changes confirm dialog.
+  - Dropped the `/{slug}` mono subtitle under the edit-page title (header now shows only the page title).
+- **Pages editor made friendly:**
+  - `SECTION_GUIDE` — friendly title + one-line plain-English blurb for all 12 section types (`hero`, `pageHero`, `imageTextRow`, `richText`, `cardsGrid`, `finalCta`, …), shown on every section card and in its expanded body.
+  - `PAGE_GUIDE` — a "What this page is for" card above the section list, per slug (8 pages).
+  - `FIELD_GUIDE` — 40+ field keys renamed (`cta` → "Button", `primary` → "Main button", `quoteBar` → "Customer quote", …) with a hint under every control, delivered by a new `FieldEditor` wrapper around `FieldEditorInner`.
+  - Raw dev text removed: section type badge + `id: hero-1`, `Section Configuration: {type}` and `{n} properties`.
+  - Status hints: `{visible} of {total} visible` badge, "hidden sections are not shown on the live page" note, hidden-section warning inside the expanded editor, richer empty state.
+- **Units & Projects editors (`AdminUnits.tsx`, `AdminProjects.tsx`):** edit/create slide-over drawer → centered popup window (`max-w-2xl`, `max-h-[90vh]`, scrollable, backdrop/X to close) on both pages; sidebar label `Units` → `Modular Units` (`AdminLayout.tsx:57`).
+- **Settings reduced to contact-only (`AdminSettings.tsx`, 1141 → 329 lines):** tab bar and the Brand, Theme & Palette, Navigation, Footer and SEO editors removed together with their dead code (`activeTab`, `CSS_VAR_MAP`, theme/nav handlers, `MediaPicker` state + JSX, tab icons). The page now holds only Contact Information (phone, email, address, WhatsApp) and Social Profiles (Instagram, YouTube, Facebook). Save still PUTs the whole loaded settings object, so `brand`/`theme`/`nav`/`footer`/`seoDefaults` stored in MongoDB are preserved — the backend merges with `{ $set: req.body }` (`admin.controller.ts:26`), only the editors are gone.
+- **Verification:** frontend `eslint .`, `tsc -b` and `vite build` clean after each step; no backend changes in this round.
+- Result: log updated; staged with these changes as `add pages editor guidance, centered unit/project editors, and contact-only settings`.

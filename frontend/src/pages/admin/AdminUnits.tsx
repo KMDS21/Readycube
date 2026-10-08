@@ -340,16 +340,16 @@ export function AdminUnits() {
         </div>
       </div>
 
-      {/* ── Slide-over Editor Drawer ── */}
+      {/* ── Centered Editor Modal ── */}
       {editingUnit && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div
             onClick={handleCloseDrawer}
             className="absolute inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="absolute inset-y-0 right-0 flex max-w-full pl-10">
-            <div className="w-screen max-w-2xl border-l border-stone-800 bg-stone-950 p-6 shadow-2xl overflow-y-auto">
+          <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-stone-800 bg-stone-950 shadow-2xl">
+            <div className="overflow-y-auto p-6">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-stone-800 pb-4">
                 <div>

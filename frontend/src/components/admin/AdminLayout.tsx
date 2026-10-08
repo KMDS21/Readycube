@@ -54,7 +54,7 @@ export function AdminLayout() {
       badge: newLeadsCount > 0 ? newLeadsCount : undefined,
     },
     { label: "Pages", to: "/admin/pages", icon: FileText },
-    { label: "Units", to: "/admin/units", icon: Boxes },
+    { label: "Modular Units", to: "/admin/units", icon: Boxes },
     { label: "Projects", to: "/admin/projects", icon: FolderGit2 },
     { label: "Media Library", to: "/admin/media", icon: ImageIcon },
     { label: "Subscribers", to: "/admin/subscribers", icon: Users },
