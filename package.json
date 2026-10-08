@@ -15,6 +15,8 @@
     "build:backend": "npm run build --workspace backend",
     "lint": "npm run lint --workspace frontend && npm run lint --workspace backend",
     "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace backend",
-    "preview": "npm run preview --workspace frontend"
+    "preview": "npm run preview --workspace frontend",
+    "secrets:scan": "gitleaks detect --config .gitleaks.toml --redact --verbose",
+    "hooks:install": "git config core.hooksPath githooks"
   }
 }

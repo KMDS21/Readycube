@@ -1,0 +1,20 @@
+title = "ReadyCube gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfiles (integrity hashes), generated media, and skill docs"
+paths = [
+  '''package-lock\.json$''',
+  '''skills-lock\.json$''',
+  '''\.agents/''',
+  '''backend/media/''',
+  '''frontend/public/images/''',
+  '''frontend/src/assets/''',
+]
+# Generic rule mistakes the empty JWT_SECRET= line in .env.example for a key
+# (gitleaks matches allowlist regexes against the reported secret, not the block)
+regexes = [
+  '''^JWT_IDLE_MINUTES=[0-9]+$''',
+]

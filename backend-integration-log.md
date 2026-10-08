@@ -318,3 +318,28 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] �
 - **Verification:**
   - TypeScript typecheck (`tsc -b` and `tsc --noEmit`) passes clean with 0 errors.
   - ESLint (`eslint .` and `eslint src`) passes clean with 0 errors.
+
+---
+
+## [2026-10-08 11:38] — Secret exposure audit and leak prevention (gitleaks, redaction, env ignore)
+
+- **Repo-wide secret exposure audit:**
+  - Scanned all 298 tracked files and all 31 commits for AWS `AKIA…`, GitHub `ghp_…`, OpenAI `sk-…`, Google `AIza…`, Slack `xox…`, Stripe, PEM private keys, JWT `eyJ…` blobs, `mongodb+srv://user:pass@`, filled `JWT_SECRET=`/`ADMIN_PASSWORD=` assignments — **0 real secrets found**.
+  - `backend/.env` holds the real Atlas URI, JWT secret and admin credentials locally, but is ignored by both the root `.gitignore` and `backend/.gitignore` and has never been committed (history scanned commit-by-commit).
+  - Tracked env files are only `backend/.env.example` and `frontend/.env.example`, both with empty values.
+  - GitHub remote `CyrusITOrg/readycube` returns 404 unauthenticated → not publicly visible.
+  - No `.log`, `dist/`, `*.pem`/`*.key` files tracked; `frontend/dist/` bundle contains only `VITE_API_URL` and `VITE_USE_MOCK`; docs (`*-log.md`, plans) contain no credentials.
+  - The two initial gitleaks findings proved to be false positives: the empty `JWT_SECRET=` line in `.env.example` bleeding into the next line, reported as secret `JWT_IDLE_MINUTES=30`.
+- **Root `.gitignore` hardened:** `.env` / `.env.local` replaced by `.env*` + `!.env.example`, so `.env.production`, `.env.staging` and `.env.development` can no longer be committed by accident.
+- **Log redaction (`backend/src/utils/logger.ts`):** added pino `redact` paths — `req.headers.cookie`, `req.headers.authorization`, `req.headers['x-csrf-token']`, `res.headers['set-cookie']`, `headers.cookie`, `headers.authorization`, `cookie`, `token`, `password`, `*.password`, `passwordHash`, `secret`, `*.secret`, `MONGODB_URI`, `JWT_SECRET` — censored to `[REDACTED]` so a future `logger.info(req.headers)` can never print the JWT cookie.
+- **gitleaks scanning:**
+  - Installed gitleaks 8.30.1 (winget).
+  - Added `.gitleaks.toml`: `useDefault = true` plus an allowlist for lockfile integrity hashes (`package-lock.json`), `skills-lock.json`, `.agents/`, `backend/media/`, `frontend/public/images/`, `frontend/src/assets/`, and one targeted regex for the `JWT_IDLE_MINUTES=` false positive (gitleaks matches allowlist regexes against the reported secret, not the block).
+  - Added root scripts: `secrets:scan` (`gitleaks detect --config .gitleaks.toml --redact`) and `hooks:install` (`git config core.hooksPath githooks`).
+- **Pre-commit hook (`githooks/pre-commit`, tracked):** runs `gitleaks protect --staged --redact --exit-code 1`; resolves the binary from `PATH`, the winget `Links` dir, or the winget `Packages/Gitleaks.*` glob (needed because this shell's PATH is not refreshed mid-session); fails loudly when gitleaks is missing. A copy is installed in `.git/hooks/pre-commit`, so the current clone is protected immediately; `npm run hooks:install` switches a clone to the tracked `githooks/` directory.
+- **Verification:**
+  - Full history scan (33 commits, 1.87 MB) → `no leaks found`.
+  - Hook on a clean staged tree → exit 0; same hook with a staged fake `API_KEY` literal → detected, exit 1 (test file removed afterwards).
+  - `npm run lint --workspace backend` (eslint src) and `npm run typecheck --workspace backend` (tsc --noEmit) pass with 0 problems.
+- **Still manual:** rotate the MongoDB Atlas DB password and replace `ADMIN_PASSWORD=admin123` in `backend/.env` — neither was ever published, but both are weak.
+- Result: committed as `add secret scanning, log redaction, and env ignore hardening`.
