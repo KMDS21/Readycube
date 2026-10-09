@@ -231,6 +231,12 @@ export async function uploadAdminMedia(req: Request, res: Response): Promise<voi
   }
 
   const page = String(req.body.page || "general").replace(/[^a-z0-9_-]/gi, "").toLowerCase()
+  // Tags chosen in the upload dialog, sent as a comma-separated list.
+  const chosenTags = String(req.body.tags || "")
+    .split(",")
+    .map((t) => t.trim().replace(/[\n\r,]/g, " ").slice(0, 40))
+    .filter(Boolean)
+    .slice(0, 8)
   const fileName = `${randomUUID()}${detected.ext}`
   const filePath = mediaFilePath(fileName)
 
@@ -247,7 +253,7 @@ export async function uploadAdminMedia(req: Request, res: Response): Promise<voi
       publicId: "",
       origin: "local",
       alt: String(req.body.alt || path.basename(file.originalname, path.extname(file.originalname))),
-      tags: [page, "upload"],
+      tags: chosenTags.length > 0 ? [...chosenTags, "upload"] : [page, "upload"],
       uploadedBy: req.user?.id || "admin",
     })
   } catch (error) {

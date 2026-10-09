@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, type ChangeEvent, type DragEvent } from "r
 import {
   getAdminMedia,
   uploadAdminMedia,
+  MEDIA_TAGS,
   type AdminMediaItem,
 } from "@/api/admin"
 import {
@@ -78,10 +79,9 @@ export function MediaPicker({
 
   if (!isOpen) return null
 
-  // Extract unique tags
-  const allTags = Array.from(
-    new Set(mediaList.flatMap((item) => item.tags || [])),
-  ).filter(Boolean)
+  // Only the library tags are offered as filters - legacy tags such as
+  // privacy, terms, settings, contact, about and home never appear here.
+  const allTags = MEDIA_TAGS
 
   const filteredMedia = mediaList.filter((item) => {
     const matchesSearch =
@@ -233,7 +233,7 @@ export function MediaPicker({
                 onChange={(e) => setSelectedTag(e.target.value)}
                 className="rounded-lg border border-stone-800 bg-stone-900 px-3 py-1.5 text-xs text-stone-300 focus:border-amber-500 focus:outline-none"
               >
-                <option value="all">All Tags ({mediaList.length})</option>
+                <option value="all">All Tags</option>
                 {allTags.map((tag) => (
                   <option key={tag} value={tag}>
                     {tag}

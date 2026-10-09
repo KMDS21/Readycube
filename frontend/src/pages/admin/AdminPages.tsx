@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
+import { useSearchParams } from "react-router-dom"
 import {
   getAdminPages,
   getAdminPage,
@@ -854,6 +855,10 @@ export function AdminPages() {
   // Discard / Unsaved warning state
   const [confirmLeaveSlug, setConfirmLeaveSlug] = useState<string | null>(null)
 
+  // The editor lives in the URL (?edit=<slug>) so browser Back returns to the
+  // pages list instead of whatever admin screen was open before.
+  const [searchParams, setSearchParams] = useSearchParams()
+
   // MediaPicker state
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false)
   const mediaCallbackRef = useRef<((img: SelectedImage) => void) | null>(null)
@@ -891,6 +896,11 @@ export function AdminPages() {
 
   // 2. Select page for editing
   const selectPage = async (slug: string) => {
+    // Push the editor into the URL so Back lands on the list, not the
+    // previously visited admin screen.
+    if (searchParams.get("edit") !== slug) {
+      setSearchParams({ edit: slug })
+    }
     try {
       setLoadingPage(true)
       setSaveError(null)
@@ -920,6 +930,33 @@ export function AdminPages() {
     }
   }
 
+  // Close the editor: clear state and drop ?edit= from the URL
+  const closeEditor = () => {
+    setSelectedSlug(null)
+    setActivePage(null)
+    setOriginalPage(null)
+    setExpandedSectionIds(new Set())
+    if (searchParams.get("edit")) {
+      setSearchParams({}, { replace: true })
+    }
+  }
+
+  // Follow the URL: ?edit=<slug> opens that page, removing it (browser Back)
+  // returns to the list. This is a deliberate URL -> editor state sync, so the
+  // set-state-in-effect rule is waived for this block.
+  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- URL sync */
+  useEffect(() => {
+    const slug = searchParams.get("edit")
+    if (slug) {
+      if (slug !== selectedSlug) void selectPage(slug)
+    } else if (selectedSlug) {
+      setSelectedSlug(null)
+      setActivePage(null)
+      setOriginalPage(null)
+    }
+  }, [searchParams])
+  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+
   // Detect unsaved changes
   const isDirty =
     activePage && originalPage
@@ -943,9 +980,7 @@ export function AdminPages() {
     if (isDirty) {
       setConfirmLeaveSlug("__LIST__")
     } else {
-      setSelectedSlug(null)
-      setActivePage(null)
-      setOriginalPage(null)
+      closeEditor()
     }
   }
 
@@ -954,9 +989,7 @@ export function AdminPages() {
     const nextSlug = confirmLeaveSlug
     setConfirmLeaveSlug(null)
     if (nextSlug === "__LIST__" || !nextSlug) {
-      setSelectedSlug(null)
-      setActivePage(null)
-      setOriginalPage(null)
+      closeEditor()
     } else {
       selectPage(nextSlug)
     }

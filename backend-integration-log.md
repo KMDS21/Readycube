@@ -502,3 +502,25 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Pages table:** the Sections column (count + "N visible") is removed - the table is now Title / Slug / Status / Last Updated / Actions, `colSpan` 6 -> 5, with the unused `sectionCount`/`visibleCount` locals and the `Layers` import dropped.
 - **Verification:** `eslint` + `tsc` clean for both workspaces; `vite build` clean after each step.
 - Result: 3 files, +160/-103; staged.
+
+
+---
+
+## [2026-10-09 16:26] - The page editor lives in the URL, so Back returns to the list
+
+- **Open pushes `/admin/pages?edit=<slug>` (`frontend/src/pages/admin/AdminPages.tsx`):** the editor was state-only, so the browser Back button left `/admin/pages` and landed on whatever admin screen was visited before (usually Projects). Clicking a row now pushes the editor into the URL, and history becomes *list -> editor*.
+- **URL sync effect:** `?edit=<slug>` opens that page (deep-link and reload safe); dropping the parameter (browser Back) closes the editor, so Back/Forward drive the editor. `closeEditor()` (Back to list, discard-changes modal) clears state and strips `?edit=` with `replace: true` so no stale editor entry is left behind. The effect carries a scoped `eslint-disable react-hooks/set-state-in-effect`, because URL -> state sync is the only way to honour browser Back.
+- **Verification:** `eslint` + `tsc -b` clean; `vite build` clean.
+- Result: 1 file, +39/-6; staged.
+
+
+---
+
+## [2026-10-09 16:28] - Media library: tag every photo before it uploads
+
+- **Upload tagging popup (`frontend/src/pages/admin/AdminMedia.tsx`):** picking or dropping images no longer uploads them blind - files are queued with local previews and a "Tag your photos" dialog asks for one tag per image (chips on each row, remove-from-queue button, "Apply a chosen tag to all", cancel revokes the object URLs). Upload runs sequentially, prepends the created items and reports per-file failures in the existing error banner; the file input now accepts multiple images.
+- **Fixed tag list:** `MEDIA_TAGS` in `frontend/src/api/admin.ts` = Project Cover, Bathroom Models, Services, Stairwells, Projects, Modular Units. Tag chips are names only (no counts) and only these are offered as filters - the privacy, terms, settings, contact, about, home and other legacy tags are gone. `MediaPicker.tsx` uses the same list for its dropdown and drops the "All Tags (n)" count.
+- **Search removed:** the "Search by alt or URL..." box is deleted from the library; filtering is tags only.
+- **Server-side tags:** `uploadAdminMedia` (`backend/src/controllers/admin.controller.ts`) accepts a comma-separated `tags` field, trims and caps each value (8 max) and stores `[...chosenTags, "upload"]`, falling back to the legacy `page` tag when none are sent; `uploadAdminMedia()` in `frontend/src/api/admin.ts` passes the tags through the multipart body.
+- **Verification:** `eslint` + `tsc` clean for both workspaces; `vite build` clean.
+- Result: 6 files, +312/-86; staged (this commit also carries the 16:26 page-editor entry).

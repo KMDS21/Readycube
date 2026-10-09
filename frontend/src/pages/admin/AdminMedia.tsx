@@ -3,12 +3,12 @@ import {
   getAdminMedia,
   uploadAdminMedia,
   deleteAdminMedia,
+  MEDIA_TAGS,
   type AdminMediaItem,
 } from "@/api/admin"
 import {
   Image as ImageIcon,
   Upload,
-  Search,
   Trash2,
   Copy,
   Check,
@@ -21,13 +21,19 @@ import {
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024 // 5 MB
 
+interface PendingUpload {
+  file: File
+  previewUrl: string
+  tag: string | null
+}
+
 export function AdminMedia() {
   const [mediaList, setMediaList] = useState<AdminMediaItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState("")
   const [selectedTag, setSelectedTag] = useState("all")
 
   // Upload state
+  const [pending, setPending] = useState<PendingUpload[]>([])
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [dragActive, setDragActive] = useState(false)
@@ -63,34 +69,81 @@ export function AdminMedia() {
     }
   }, [])
 
-  async function handleFileUpload(file: File) {
+  // Queue files for the tagging dialog instead of uploading them blind
+  function handleFiles(files: FileList | File[]) {
     setUploadError(null)
-    if (file.size > MAX_FILE_BYTES) {
-      setUploadError("File is too large. Maximum size is 5 MB.")
-      return
+    const queued: PendingUpload[] = []
+    const rejected: string[] = []
+    for (const file of Array.from(files)) {
+      if (file.size > MAX_FILE_BYTES) {
+        rejected.push(`${file.name} is over 5 MB`)
+        continue
+      }
+      const ext = file.name.split(".").pop()?.toLowerCase()
+      if (!["jpg", "jpeg", "png", "webp"].includes(ext || "")) {
+        rejected.push(`${file.name} is not a JPEG, PNG or WebP`)
+        continue
+      }
+      queued.push({ file, previewUrl: URL.createObjectURL(file), tag: null })
     }
-
-    const ext = file.name.split(".").pop()?.toLowerCase()
-    if (!["jpg", "jpeg", "png", "webp"].includes(ext || "")) {
-      setUploadError("Invalid image type. Only JPEG, PNG, and WebP are allowed.")
-      return
+    if (rejected.length > 0) {
+      setUploadError(`Skipped: ${rejected.join("; ")}`)
     }
-
-    setUploading(true)
-    try {
-      const created = await uploadAdminMedia(file, "uploads")
-      setMediaList((prev) => [created, ...prev])
-    } catch (err: unknown) {
-      setUploadError(err instanceof Error ? err.message : "Upload failed")
-    } finally {
-      setUploading(false)
-    }
+    if (queued.length > 0) setPending((prev) => [...prev, ...queued])
   }
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files && e.target.files[0]) {
-      handleFileUpload(e.target.files[0])
+    if (e.target.files && e.target.files.length > 0) {
+      handleFiles(e.target.files)
+      e.target.value = ""
     }
+  }
+
+  function setPendingTag(index: number, tag: string) {
+    setPending((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, tag } : item)),
+    )
+  }
+
+  function removePending(index: number) {
+    setPending((prev) => {
+      URL.revokeObjectURL(prev[index]?.previewUrl)
+      return prev.filter((_, i) => i !== index)
+    })
+  }
+
+  function cancelUploads() {
+    pending.forEach((item) => URL.revokeObjectURL(item.previewUrl))
+    setPending([])
+    setUploadError(null)
+  }
+
+  function tagAll(tag: string) {
+    setPending((prev) => prev.map((item) => ({ ...item, tag })))
+  }
+
+  async function handleUploadPending() {
+    if (pending.length === 0 || pending.some((item) => !item.tag)) return
+    setUploading(true)
+    setUploadError(null)
+    const created: AdminMediaItem[] = []
+    const failed: string[] = []
+    for (const item of pending) {
+      try {
+        created.push(
+          await uploadAdminMedia(item.file, "uploads", undefined, [
+            item.tag as string,
+          ]),
+        )
+      } catch (err) {
+        failed.push(`${item.file.name}: ${err instanceof Error ? err.message : "upload failed"}`)
+      }
+    }
+    pending.forEach((item) => URL.revokeObjectURL(item.previewUrl))
+    setPending([])
+    if (created.length > 0) setMediaList((prev) => [...created, ...prev])
+    if (failed.length > 0) setUploadError(failed.join(" — "))
+    setUploading(false)
   }
 
   function handleDrag(e: DragEvent) {
@@ -107,8 +160,8 @@ export function AdminMedia() {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileUpload(e.dataTransfer.files[0])
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(e.dataTransfer.files)
     }
   }
 
@@ -136,20 +189,14 @@ export function AdminMedia() {
     }
   }
 
-  // Tags list
-  const allTags = Array.from(
-    new Set(mediaList.flatMap((item) => item.tags || [])),
-  ).filter(Boolean)
+  // Filter chips: only the upload tags - legacy tags such as privacy, terms,
+  // settings or contact are never offered as filters.
+  const allTags = MEDIA_TAGS
 
-  const filteredMedia = mediaList.filter((item) => {
-    const matchesSearch =
-      !search ||
-      item.url.toLowerCase().includes(search.toLowerCase()) ||
-      item.alt?.toLowerCase().includes(search.toLowerCase())
-    const matchesTag =
-      selectedTag === "all" || (item.tags && item.tags.includes(selectedTag))
-    return matchesSearch && matchesTag
-  })
+  const filteredMedia =
+    selectedTag === "all"
+      ? mediaList
+      : mediaList.filter((item) => item.tags?.includes(selectedTag))
 
   return (
     <div className="space-y-6">
@@ -170,6 +217,7 @@ export function AdminMedia() {
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            multiple
             className="hidden"
             onChange={handleFileChange}
           />
@@ -217,50 +265,35 @@ export function AdminMedia() {
         </p>
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-col gap-3 rounded-xl border border-stone-800 bg-stone-900/50 p-3 sm:flex-row sm:items-center sm:justify-between">
-        {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-stone-500" />
-          <input
-            type="text"
-            placeholder="Search by alt or URL..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-stone-800 bg-stone-900 py-1.5 pr-3 pl-8 text-xs text-stone-200 placeholder-stone-500 focus:border-amber-500 focus:outline-none"
-          />
+      {/* Tag Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-stone-800 bg-stone-900/50 p-3">
+        <div className="flex items-center gap-1 text-[0.6875rem] text-stone-500">
+          <Filter className="h-3 w-3" />
+          <span>Tags:</span>
         </div>
-
-        {/* Tags */}
-        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
-          <div className="flex items-center gap-1 text-[0.6875rem] text-stone-500">
-            <Filter className="h-3 w-3" />
-            <span>Tags:</span>
-          </div>
+        <button
+          onClick={() => setSelectedTag("all")}
+          className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+            selectedTag === "all"
+              ? "bg-amber-500 text-stone-950 font-semibold"
+              : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
+          }`}
+        >
+          All
+        </button>
+        {allTags.map((tag) => (
           <button
-            onClick={() => setSelectedTag("all")}
+            key={tag}
+            onClick={() => setSelectedTag(tag)}
             className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-              selectedTag === "all"
+              selectedTag === tag
                 ? "bg-amber-500 text-stone-950 font-semibold"
                 : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
             }`}
           >
-            All ({mediaList.length})
+            {tag}
           </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(tag)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition ${
-                selectedTag === tag
-                  ? "bg-amber-500 text-stone-950 font-semibold"
-                  : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
 
       {/* Grid of Images */}
@@ -404,6 +437,126 @@ export function AdminMedia() {
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Tag Before Upload Modal ── */}
+      {pending.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            onClick={uploading ? undefined : cancelUploads}
+            className="absolute inset-0 bg-black/80 backdrop-blur-xs"
+          />
+          <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-stone-800 bg-stone-950 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-stone-800 px-5 py-3.5">
+              <div>
+                <h3 className="font-serif text-lg font-light text-stone-100">
+                  Tag your photos
+                </h3>
+                <p className="mt-0.5 text-[0.6875rem] text-stone-500">
+                  Pick one tag for each image, then upload.
+                </p>
+              </div>
+              <button
+                onClick={cancelUploads}
+                disabled={uploading}
+                className="text-stone-400 hover:text-stone-200 disabled:opacity-40"
+                title="Cancel upload"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+              {pending.map((item, index) => (
+                <div
+                  key={item.previewUrl}
+                  className="flex gap-3 rounded-xl border border-stone-800 bg-stone-900/60 p-3"
+                >
+                  <img
+                    src={item.previewUrl}
+                    alt={item.file.name}
+                    className="h-16 w-16 shrink-0 rounded-lg bg-stone-950 object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate text-xs font-medium text-stone-200">
+                        {item.file.name}
+                      </p>
+                      <button
+                        onClick={() => removePending(index)}
+                        disabled={uploading}
+                        className="shrink-0 text-stone-500 hover:text-red-400 disabled:opacity-40"
+                        title="Remove from upload"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {MEDIA_TAGS.map((tag) => (
+                        <button
+                          key={tag}
+                          onClick={() => setPendingTag(index, tag)}
+                          className={`rounded-lg px-2 py-1 text-[0.6875rem] font-medium transition ${
+                            item.tag === tag
+                              ? "bg-amber-500 text-stone-950 font-semibold"
+                              : "bg-stone-800/60 text-stone-400 hover:text-stone-200"
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-stone-800 bg-stone-900/60 px-5 py-3.5">
+              {pending.some((item) => !item.tag) && (
+                <p className="mb-2.5 text-[0.6875rem] text-amber-400">
+                  Every image needs a tag before it can be uploaded.
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  onClick={() => {
+                    const first = pending.find((item) => item.tag)?.tag
+                    if (first) tagAll(first)
+                  }}
+                  disabled={uploading || !pending.some((item) => item.tag)}
+                  className="text-[0.6875rem] text-stone-400 hover:text-stone-200 disabled:opacity-40"
+                >
+                  Apply a chosen tag to all
+                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={cancelUploads}
+                    disabled={uploading}
+                    className="rounded-lg border border-stone-800 px-3.5 py-1.5 text-xs text-stone-400 hover:bg-stone-800 hover:text-stone-200 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleUploadPending}
+                    disabled={uploading || pending.some((item) => !item.tag)}
+                    className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-stone-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {uploading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {uploading
+                        ? "Uploading..."
+                        : `Upload ${pending.length} image${pending.length > 1 ? "s" : ""}`}
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

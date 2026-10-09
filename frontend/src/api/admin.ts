@@ -335,6 +335,16 @@ export async function getAdminSubscribers(): Promise<AdminSubscriber[]> {
 
 // ── Media Types & Methods ────────────────────────────────────────────────────
 
+/** The tags an image can be filed under in the media library. */
+export const MEDIA_TAGS = [
+  "Project Cover",
+  "Bathroom Models",
+  "Services",
+  "Stairwells",
+  "Projects",
+  "Modular Units",
+]
+
 export interface AdminMediaItem {
   _id: string
   id: string
@@ -354,11 +364,13 @@ export async function uploadAdminMedia(
   file: File,
   page = "general",
   alt?: string,
+  tags?: string[],
 ): Promise<AdminMediaItem> {
   const formData = new FormData()
   formData.append("file", file)
   formData.append("page", page)
   if (alt) formData.append("alt", alt)
+  if (tags && tags.length > 0) formData.append("tags", tags.join(","))
 
   return adminFetch<AdminMediaItem>("/admin/media", {
     method: "POST",
