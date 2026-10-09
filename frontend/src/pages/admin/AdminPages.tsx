@@ -8,7 +8,7 @@ import {
   type AdminPageListItem,
 } from "@/api/admin"
 import { MediaPicker, type SelectedImage } from "@/components/admin/MediaPicker"
-import type { Page, Section, Seo } from "@/types"
+import type { Page, Section } from "@/types"
 import {
   FileText,
   Eye,
@@ -23,7 +23,7 @@ import {
   AlertTriangle,
   Loader2,
   ExternalLink,
-  Sliders,
+  Lock,
   Layers,
   Image as ImageIcon,
   Plus,
@@ -60,6 +60,41 @@ function isLinkObject(val: unknown): val is { label: string; path: string } {
     typeof (val as { label: unknown }).label === "string" &&
     typeof (val as { path: unknown }).path === "string"
   )
+}
+
+/**
+ * Text Block (`richText`) content is stored as HTML for the live site, but the
+ * editor shows it as plain description text — no markup to write.
+ */
+function htmlToDescription(html: unknown): string {
+  return String(html ?? "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|h[1-6]|li|blockquote)>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+}
+
+/** Wraps the plain description back into paragraphs for the live renderer. */
+function descriptionToHtml(description: unknown): string {
+  const blocks = String(description ?? "")
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+  if (blocks.length === 0) return ""
+  return blocks
+    .map((block) => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
+    .join("")
 }
 
 // ── Friendly labels & guidance ───────────────────────────────────────────────
@@ -101,11 +136,11 @@ const SECTION_GUIDE: Record<string, SectionGuide> = {
   },
   pageHero: {
     title: "Page Banner",
-    blurb: "The banner at the top of an inner page: eyebrow, main heading, supporting text and background photo.",
+    blurb: "The banner fixed to the top of every inner page: heading, supporting text and background photo. It always stays first — only these three fields can be edited.",
   },
   richText: {
     title: "Text Block",
-    blurb: "A heading with formatted body copy — use it for policy text, company history or any long-form content.",
+    blurb: "A heading with plain description text below it — write sentences only, no HTML. Leave a blank line between paragraphs.",
   },
   imageTextRow: {
     title: "Image & Text Row",
@@ -120,6 +155,13 @@ const SECTION_GUIDE: Record<string, SectionGuide> = {
     blurb: "The banner at the bottom of the page with the main and secondary buttons and an optional newsletter sign-up.",
   },
 }
+
+/**
+ * The page banner at the top of every inner page is pinned to the first
+ * position and only these props stay editable — eyebrow and any other
+ * banner fields are deliberately hidden from the editor.
+ */
+const PAGE_HERO_EDITABLE_PROPS = ["title", "subtitle", "image"]
 
 function guideFor(type: string): SectionGuide {
   return (
@@ -275,7 +317,7 @@ const FIELD_GUIDE: Record<string, FieldGuide> = {
   },
   description: {
     label: "Description",
-    help: "One or two sentences describing this item.",
+    help: "Plain description text — leave a blank line to start a new paragraph.",
   },
   facts: {
     label: "Key facts",
@@ -329,14 +371,32 @@ const FIELD_GUIDE: Record<string, FieldGuide> = {
 
 // ── Generic Field Editor ─────────────────────────────────────────────────────
 
+/** Fields with a fixed set of choices — rendered as selectable buttons. */
+const FIELD_CHOICES: Record<string, Array<{ value: string; label: string }>> = {
+  imageSide: [
+    { value: "left", label: "Image on left" },
+    { value: "right", label: "Image on right" },
+  ],
+}
+
 interface FieldEditorProps {
   propKey: string
   value: unknown
   onChange: (newVal: unknown) => void
   onPickImage: (callback: (img: SelectedImage) => void) => void
+  /** When set, the image card also shows the left/right position buttons. */
+  imageSide?: string
+  onImageSideChange?: (side: string) => void
 }
 
-function FieldEditorInner({ propKey, value, onChange, onPickImage }: FieldEditorProps) {
+function FieldEditorInner({
+  propKey,
+  value,
+  onChange,
+  onPickImage,
+  imageSide,
+  onImageSideChange,
+}: FieldEditorProps) {
   const label = FIELD_GUIDE[propKey]?.label || formatKeyLabel(propKey)
 
   // 1. Image Object ({ url, alt })
@@ -407,6 +467,35 @@ function FieldEditorInner({ propKey, value, onChange, onPickImage }: FieldEditor
             </div>
           </div>
         </div>
+
+        {/* Photo position — left / right, inside the image box */}
+        {onImageSideChange && (
+          <div className="border-t border-white/10 pt-2.5">
+            <span className="block text-[0.6875rem] text-slate-400 mb-1.5">
+              {FIELD_GUIDE.imageSide.label}
+            </span>
+            <div className="inline-flex rounded-lg border border-white/10 bg-navy-950 p-1">
+              {FIELD_CHOICES.imageSide.map((choice) => {
+                const active = imageSide === choice.value
+                return (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onImageSideChange(choice.value)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-gold text-navy shadow-sm"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {choice.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
     )
   }
@@ -751,7 +840,6 @@ export function AdminPages() {
 
   // Expanded sections accordion state
   const [expandedSectionIds, setExpandedSectionIds] = useState<Set<string>>(new Set())
-  const [seoExpanded, setSeoExpanded] = useState(false)
 
   // Status & notifications
   const [saving, setSaving] = useState(false)
@@ -932,6 +1020,8 @@ export function AdminPages() {
 
       await queryClient.invalidateQueries({ queryKey: ["page", selectedSlug] })
       await queryClient.invalidateQueries({ queryKey: ["pages"] })
+      // The public nav is filtered by publish state server-side
+      await queryClient.invalidateQueries({ queryKey: ["settings"] })
       loadPagesList()
     } catch (err) {
       console.error("Failed to update page status:", err)
@@ -958,6 +1048,11 @@ export function AdminPages() {
     if (!activePage) return
     const targetIndex = direction === "up" ? index - 1 : index + 1
     if (targetIndex < 0 || targetIndex >= activePage.sections.length) return
+
+    // The page banner is fixed in the first position: it cannot leave it and
+    // no other section can be moved above it.
+    const heroPinned = activePage.sections[0]?.type === "pageHero"
+    if (heroPinned && (index === 0 || targetIndex === 0)) return
 
     const newSections = [...activePage.sections]
     const temp = newSections[index]
@@ -1310,109 +1405,7 @@ export function AdminPages() {
                       </div>
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSeoExpanded(!seoExpanded)}
-                    className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-light transition-colors"
-                  >
-                    <Sliders className="h-3.5 w-3.5" />
-                    {seoExpanded ? "Hide SEO Settings" : "Edit Page SEO & Metadata"}
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform ${
-                        seoExpanded ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
                 </div>
-
-                {/* Collapsible SEO Drawer */}
-                {seoExpanded && (
-                  <div className="border-t border-white/10 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fadeIn">
-                    <div>
-                      <label className="block text-xs font-medium text-slate-300 mb-1">
-                        SEO Meta Title
-                      </label>
-                      <input
-                        type="text"
-                        value={activePage.seo?.title || ""}
-                        onChange={(e) =>
-                          setActivePage({
-                            ...activePage,
-                            seo: { ...activePage.seo, title: e.target.value } as Seo,
-                          })
-                        }
-                        placeholder={activePage.title}
-                        className="w-full rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-xs font-medium text-slate-300">
-                          OpenGraph Share Image
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleOpenMediaPicker((img) => {
-                              setActivePage({
-                                ...activePage,
-                                seo: { ...activePage.seo, ogImage: img.url } as Seo,
-                              })
-                            })
-                          }}
-                          className="text-[0.6875rem] text-gold hover:text-gold-light inline-flex items-center gap-1"
-                        >
-                          <ImageIcon className="h-3 w-3" />
-                          Pick Image
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {activePage.seo?.ogImage ? (
-                          <img
-                            src={activePage.seo.ogImage}
-                            alt=""
-                            className="h-8 w-12 rounded object-cover border border-white/10 shrink-0"
-                          />
-                        ) : null}
-                        <input
-                          type="text"
-                          value={activePage.seo?.ogImage || ""}
-                          onChange={(e) =>
-                            setActivePage({
-                              ...activePage,
-                              seo: { ...activePage.seo, ogImage: e.target.value } as Seo,
-                            })
-                          }
-                          placeholder="/images/uploads/..."
-                          className="flex-1 rounded-lg border border-white/10 bg-navy-950 px-3 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="block text-xs font-medium text-slate-300 mb-1">
-                        SEO Meta Description
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={activePage.seo?.description || ""}
-                        onChange={(e) =>
-                          setActivePage({
-                            ...activePage,
-                            seo: {
-                              ...activePage.seo,
-                              description: e.target.value,
-                            } as Seo,
-                          })
-                        }
-                        placeholder="Search engine snippet summary..."
-                        className="w-full rounded-lg border border-white/10 bg-navy-950 px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* What this page is for */}
@@ -1476,6 +1469,27 @@ export function AdminPages() {
                   activePage.sections.map((section: Section, index: number) => {
                     const isExpanded = expandedSectionIds.has(section.id)
                     const isVisible = section.visible !== false
+                    const isPageHero = section.type === "pageHero"
+                    const heroPinned = activePage.sections[0]?.type === "pageHero"
+
+                    // The banner only exposes its heading, supporting text and photo;
+                    // a text block's HTML content is surfaced as plain description text.
+                    const editableProps: Array<[string, unknown]> = Object.entries(
+                      section.props || {},
+                    )
+                      .filter(
+                        ([propKey]) =>
+                          (isPageHero
+                            ? PAGE_HERO_EDITABLE_PROPS.includes(propKey)
+                            : true) &&
+                          // the photo-position buttons live inside the image box
+                          !(section.type === "imageTextRow" && propKey === "imageSide"),
+                      )
+                      .map(([propKey, propVal]) =>
+                        section.type === "richText" && propKey === "html"
+                          ? (["description", htmlToDescription(propVal)] as [string, unknown])
+                          : ([propKey, propVal] as [string, unknown]),
+                      )
 
                     return (
                       <div
@@ -1490,26 +1504,37 @@ export function AdminPages() {
                         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
                           {/* Left: Reorder buttons, order index, type badge, id badge */}
                           <div className="flex items-center gap-2">
-                            {/* Reorder Buttons */}
+                            {/* Reorder Buttons — the page banner is pinned first */}
                             <div className="flex flex-col gap-0.5">
-                              <button
-                                type="button"
-                                disabled={index === 0}
-                                onClick={() => moveSection(index, "up")}
-                                className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
-                                title="Move up"
-                              >
-                                <ChevronUp className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={index === activePage.sections.length - 1}
-                                onClick={() => moveSection(index, "down")}
-                                className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
-                                title="Move down"
-                              >
-                                <ChevronDown className="h-3.5 w-3.5" />
-                              </button>
+                              {isPageHero ? (
+                                <span
+                                  className="flex h-6 w-5 items-center justify-center text-slate-600"
+                                  title="Page banner always stays first"
+                                >
+                                  <Lock className="h-3.5 w-3.5" />
+                                </span>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={index === 0 || (heroPinned && index === 1)}
+                                    onClick={() => moveSection(index, "up")}
+                                    className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
+                                    title="Move up"
+                                  >
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={index === activePage.sections.length - 1}
+                                    onClick={() => moveSection(index, "down")}
+                                    className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
+                                    title="Move down"
+                                  >
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              )}
                             </div>
 
                             {/* Section Number */}
@@ -1586,22 +1611,39 @@ export function AdminPages() {
 
                             {/* Props Grid / Fields */}
                             <div className="space-y-3">
-                              {Object.entries(section.props || {}).map(
-                                ([propKey, propVal]) => (
-                                  <FieldEditor
-                                    key={propKey}
-                                    propKey={propKey}
-                                    value={propVal}
-                                    onChange={(newVal) => {
-                                      updateSectionProps(section.id, {
-                                        ...section.props,
-                                        [propKey]: newVal,
-                                      })
-                                    }}
-                                    onPickImage={handleOpenMediaPicker}
-                                  />
-                                ),
-                              )}
+                              {editableProps.map(([propKey, propVal]) => (
+                                <FieldEditor
+                                  key={propKey}
+                                  propKey={propKey}
+                                  value={propVal}
+                                  onChange={(newVal) => {
+                                    const nextProps: Record<string, unknown> = {
+                                      ...section.props,
+                                    }
+                                    if (
+                                      section.type === "richText" &&
+                                      propKey === "description"
+                                    ) {
+                                      nextProps.html = descriptionToHtml(newVal)
+                                    } else {
+                                      nextProps[propKey] = newVal
+                                    }
+                                    updateSectionProps(section.id, nextProps)
+                                  }}
+                                  onPickImage={handleOpenMediaPicker}
+                                  imageSide={
+                                    typeof section.props.imageSide === "string"
+                                      ? section.props.imageSide
+                                      : undefined
+                                  }
+                                  onImageSideChange={(side) =>
+                                    updateSectionProps(section.id, {
+                                      ...section.props,
+                                      imageSide: side,
+                                    })
+                                  }
+                                />
+                              ))}
                             </div>
                           </div>
                         )}
