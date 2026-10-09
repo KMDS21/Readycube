@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router-dom"
 import { useAdminAuth } from "@/context/AdminAuthContext"
-import { Lock, Mail, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react"
+import { Lock, Mail, AlertCircle, ArrowRight } from "lucide-react"
 
 export function AdminLogin() {
   const [email, setEmail] = useState("")
@@ -40,12 +40,16 @@ export function AdminLogin() {
       <div className="w-full max-w-md">
         {/* Brand header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/30">
-            <ShieldCheck className="h-6 w-6" />
+          <div className="mb-4 flex items-center justify-center gap-3">
+            <img
+              src="/images/brand/logo.webp"
+              alt="ReadyCube"
+              className="h-14 w-auto shrink-0 object-contain brightness-0 invert"
+            />
+            <span className="text-sm font-semibold tracking-wider text-amber-500 uppercase">
+              Admin Panel
+            </span>
           </div>
-          <h1 className="font-serif text-3xl font-light tracking-wide text-stone-100">
-            ReadyCube Admin
-          </h1>
           <p className="mt-1 text-sm text-stone-400">
             Sign in to manage modular units, projects, and leads
           </p>

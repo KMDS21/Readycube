@@ -469,3 +469,12 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
   - Live on `localhost:5000` (DB connected, `admin@readycube.lk`): login 200 -> `GET /api/admin/dashboard` 200 in 277 ms -> `{"newLeads":0,"totalUnits":4,"totalProjects":6,"totalPages":8,"storage":{"usedBytes":28632036,"limitBytes":524288000,"percent":5.5,"fileCount":40,"folders":[{"name":"uploads",...}]}}` - the exact numbers the four cards showed before, now one small response instead of five.
   - All five legacy endpoints still answer 200 (measured 187-411 ms each), so the other admin screens are unaffected.
 - Result: 5 files, +101/-32; staged.
+
+---
+
+## [2026-10-09 14:12] - Admin login brand header uses the real logo
+
+- **`frontend/src/pages/admin/AdminLogin.tsx`:** the amber `ShieldCheck` tile + serif "ReadyCube Admin" `<h1>` replaced with a centered lockup - `/images/brand/logo.webp` at `h-14` (white via `brightness-0 invert`, so it reads on the `stone-950` background) beside an uppercase, tracked-out amber "Admin Panel" label. The `ShieldCheck` import was dropped; everything else on the page (session-expired alert, card, fields, submit, footer) is untouched.
+- The asset already ships with the frontend (`frontend/public/images/brand/logo.webp`, same file the site header and favicon use), so the login page makes no new network requests beyond that static file.
+- **Verification:** frontend `eslint .` and `tsc -b` clean.
+- Result: 1 file, +10/-6; staged.
