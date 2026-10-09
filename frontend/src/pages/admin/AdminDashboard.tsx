@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react"
 import {
-  getAdminLeadsStats,
-  getAdminPages,
-  getAdminUnits,
-  getAdminProjects,
-  getAdminStorage,
+  getAdminDashboard,
+  type AdminDashboardStats,
   type AdminStorage,
 } from "@/api/admin"
 import { Inbox, Boxes, FolderGit2, FileText, HardDrive } from "lucide-react"
@@ -26,23 +23,18 @@ export function AdminDashboard() {
     let mounted = true
     async function loadData() {
       try {
-        const [leadsStats, pages, units, projects, storageStats] =
-          await Promise.all([
-            getAdminLeadsStats(),
-            getAdminPages().catch(() => []),
-            getAdminUnits().catch(() => []),
-            getAdminProjects().catch(() => []),
-            getAdminStorage().catch(() => null),
-          ])
+        const data: AdminDashboardStats | null = await getAdminDashboard().catch(
+          () => null,
+        )
 
-        if (mounted) {
+        if (mounted && data) {
           setStats({
-            newLeads: leadsStats?.newCount ?? 0,
-            totalPages: pages.length,
-            totalUnits: units.length,
-            totalProjects: projects.length,
+            newLeads: data.newLeads ?? 0,
+            totalPages: data.totalPages ?? 0,
+            totalUnits: data.totalUnits ?? 0,
+            totalProjects: data.totalProjects ?? 0,
           })
-          setStorage(storageStats)
+          setStorage(data.storage)
         }
       } catch {
         // Handle error gracefully

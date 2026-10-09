@@ -391,3 +391,18 @@ export interface AdminStorage {
 export async function getAdminStorage(): Promise<AdminStorage> {
   return adminFetch<AdminStorage>("/admin/storage")
 }
+
+// ── Dashboard Types & Methods ────────────────────────────────────────────────
+
+/** Aggregated dashboard payload — one round trip instead of several. */
+export interface AdminDashboardStats {
+  newLeads: number
+  totalUnits: number
+  totalProjects: number
+  totalPages: number
+  storage: AdminStorage | null
+}
+
+export async function getAdminDashboard(): Promise<AdminDashboardStats> {
+  return adminFetch<AdminDashboardStats>("/admin/dashboard")
+}

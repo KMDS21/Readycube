@@ -308,9 +308,14 @@ async function measureDir(dir: string): Promise<FolderUsage> {
 
 /**
  * Disk usage of the site-image tree against the server's storage budget.
- * Powers the capacity bar on the admin dashboard.
  */
-export async function getAdminStorage(_req: Request, res: Response): Promise<void> {
+async function computeStorage(): Promise<{
+  usedBytes: number
+  limitBytes: number
+  percent: number
+  fileCount: number
+  folders: FolderUsage[]
+}> {
   const baseMediaDir = getMediaBaseDir()
   const total = await measureDir(baseMediaDir)
 
@@ -332,11 +337,43 @@ export async function getAdminStorage(_req: Request, res: Response): Promise<voi
   const percent =
     limitBytes > 0 ? Math.min(100, Math.round((total.usedBytes / limitBytes) * 1000) / 10) : 0
 
-  res.json({
+  return {
     usedBytes: total.usedBytes,
     limitBytes,
     percent,
     fileCount: total.fileCount,
     folders,
+  }
+}
+
+/**
+ * Powers the capacity bar on the admin dashboard.
+ */
+export async function getAdminStorage(_req: Request, res: Response): Promise<void> {
+  res.json(await computeStorage())
+}
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
+
+/**
+ * Single aggregated read for the admin dashboard: card counts plus storage.
+ * Replaces the four/five separate list endpoints the dashboard used to call,
+ * so the page costs one HTTP round trip instead of several.
+ */
+export async function getAdminDashboard(_req: Request, res: Response): Promise<void> {
+  const [newLeads, totalUnits, totalProjects, totalPages, storage] = await Promise.all([
+    Lead.countDocuments({ status: "new" }),
+    Unit.countDocuments(),
+    Project.countDocuments(),
+    Page.countDocuments(),
+    computeStorage(),
+  ])
+
+  res.json({
+    newLeads,
+    totalUnits,
+    totalProjects,
+    totalPages,
+    storage,
   })
 }

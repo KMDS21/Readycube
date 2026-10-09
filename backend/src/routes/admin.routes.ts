@@ -37,6 +37,7 @@ import {
   uploadAdminMedia,
   deleteAdminMedia,
   getAdminStorage,
+  getAdminDashboard,
 } from "../controllers/admin.controller.js"
 
 const upload = multer({
@@ -50,6 +51,9 @@ export const adminRouter = Router()
 adminRouter.use(adminLimiter)
 adminRouter.use(requireAuth)
 adminRouter.use(requireCsrf)
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
+adminRouter.get("/dashboard", asyncHandler(getAdminDashboard))
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 adminRouter.get("/settings", asyncHandler(getAdminSettings))

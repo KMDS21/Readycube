@@ -393,27 +393,27 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 
 ---
 
-## [2026-10-08 13:45] — Full API wiring pass + admin session isolation (public site no longer hijacked)
+## [2026-10-08 13:45] ï¿½ Full API wiring pass + admin session isolation (public site no longer hijacked)
 
 - **Public site switched from mock JSON to the live API (`frontend/src/api/index.ts`):**
-  - `USE_MOCK` flipped: `VITE_USE_MOCK !== "false"` ? `VITE_USE_MOCK === "true"`, so live Express API is the default and mocks are opt-in. `frontend/.env.example` rewritten (`VITE_USE_MOCK=false`, `VITE_API_URL` commented out — the Vite `/api` proxy is the default transport).
+  - `USE_MOCK` flipped: `VITE_USE_MOCK !== "false"` ? `VITE_USE_MOCK === "true"`, so live Express API is the default and mocks are opt-in. `frontend/.env.example` rewritten (`VITE_USE_MOCK=false`, `VITE_API_URL` commented out ï¿½ the Vite `/api` proxy is the default transport).
   - Deleted dead exports `getUnits` and `getTestimonials` plus their mock-adapter methods, the `testimonialsJson` import and the now-unused `Testimonial` type import (0 call sites; `/public/testimonials` route left in place per plan).
 - **Root cause of "public site goes inactive and shows the admin logout panel":** `AdminAuthProvider` wraps the whole app (`App.tsx:57`), so on every public load `checkAuth()` called `GET /auth/me` ? 401 ? `adminFetch` dispatched `AUTH_EXPIRED_EVENT` ? handler navigated to `/admin/login?expired=1` from any route; and the global 28/30-min idle timers fired `navigate("/admin/login?expired=1")` from whatever public page the user was on. Bonus bug found while tracing: the provider also injected `<meta name="robots" content="noindex, nofollow">` document-wide, noindexing the entire public site.
-- **Fix — everything admin-scoped gated on `isAdminPath = location.pathname.startsWith("/admin")` (`frontend/src/context/AdminAuthContext.tsx`, 174 lines changed):**
+- **Fix ï¿½ everything admin-scoped gated on `isAdminPath = location.pathname.startsWith("/admin")` (`frontend/src/context/AdminAuthContext.tsx`, 174 lines changed):**
   - Auth probe runs only when entering `/admin`: public loads make zero auth requests (no 401, no redirect, no expired banner).
-  - Warning/expiry timers arm only while `user && isAdminPath`; leaving `/admin` always clears them (`clearTimerHandles` in effect/cleanup — split out from `clearIdleTimers` so effects never call `set state`, satisfying `react-hooks/set-state-in-effect`). The public site can never be navigated away by session expiry.
+  - Warning/expiry timers arm only while `user && isAdminPath`; leaving `/admin` always clears them (`clearTimerHandles` in effect/cleanup ï¿½ split out from `clearIdleTimers` so effects never call `set state`, satisfying `react-hooks/set-state-in-effect`). The public site can never be navigated away by session expiry.
   - Real inactivity tracking: `pointerdown`/`keydown`/`wheel`/`touchstart`/`scroll` listeners (admin + logged-in only) call `resetIdleTimers()`, so the "expires due to inactivity" banner is now truthful and an active admin is never cut off mid-work.
   - `AUTH_EXPIRED_EVENT` handler only navigates when `isAdminPathRef.current` (defense in depth).
-  - `noindex,nofollow` meta applied only while on admin routes and removed on leave — public site is indexable again.
-  - Silent bootstrap: `getAdminMe({ suppressAuthEvent: true })` for the probe + `hadSessionRef` — a first-ever visitor to `/admin` gets the plain login page (old plan item: "first visit shows session expired"), while a returning admin with a dead cookie still gets `?expired=1`.
-  - Session clock scope: confirmed with user — clock runs only inside `/admin` (server still enforces the 8-hour absolute cap + sliding renewal).
+  - `noindex,nofollow` meta applied only while on admin routes and removed on leave ï¿½ public site is indexable again.
+  - Silent bootstrap: `getAdminMe({ suppressAuthEvent: true })` for the probe + `hadSessionRef` ï¿½ a first-ever visitor to `/admin` gets the plain login page (old plan item: "first visit shows session expired"), while a returning admin with a dead cookie still gets `?expired=1`.
+  - Session clock scope: confirmed with user ï¿½ clock runs only inside `/admin` (server still enforces the 8-hour absolute cap + sliding renewal).
 - **API contract fixes:**
   - `backend/src/controllers/auth.controller.ts`: `login` and `getMe` now return `ok: true`, matching the client's declared `{ ok: boolean; user }`.
   - `frontend/src/api/admin.ts`: `adminFetch` gained a third arg `{ suppressAuthEvent? }`; 401s now parse the backend message instead of hardcoding "Session expired or unauthorized" (wrong password on `/auth/login` shows "Invalid email or password"), and the expired event is never dispatched for `/auth/login` (form error ? dead session).
   - `AdminSubscriber.subscribedAt` ? `createdAt`/`updatedAt` (the model only has timestamps); `AdminSubscribers.tsx` renders `item.createdAt`.
   - Units/projects typed: new `AdminUnitItem`/`AdminUnitInput`/`AdminProjectItem`/`AdminProjectInput` in `api/admin.ts`; `getAdminUnits/getAdminProjects/create*/update*` return those types instead of `Record<string, unknown>[]`. Local interfaces removed from `AdminUnits.tsx`/`AdminProjects.tsx` and all four `as unknown as` casts deleted.
 - **Publish/Draft toggle wired (`AdminPages.tsx`):** new `handleStatusChange` calls `setAdminPageStatus(slug, status)` (PATCH `/admin/pages/:slug/status`) immediately, syncs `activePage`/`originalPage` status so dirty-tracking ignores it, invalidates `["page", slug]` + `["pages"]`, refreshes the list, surfaces errors via `saveError`, and disables both buttons with a spinner (`statusSaving`) while in flight. Save still includes `status` in its payload.
-- **Verification — all green:**
+- **Verification ï¿½ all green:**
   - Frontend: `eslint .`, `tsc -b`, `vite build` clean. Backend: `eslint src`, `tsc --noEmit`, `tsc` clean.
   - Live smoke matrix against `localhost:5000` (DB connected, admin `admin@readycube.lk`): public GET settings/pages/units/projects/testimonials 200; POST lead 201 + honeypot 400; newsletter 200; login ? `ok:true` ? `/auth/me` ? logout ? me 401; all 9 admin GETs 200 (settings, pages, units, projects, leads, leads/stats `newCount`, subscribers with `createdAt`, media, storage); CSRF negative (mutation without headers) 403; page `home` draft ? public 404 ? published ? public 200; unit create/partial-PUT/delete round-trip; project partial PUT; lead PATCH + delete; wrong password ? 401 "Invalid email or password"; Vite proxy `/api/health` 200.
   - Test artifacts cleaned from DB (smoke unit, smoke lead, smoke subscriber); `mixed-use-nyc.featured` was already `true` (no revert needed); `pages.home.status` restored to `published`.
@@ -421,9 +421,9 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 
 ---
 
-## [2026-10-08 14:05] — Leads inbox detail view: right slide-over ? centered modal
+## [2026-10-08 14:05] ï¿½ Leads inbox detail view: right slide-over ? centered modal
 
-- **`frontend/src/pages/admin/AdminLeads.tsx`:** the inquiry detail panel (select "View" on a lead) was a right-side slide-over (`absolute inset-y-0 right-0`, `w-screen max-w-lg border-l`); converted to a centered popup in the same style as the Units/Projects editors — `fixed inset-0 z-50 flex items-center justify-center p-4` overlay with backdrop click-to-close, and a `relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950 p-6 shadow-2xl` panel (content scrolls inside the modal).
+- **`frontend/src/pages/admin/AdminLeads.tsx`:** the inquiry detail panel (select "View" on a lead) was a right-side slide-over (`absolute inset-y-0 right-0`, `w-screen max-w-lg border-l`); converted to a centered popup in the same style as the Units/Projects editors ï¿½ `fixed inset-0 z-50 flex items-center justify-center p-4` overlay with backdrop click-to-close, and a `relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950 p-6 shadow-2xl` panel (content scrolls inside the modal).
 - Everything else untouched: header/X close, click-to-call/email buttons, client info grid, message, status buttons, notes textarea, Delete Record and Save Changes all carry over unchanged; one now-redundant wrapper `</div>` removed with the old right-dock structure. The separate delete-confirmation modal was already centered and is unaffected.
 - **Verification:** frontend `eslint .` and `tsc -b` clean; `vite build` clean (? built in 2.70s).
 - Result: 1 file, +12/-13; committed as `center the leads inbox detail panel`.
@@ -448,3 +448,24 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
   - Vite proxy: `5173/images/uploads/box.webp` 200 and `5173/images/brand/logo.webp` 200.
 - **Loose end left in place:** `backend/media/uploads/2e8ab642-81ff-4ca5-bc76-d15ead67715d.webp` is a leftover smoke-test upload (byte-identical to `plan-5.webp`) that had been sitting in the old `uploads/uploads/` nesting. It moved along with everything else and is now tracked like any other media file; it was deliberately not deleted here, pending the user's call.
 - Result: 60 files, +253/-162; staged.
+
+---
+
+## [2026-10-09 14:05] - Dashboard reads collapsed into one aggregated call: `GET /api/admin/dashboard`
+
+- **Problem:** mounting `AdminDashboard.tsx` fired five parallel requests (`/admin/leads/stats`, `/admin/pages`, `/admin/units`, `/admin/projects`, `/admin/storage`). The three list endpoints exist to be `.length`ed on the client, yet each ships full documents - `/admin/pages` alone returns every page's complete `sections`/props blob just to count 8 routes. Four integers plus a storage figure, five round trips and a lot of dead payload.
+- **Backend - `backend/src/controllers/admin.controller.ts`:**
+  - Storage math extracted out of `getAdminStorage` into a private `computeStorage()` (same numbers, same ordering); `GET /admin/storage` is unchanged and now just `res.json(await computeStorage())`.
+  - New `getAdminDashboard` runs `Lead.countDocuments({ status: "new" })`, `Unit.countDocuments()`, `Project.countDocuments()`, `Page.countDocuments()` and `computeStorage()` in a single `Promise.all`, answering `{ newLeads, totalUnits, totalProjects, totalPages, storage }`.
+  - Uses `countDocuments` rather than `find().lean()` - the DB does the counting, nothing is deserialized or transferred.
+- **Backend - `backend/src/routes/admin.routes.ts`:** `GET /admin/dashboard` registered ahead of the settings block, under the existing `adminLimiter` / `requireAuth` / `requireCsrf` stack (GET needs no CSRF token, matching the other reads).
+- **Frontend:**
+  - `frontend/src/api/admin.ts`: `AdminDashboardStats` interface + `getAdminDashboard()`.
+  - `frontend/src/pages/admin/AdminDashboard.tsx`: the 5-way `Promise.all` and its per-call `.catch` fallbacks replaced by a single `getAdminDashboard()`; failure semantics preserved (null -> zeroed cards + `storage: null`, `setLoading(false)` still in `finally`), mounted-guard untouched.
+  - Nothing else migrated: `getAdminLeadsStats` still feeds the header badge in `AdminLayout.tsx`, `getAdminPages`/`getAdminUnits`/`getAdminProjects` still feed their editors, `getAdminStorage` still exists for `/admin/storage`.
+- **Semantics deliberately unchanged:** `Page.countDocuments()` includes drafts, units/projects count everything - identical to the old `pages.length` / `units.length`, so the card values stayed `0 / 4 / 6 / 8`. The "published routes" / "models in catalog" subtitles remain labels, not filters (pre-existing, not addressed here).
+- **Verification:**
+  - backend `eslint src` + `tsc --noEmit` clean; frontend `eslint .` + `tsc -b` clean.
+  - Live on `localhost:5000` (DB connected, `admin@readycube.lk`): login 200 -> `GET /api/admin/dashboard` 200 in 277 ms -> `{"newLeads":0,"totalUnits":4,"totalProjects":6,"totalPages":8,"storage":{"usedBytes":28632036,"limitBytes":524288000,"percent":5.5,"fileCount":40,"folders":[{"name":"uploads",...}]}}` - the exact numbers the four cards showed before, now one small response instead of five.
+  - All five legacy endpoints still answer 200 (measured 187-411 ms each), so the other admin screens are unaffected.
+- Result: 5 files, +101/-32; staged.
