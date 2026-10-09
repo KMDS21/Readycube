@@ -24,7 +24,6 @@ import {
   Loader2,
   ExternalLink,
   Lock,
-  Layers,
   Image as ImageIcon,
   Plus,
   Trash2,
@@ -162,6 +161,13 @@ const SECTION_GUIDE: Record<string, SectionGuide> = {
  * banner fields are deliberately hidden from the editor.
  */
 const PAGE_HERO_EDITABLE_PROPS = ["title", "subtitle", "image"]
+
+/**
+ * The home page ships as fixed content: only the homepage hero's photo strip
+ * stays editable, everything else (incl. the hero background) is locked.
+ */
+const HOME_EDITABLE_SECTION = "hero"
+const HOME_EDITABLE_PROPS = ["images"]
 
 function guideFor(type: string): SectionGuide {
   return (
@@ -426,45 +432,26 @@ function FieldEditorInner({
           </button>
         </div>
 
-        <div className="flex gap-3 items-start">
-          {value.url ? (
-            <div className="h-16 w-24 shrink-0 overflow-hidden rounded border border-white/10 bg-navy-900">
-              <img
-                src={value.url}
-                alt={value.alt || ""}
-                className="h-full w-full object-cover"
-                onError={(e) => {
-                  ;(e.target as HTMLImageElement).src = ""
-                }}
-              />
-            </div>
-          ) : (
-            <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded border border-dashed border-white/15 bg-navy-900 text-xs text-slate-500">
-              No image
-            </div>
-          )}
-
-          <div className="flex-1 space-y-2">
-            <div>
-              <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Image URL</span>
-              <input
-                type="text"
-                value={value.url || ""}
-                onChange={(e) => onChange({ ...value, url: e.target.value })}
-                placeholder="/images/uploads/..."
-                className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
-              />
-            </div>
-            <div>
-              <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Alt text</span>
-              <input
-                type="text"
-                value={value.alt || ""}
-                onChange={(e) => onChange({ ...value, alt: e.target.value })}
-                placeholder="Descriptive text for accessibility"
-                className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
-              />
-            </div>
+        <div className="space-y-2">
+          <div>
+            <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Image URL</span>
+            <input
+              type="text"
+              value={value.url || ""}
+              onChange={(e) => onChange({ ...value, url: e.target.value })}
+              placeholder="/images/uploads/..."
+              className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+            />
+          </div>
+          <div>
+            <span className="block text-[0.6875rem] text-slate-400 mb-0.5">Alt text</span>
+            <input
+              type="text"
+              value={value.alt || ""}
+              onChange={(e) => onChange({ ...value, alt: e.target.value })}
+              placeholder="Descriptive text for accessibility"
+              className="w-full rounded border border-white/10 bg-navy-900 px-2.5 py-1.5 text-xs text-white focus:border-gold focus:outline-none"
+            />
           </div>
         </div>
 
@@ -626,6 +613,9 @@ function FieldEditorInner({
               (item.name as string) ||
               (item.label as string) ||
               (item.slug as string) ||
+              (typeof item.url === "string" && item.url
+                ? item.url.split("/").pop()
+                : "") ||
               `Item #${itemIdx + 1}`
 
             return (
@@ -651,19 +641,33 @@ function FieldEditorInner({
                 </div>
 
                 <div className="space-y-2">
-                  {Object.entries(item).map(([subKey, subVal]) => (
+                  {isImageAsset(item) ? (
+                    // Image strip item (hero photo strip, gallery) — its own picker button
                     <FieldEditor
-                      key={subKey}
-                      propKey={subKey}
-                      value={subVal}
-                      onChange={(newSubVal) => {
+                      propKey="image"
+                      value={item}
+                      onChange={(newVal) => {
                         const updated = [...objectList]
-                        updated[itemIdx] = { ...item, [subKey]: newSubVal }
+                        updated[itemIdx] = newVal as Record<string, unknown>
                         onChange(updated)
                       }}
                       onPickImage={onPickImage}
                     />
-                  ))}
+                  ) : (
+                    Object.entries(item).map(([subKey, subVal]) => (
+                      <FieldEditor
+                        key={subKey}
+                        propKey={subKey}
+                        value={subVal}
+                        onChange={(newSubVal) => {
+                          const updated = [...objectList]
+                          updated[itemIdx] = { ...item, [subKey]: newSubVal }
+                          onChange(updated)
+                        }}
+                        onPickImage={onPickImage}
+                      />
+                    ))
+                  )}
                 </div>
               </div>
             )
@@ -926,6 +930,14 @@ export function AdminPages() {
   const visibleSections =
     activePage?.sections?.filter((s) => s.visible !== false).length ?? 0
 
+  // The home page only exposes the hero photos; its other blocks are fixed.
+  const isHomeEditor = activePage?.slug === "home"
+  const sectionsToEdit: Section[] = activePage
+    ? isHomeEditor
+      ? activePage.sections.filter((s) => s.type === HOME_EDITABLE_SECTION)
+      : activePage.sections
+    : []
+
   // Handle back to list
   const handleBackToList = () => {
     if (isDirty) {
@@ -977,6 +989,8 @@ export function AdminPages() {
       // Invalidate frontend cache for this page and pages list
       await queryClient.invalidateQueries({ queryKey: ["page", selectedSlug] })
       await queryClient.invalidateQueries({ queryKey: ["pages"] })
+      // A renamed page also renames its header link (synced server-side)
+      await queryClient.invalidateQueries({ queryKey: ["settings"] })
 
       // Update state with saved document
       const sortedSections = [...(updated.sections || [])].sort(
@@ -1221,7 +1235,6 @@ export function AdminPages() {
                     <th className="px-5 py-3.5">Page Title</th>
                     <th className="px-5 py-3.5">URL Slug</th>
                     <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Sections</th>
                     <th className="px-5 py-3.5">Last Updated</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
@@ -1229,23 +1242,19 @@ export function AdminPages() {
                 <tbody className="divide-y divide-white/5">
                   {loadingList ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={5} className="py-12 text-center text-slate-400">
                         <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
                         <span className="mt-2 block text-xs">Loading pages...</span>
                       </td>
                     </tr>
                   ) : pages.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={5} className="py-12 text-center text-slate-400">
                         No pages yet.
                       </td>
                     </tr>
                   ) : (
                     pages.map((page) => {
-                      const sectionCount = page.sections?.length ?? 0
-                      const visibleCount =
-                        page.sections?.filter((s) => s.visible !== false).length ?? 0
-
                       return (
                         <tr
                           key={page.slug}
@@ -1280,17 +1289,6 @@ export function AdminPages() {
                               />
                               {page.status}
                             </span>
-                          </td>
-                          <td className="px-5 py-4 text-slate-300">
-                            <div className="flex items-center gap-1.5">
-                              <Layers className="h-3.5 w-3.5 text-slate-400" />
-                              <span>{sectionCount} sections</span>
-                              {sectionCount > 0 && (
-                                <span className="text-[0.625rem] text-slate-500">
-                                  ({visibleCount} visible)
-                                </span>
-                              )}
-                            </div>
                           </td>
                           <td className="px-5 py-4 text-slate-400">
                             {page.updatedAt
@@ -1424,13 +1422,21 @@ export function AdminPages() {
                   <h2 className="font-heading text-lg font-semibold text-white">
                     Page Sections
                   </h2>
-                  <span className="rounded-full bg-navy-800 border border-white/10 px-2.5 py-0.5 text-xs text-gold">
-                    {visibleSections} of {activePage.sections.length} visible
-                  </span>
-                  {visibleSections < activePage.sections.length && (
-                    <span className="hidden text-[0.6875rem] text-slate-500 sm:inline">
-                      — hidden sections are not shown on the live page
+                  {isHomeEditor ? (
+                    <span className="rounded-full bg-navy-800 border border-white/10 px-2.5 py-0.5 text-xs text-gold">
+                      Hero photo strip only
                     </span>
+                  ) : (
+                    <>
+                      <span className="rounded-full bg-navy-800 border border-white/10 px-2.5 py-0.5 text-xs text-gold">
+                        {visibleSections} of {activePage.sections.length} visible
+                      </span>
+                      {visibleSections < activePage.sections.length && (
+                        <span className="hidden text-[0.6875rem] text-slate-500 sm:inline">
+                          — hidden sections are not shown on the live page
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -1453,9 +1459,23 @@ export function AdminPages() {
                 </div>
               </div>
 
+              {/* Home page: fixed content, only hero photos are editable */}
+              {isHomeEditor && (
+                <div className="rounded-xl border border-gold/20 bg-gold/[0.05] px-4 py-3">
+                  <p className="text-xs font-semibold text-gold">
+                    Only the homepage hero photo strip can be changed
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                    Add, remove or reorder the small hero photos below. The hero
+                    background image, headline, tags and every other block on the home
+                    page are fixed content and cannot be edited here.
+                  </p>
+                </div>
+              )}
+
               {/* Sections List */}
               <div className="space-y-3">
-                {activePage.sections.length === 0 ? (
+                {sectionsToEdit.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/15 bg-navy-900/30 p-12 text-center text-slate-400">
                     <p className="text-sm font-medium text-slate-300">
                       Nothing to edit on this page yet
@@ -1466,19 +1486,21 @@ export function AdminPages() {
                     </p>
                   </div>
                 ) : (
-                  activePage.sections.map((section: Section, index: number) => {
+                  sectionsToEdit.map((section: Section, index: number) => {
                     const isExpanded = expandedSectionIds.has(section.id)
                     const isVisible = section.visible !== false
                     const isPageHero = section.type === "pageHero"
                     const heroPinned = activePage.sections[0]?.type === "pageHero"
 
                     // The banner only exposes its heading, supporting text and photo;
-                    // a text block's HTML content is surfaced as plain description text.
+                    // a text block's HTML content is surfaced as plain description text;
+                    // on the home page only the hero photos remain editable.
                     const editableProps: Array<[string, unknown]> = Object.entries(
                       section.props || {},
                     )
                       .filter(
                         ([propKey]) =>
+                          (!isHomeEditor || HOME_EDITABLE_PROPS.includes(propKey)) &&
                           (isPageHero
                             ? PAGE_HERO_EDITABLE_PROPS.includes(propKey)
                             : true) &&
@@ -1504,12 +1526,16 @@ export function AdminPages() {
                         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
                           {/* Left: Reorder buttons, order index, type badge, id badge */}
                           <div className="flex items-center gap-2">
-                            {/* Reorder Buttons — the page banner is pinned first */}
+                            {/* Reorder Buttons — banner pinned first, home page fixed */}
                             <div className="flex flex-col gap-0.5">
-                              {isPageHero ? (
+                              {isPageHero || isHomeEditor ? (
                                 <span
                                   className="flex h-6 w-5 items-center justify-center text-slate-600"
-                                  title="Page banner always stays first"
+                                  title={
+                                    isHomeEditor
+                                      ? "Home page blocks are fixed"
+                                      : "Page banner always stays first"
+                                  }
                                 >
                                   <Lock className="h-3.5 w-3.5" />
                                 </span>
@@ -1526,7 +1552,7 @@ export function AdminPages() {
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={index === activePage.sections.length - 1}
+                                    disabled={index === sectionsToEdit.length - 1}
                                     onClick={() => moveSection(index, "down")}
                                     className="rounded p-0.5 text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-colors"
                                     title="Move down"
@@ -1550,29 +1576,31 @@ export function AdminPages() {
 
                           {/* Right: Visibility Toggle & Expand Chevron */}
                           <div className="flex items-center gap-2">
-                            {/* Visibility Toggle Button */}
-                            <button
-                              type="button"
-                              onClick={() => toggleSectionVisibility(section.id)}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                                isVisible
-                                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                                  : "border-slate-700 bg-navy-950 text-slate-400 hover:text-white"
-                              }`}
-                              title={isVisible ? "Click to hide" : "Click to show"}
-                            >
-                              {isVisible ? (
-                                <>
-                                  <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                                  <span>Visible</span>
-                                </>
-                              ) : (
-                                <>
-                                  <EyeOff className="h-3.5 w-3.5 text-slate-500" />
-                                  <span>Hidden</span>
-                                </>
-                              )}
-                            </button>
+                            {/* Visibility Toggle Button — hidden blocks are fixed on home */}
+                            {!isHomeEditor && (
+                              <button
+                                type="button"
+                                onClick={() => toggleSectionVisibility(section.id)}
+                                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                                  isVisible
+                                    ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                                    : "border-slate-700 bg-navy-950 text-slate-400 hover:text-white"
+                                }`}
+                                title={isVisible ? "Click to hide" : "Click to show"}
+                              >
+                                {isVisible ? (
+                                  <>
+                                    <Eye className="h-3.5 w-3.5 text-emerald-400" />
+                                    <span>Visible</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <EyeOff className="h-3.5 w-3.5 text-slate-500" />
+                                    <span>Hidden</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
 
                             {/* Expand / Collapse Button */}
                             <button
@@ -1580,7 +1608,11 @@ export function AdminPages() {
                               onClick={() => toggleSectionAccordion(section.id)}
                               className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-navy-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
                             >
-                              {isExpanded ? "Collapse" : "Edit Props"}
+                              {isExpanded
+                                ? "Collapse"
+                                : isHomeEditor
+                                  ? "Edit Photo Strip"
+                                  : "Edit Props"}
                               <ChevronDown
                                 className={`h-3.5 w-3.5 transition-transform ${
                                   isExpanded ? "rotate-180" : ""
@@ -1592,7 +1624,9 @@ export function AdminPages() {
 
                         {/* Plain-English description of what this block does */}
                         <p className="px-3.5 pb-3 -mt-1 text-[0.6875rem] leading-relaxed text-slate-500">
-                          {guideFor(section.type).blurb}
+                          {isHomeEditor
+                            ? "The homepage hero photo strip — the only part of the home page you can change."
+                            : guideFor(section.type).blurb}
                         </p>
 
                         {/* Section Card Body (Polymorphic Props Editor) */}

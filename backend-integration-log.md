@@ -490,3 +490,15 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Image & Text Row photo position is buttons:** `imageSide` left/right is no longer a free-text field - it now sits inside the image box as a two-button segmented control (`FIELD_CHOICES.imageSide`, active = gold), wired through new optional `imageSide` / `onImageSideChange` props on `FieldEditor`; the standalone `imageSide` field is filtered out of `editableProps`.
 - **Verification:** `eslint` + `tsc` clean for both workspaces; `vite build` clean. Live smoke on `localhost:5000`: `PATCH /admin/pages/about/status -> draft` removed "About Us" from the public settings nav (`Home, Services, Modular Units, Projects, Contact Us`) and `-> published` brought it back; DB left as found.
 - Result: 3 files, +245/-144; staged.
+
+---
+
+## [2026-10-09 15:51] - Nav label follows the page title; home page locked to its photo strip
+
+- **Header link name follows the page title (`backend/src/controllers/admin.controller.ts`):** `updateAdminPage` now runs one `SiteSettings.updateOne({ key, "nav.items.path": path }, { $set: { "nav.items.$.label": title } })` after a save that carries a non-empty `title` - `home` maps to `/`, every other slug to `/<slug>`. Pages that are not in the nav (privacy, terms) match nothing, so it is a silent no-op and the settings document is otherwise untouched. `AdminPages.handleSave` also invalidates `["settings"]` alongside `["page"]`/`["pages"]`, so the header and mobile menu show the new name immediately.
+- **Home page editor locked (`frontend/src/pages/admin/AdminPages.tsx`):** `HOME_EDITABLE_SECTION = "hero"` + `HOME_EDITABLE_PROPS = ["images"]` - on `slug === "home"` only the hero card is rendered and only its photo strip field survives the prop filter. The hero background image box, headline, eyebrow, tags, quote and the seven other home blocks are all hidden; `isHomeEditor` also swaps their reorder controls for the lock, hides the visibility toggle, and relabels the accordion button to "Edit Photo Strip". The list header shows a "Hero photo strip only" badge and a gold notice spells out what is fixed.
+- **Image box slimmed:** the preview thumbnail (and its "No image" placeholder) are gone - the box is now Pick from Media + Image URL + Alt text, plus the left/right position buttons on Image & Text rows.
+- **Every strip item has its own image button:** in the generic array-of-objects editor, an item that is an image asset now renders the full image box (its own "Pick from Media" -> library **Upload Image** / drag-drop, URL, alt) instead of bare `url`/`alt` text inputs, and its header falls back to the file name (`Item #n` otherwise). Applies to the hero photo strip, unit/project galleries and the About collage alike.
+- **Pages table:** the Sections column (count + "N visible") is removed - the table is now Title / Slug / Status / Last Updated / Actions, `colSpan` 6 -> 5, with the unused `sectionCount`/`visibleCount` locals and the `Layers` import dropped.
+- **Verification:** `eslint` + `tsc` clean for both workspaces; `vite build` clean after each step.
+- Result: 3 files, +160/-103; staged.

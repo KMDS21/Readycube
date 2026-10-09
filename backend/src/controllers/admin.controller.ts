@@ -62,6 +62,17 @@ export async function updateAdminPage(req: Request, res: Response): Promise<void
     { new: true }
   ).lean()
   if (!page) throw ApiError.notFound(`Page not found: ${slug}`)
+
+  // The header link name follows the page title for pages that are in the nav.
+  const title = typeof req.body.title === "string" ? req.body.title.trim() : ""
+  if (title) {
+    const navPath = slug === "home" ? "/" : `/${slug}`
+    await SiteSettings.updateOne(
+      { key: SETTINGS_KEY, "nav.items.path": navPath },
+      { $set: { "nav.items.$.label": title } }
+    )
+  }
+
   res.json(stripIds(page))
 }
 
