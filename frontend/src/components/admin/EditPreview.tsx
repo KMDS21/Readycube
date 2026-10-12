@@ -1,6 +1,5 @@
 import { Component } from "react"
 import type { ReactNode } from "react"
-import { MemoryRouter } from "react-router-dom"
 import { MonitorPlay, Image as ImageIcon, MapPin, Check, AlertTriangle } from "lucide-react"
 import type { Page } from "@/types"
 import { SectionRenderer } from "@/lib/sectionRegistry"
@@ -9,8 +8,10 @@ import type { AdminUnitItem, AdminProjectItem } from "@/api/admin"
 /**
  * Live edit previews: render the SAME components/section registry as the
  * public site, but from the in-memory draft - so unsaved edits show as
- * you type. A MemoryRouter wraps the content because public sections use
- * react-router <Link>/<LinkButton>.
+ * you type. Sections use react-router <Link>/<LinkButton>, which resolve
+ * against the app's existing BrowserRouter (React Router v7 forbids a
+ * nested <Router>); preview link clicks are swallowed so they cannot
+ * navigate the admin SPA.
  */
 
 /**
@@ -72,10 +73,18 @@ function PreviewFrame({
           Unsaved edits appear here as you type
         </span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-white">
-        <MemoryRouter>
-          <PreviewBoundary label="preview">{children}</PreviewBoundary>
-        </MemoryRouter>
+      <div
+        className="min-h-0 flex-1 overflow-y-auto bg-white"
+        // The preview renders real public components whose <Link>s would
+        // navigate the admin SPA. React Router v7 also forbids nesting a
+        // MemoryRouter inside the app's BrowserRouter, so instead of a
+        // second router we swallow in-preview link/button clicks.
+        onClickCapture={(e) => {
+          const target = e.target as HTMLElement
+          if (target.closest("a")) e.preventDefault()
+        }}
+      >
+        <PreviewBoundary label="preview">{children}</PreviewBoundary>
       </div>
     </div>
   )

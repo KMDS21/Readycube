@@ -558,3 +558,12 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Admin crash containment (`AdminErrorBoundary.tsx`, new; `AdminLayout.tsx`):** an async data-shape crash in any admin screen used to white-screen the ENTIRE React app (dead UI, Back button unresponsive) because no boundary existed. New class boundary wraps the `<Outlet>` in `AdminLayout`, keyed by `location.pathname` so navigating away resets it; it renders a recoverable card (error message, Try Again, Reload Admin) and the sidebar keeps working. `PagePreview` additionally shows "This page has no sections yet." for empty pages.
 - **Verification:** frontend `tsc --noEmit` + `eslint` (all touched files) + `vite build` clean after each step; no backend changes.
 - Result: 6 files, +648/-106; staged.
+
+---
+
+## [2026-10-12 16:21] - Fix: preview crashed on open - React Router v7 forbids a nested `<Router>`
+
+- **Symptom:** opening any editor popup fired the new `AdminErrorBoundary` card - "You cannot render a <Router> inside another <Router>" - because `PreviewFrame` wrapped the preview body in a `MemoryRouter` while the whole app already renders inside `BrowserRouter` (`main.tsx:20`). React Router v7's `Router` component hard-invariants on `useInRouterContext()` (`chunk-GR4NQCSD.js`), so the very first preview render threw. The MemoryRouter was also unnecessary: the public section components' `<Link>`/`<LinkButton>` already resolve against the app's router context.
+- **Fix (`frontend/src/components/admin/EditPreview.tsx`, +16/-7):** `MemoryRouter` removed (import + wrapper + the header comment that documented it). The preview body `<div>` gained an `onClickCapture` that calls `preventDefault()` when the click originated inside an `<a>`, so preview links/cards can no longer navigate the admin SPA away from the editor. Error boundaries (`PreviewBoundary` per section, frame body, `AdminErrorBoundary` around the admin `<Outlet>`) unchanged and this bug proved them working - the popup degraded to the recovery card instead of white-screening.
+- **Verification:** frontend `tsc --noEmit`, `eslint src/components/admin/EditPreview.tsx` and `vite build` clean; no backend changes.
+- Result: 1 file, +16/-7; staged.
