@@ -42,7 +42,6 @@ interface SiteSettingsState {
     email: string
     address: string
     mapUrl: string
-    whatsapp: string
   }
   social: {
     instagram: string
@@ -243,23 +242,6 @@ export function AdminSettings() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-stone-300">
-              WhatsApp Contact Link
-            </label>
-            <input
-              type="text"
-              placeholder="https://wa.me/..."
-              value={settings.contact.whatsapp}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  contact: { ...settings.contact, whatsapp: e.target.value },
-                })
-              }
-              className="mt-1.5 w-full rounded-lg border border-stone-800 bg-stone-900 px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
-            />
-          </div>
         </div>
 
         {/* Social channels */}

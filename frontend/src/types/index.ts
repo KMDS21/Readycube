@@ -75,7 +75,6 @@ export interface SiteSettings {
     email: string
     address: string
     mapUrl: string
-    whatsapp: string
   }
   social: {
     instagram: string

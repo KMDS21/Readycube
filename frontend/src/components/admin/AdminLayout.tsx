@@ -16,13 +16,28 @@ import {
   Clock,
   Menu,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react"
+
+const SIDEBAR_COLLAPSED_KEY = "admin-sidebar-collapsed"
 
 export function AdminLayout() {
   const { user, logout, sessionWarning, refreshSession } = useAdminAuth()
   const [newLeadsCount, setNewLeadsCount] = useState<number>(0)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState<boolean>(
+    () => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true",
+  )
   const location = useLocation()
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next))
+      return next
+    })
+  }
 
   // Load new leads count for the badge
   useEffect(() => {
@@ -91,20 +106,42 @@ export function AdminLayout() {
 
       {/* ── Sidebar ── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-stone-800 bg-stone-900/90 backdrop-blur-xl transition-transform duration-200 md:static md:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-stone-800 bg-stone-900/90 backdrop-blur-xl transition-[transform,width] duration-200 md:static md:translate-x-0 ${
+          collapsed ? "md:w-16" : "md:w-64"
+        } ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        {/* Brand header */}
-        <div className="relative flex h-16 items-center justify-center gap-3 border-b border-stone-800 px-5">
-          <img
-            src="/images/brand/logo.webp"
-            alt="ReadyCube"
-            className="h-14 w-auto shrink-0 object-contain brightness-0 invert"
-          />
-          <span className="shrink-0 text-[0.6875rem] font-semibold tracking-wider text-gold uppercase">
-            Admin Panel
+        {/* Sidebar header: title + collapse toggle */}
+        <div
+          className={`relative flex h-16 shrink-0 items-center border-b border-stone-800 px-4 ${
+            collapsed ? "md:justify-center md:px-0" : "justify-between"
+          } gap-2`}
+        >
+          <span
+            className={`shrink-0 text-[0.6875rem] font-semibold tracking-wide text-stone-400 uppercase ${
+              collapsed ? "md:hidden" : ""
+            }`}
+          >
+            Management Portal
           </span>
+          <button
+            onClick={toggleCollapsed}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`hidden shrink-0 items-center gap-2 rounded-lg text-stone-500 transition hover:bg-stone-800/60 hover:text-stone-200 md:flex ${
+              collapsed ? "px-0 py-2" : "px-2 py-2"
+            }`}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <>
+                <PanelLeftClose className="h-4 w-4" />
+                <span className="text-[0.6875rem] font-medium tracking-wide uppercase">
+                  Collapse
+                </span>
+              </>
+            )}
+          </button>
+          {/* Mobile-only close button */}
           <button
             onClick={() => setMobileMenuOpen(false)}
             className="absolute right-4 text-stone-400 hover:text-stone-200 md:hidden"
@@ -123,19 +160,31 @@ export function AdminLayout() {
                 to={item.to}
                 end={item.end}
                 onClick={() => setMobileMenuOpen(false)}
+                title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                  `group flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium transition ${
+                  `group relative flex items-center justify-between rounded-lg px-3 text-xs font-medium transition ${
+                    collapsed ? "md:justify-center md:px-0" : ""
+                  } py-2.5 ${
                     isActive
                       ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30"
                       : "text-stone-400 hover:bg-stone-800/60 hover:text-stone-200"
                   }`
                 }
               >
-                <div className="flex items-center gap-3">
-                  <Icon className="h-4 w-4 shrink-0 transition-colors group-hover:text-amber-400" />
-                  <span>{item.label}</span>
+                <div
+                  className={`flex items-center ${collapsed ? "md:gap-0" : "gap-3"}`}
+                >
+                  <span className="relative shrink-0">
+                    <Icon className="h-4 w-4 transition-colors group-hover:text-amber-400" />
+                    {typeof item.badge === "number" && collapsed && (
+                      <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[0.5625rem] font-bold text-stone-950">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span className={collapsed ? "md:hidden" : ""}>{item.label}</span>
                 </div>
-                {typeof item.badge === "number" && (
+                {!collapsed && typeof item.badge === "number" && (
                   <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[0.625rem] font-bold text-stone-950">
                     {item.badge}
                   </span>
@@ -147,11 +196,15 @@ export function AdminLayout() {
 
         {/* User & Logout footer */}
         <div className="border-t border-stone-800 p-4">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-800 text-xs font-semibold text-stone-300">
+          <div
+            className={`mb-3 flex items-center ${collapsed ? "md:justify-center" : ""} gap-3`}
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-800 text-xs font-semibold text-stone-300">
               {user?.email?.charAt(0).toUpperCase() || "A"}
             </div>
-            <div className="min-w-0 flex-1">
+            <div
+              className={`min-w-0 flex-1 ${collapsed ? "md:hidden" : ""}`}
+            >
               <p className="truncate text-xs font-medium text-stone-200">
                 {user?.email || "Administrator"}
               </p>
@@ -162,10 +215,13 @@ export function AdminLayout() {
           </div>
           <button
             onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-stone-800 bg-stone-950/60 px-3 py-2 text-xs font-medium text-stone-400 transition hover:border-red-900/50 hover:bg-red-950/30 hover:text-red-400"
+            title={collapsed ? "Sign Out" : undefined}
+            className={`flex w-full items-center justify-center gap-2 rounded-lg border border-stone-800 bg-stone-950/60 px-3 py-2 text-xs font-medium text-stone-400 transition hover:border-red-900/50 hover:bg-red-950/30 hover:text-red-400 ${
+              collapsed ? "md:px-0" : ""
+            }`}
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span className={collapsed ? "md:hidden" : ""}>Sign Out</span>
           </button>
         </div>
       </aside>
@@ -181,8 +237,13 @@ export function AdminLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-xs font-medium tracking-wide text-gold uppercase">
-              Management Portal
+            <img
+              src="/images/brand/logo.webp"
+              alt="ReadyCube"
+              className="h-10 w-auto shrink-0 object-contain brightness-0 invert"
+            />
+            <span className="shrink-0 text-[0.6875rem] font-semibold tracking-wide text-gold uppercase">
+              Admin Panel
             </span>
           </div>
 

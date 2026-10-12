@@ -524,3 +524,22 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Server-side tags:** `uploadAdminMedia` (`backend/src/controllers/admin.controller.ts`) accepts a comma-separated `tags` field, trims and caps each value (8 max) and stores `[...chosenTags, "upload"]`, falling back to the legacy `page` tag when none are sent; `uploadAdminMedia()` in `frontend/src/api/admin.ts` passes the tags through the multipart body.
 - **Verification:** `eslint` + `tsc` clean for both workspaces; `vite build` clean.
 - Result: 6 files, +312/-86; staged (this commit also carries the 16:26 page-editor entry).
+
+---
+
+## [2026-10-12 12:37] - Admin chrome rework: WhatsApp field removed, collapsible icon-rail sidebar, brand moved to the top bar
+
+- **WhatsApp contact field removed (admin settings):**
+  - `frontend/src/pages/admin/AdminSettings.tsx`: the "WhatsApp Contact Link" input (`https://wa.me/...` placeholder) and its `whatsapp` key in the local `SiteSettingsState.contact` type are gone; the page now edits phone, email, address and the three social profiles only.
+  - `frontend/src/types/index.ts`: `contact.whatsapp` dropped from the public `SiteSettings` contract; `frontend/src/mock/settings.json`: `whatsapp` key dropped from the mock contact block.
+  - Backend untouched: `settings.model.ts` / `admin.schema.ts` / `contract.ts` still carry an optional `whatsapp` string, so the document already stored in MongoDB round-trips through `GET`/`PUT /admin/settings` unchanged (`$set: req.body` merge) - only the editor UI disappeared. Nothing on the public site read the field (0 remaining frontend references; verified by grep).
+- **Collapsible sidebar (`frontend/src/components/admin/AdminLayout.tsx`):**
+  - `collapsed` state initialised from `localStorage["admin-sidebar-collapsed"]` and written back on every toggle, so the choice survives reloads.
+  - Collapsed (desktop only): `<aside>` shrinks `md:w-64` -> `md:w-16` on a `transition-[transform,width]`; nav labels hide (`md:hidden`) and links center (`md:justify-center md:px-0`) with native `title` tooltips; the new-leads badge relocates from the link's right edge onto the icon's top-right corner (absolute, `-top-1.5 -right-1.5`) - the badge cannot live inside the lucide `<Icon>` element, so it sits in a `relative` wrapper `<span>`; the user footer shows avatar only and Sign Out becomes icon-only (`md:px-0`, `title`).
+  - Mobile drawer unchanged: every collapse class is `md:`-scoped, so the slide-in menu always opens full width.
+- **Top bar re-layout:**
+  - Brand moved out of the sidebar: the old sidebar brand header (logo + "Admin Panel" + close button) is deleted; the logo (`h-10`, `brightness-0 invert`) + gold "Admin Panel" now sit in the top bar's left group, after the mobile hamburger. The mobile drawer keeps its own absolute Ã— close button, now inside the new sidebar header row.
+  - "Management Portal" + the collapse/expand toggle moved into a new sidebar header row (`h-16`, bottom border): `PanelLeftClose`/`PanelLeftOpen` + "Collapse" label when expanded, icon-only + `title` when collapsed, `hidden md:flex`.
+  - Sidebar footer gained a matching standalone collapse control earlier in the iteration; final state keeps the toggle only in the sidebar header. Top bar right side remains the gold "View Live Site" button.
+- **Verification:** frontend `tsc --noEmit` and `eslint src/components/admin/AdminLayout.tsx` clean after every step in this round; no backend changes.
+- Result: 4 files, +87/-46; staged.
