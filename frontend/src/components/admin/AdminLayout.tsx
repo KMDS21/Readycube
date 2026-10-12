@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { NavLink, Outlet, useLocation } from "react-router-dom"
 import { useAdminAuth } from "@/context/AdminAuthContext"
+import { AdminErrorBoundary } from "@/components/admin/AdminErrorBoundary"
 import { getAdminLeadsStats } from "@/api/admin"
 import {
   LayoutDashboard,
@@ -263,7 +264,10 @@ export function AdminLayout() {
         {/* Content body */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           <div className="mx-auto max-w-7xl">
-            <Outlet context={{ onLeadUpdated: () => setNewLeadsCount((c) => Math.max(0, c - 1)) }} />
+            {/* Keyed by route: navigating away resets a caught error */}
+            <AdminErrorBoundary key={location.pathname}>
+              <Outlet context={{ onLeadUpdated: () => setNewLeadsCount((c) => Math.max(0, c - 1)) }} />
+            </AdminErrorBoundary>
           </div>
         </main>
       </div>

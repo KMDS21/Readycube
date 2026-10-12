@@ -9,6 +9,7 @@ import {
   type AdminPageListItem,
 } from "@/api/admin"
 import { MediaPicker, type SelectedImage } from "@/components/admin/MediaPicker"
+import { PagePreview } from "@/components/admin/EditPreview"
 import type { Page, Section } from "@/types"
 import {
   FileText,
@@ -30,6 +31,7 @@ import {
   Trash2,
   Code,
   Link as LinkIcon,
+  X,
 } from "lucide-react"
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -1159,100 +1161,15 @@ export function AdminPages() {
       {/* ── Breadcrumb & Global Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-5">
         <div>
-          {selectedSlug && activePage ? (
-            <div>
-              <button
-                type="button"
-                onClick={handleBackToList}
-                className="mb-1 block text-xs text-slate-400 hover:text-white transition-colors"
-              >
-                Back to list
-              </button>
-              <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
-                {activePage.title}
-              </h1>
-            </div>
-          ) : (
-            <div>
-              <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
-                Pages Editor
-              </h1>
-              <p className="mt-1 text-sm text-slate-400">
-                Manage structure, section order, visibility, and content across all 8
-                ReadyCube pages.
-              </p>
-            </div>
-          )}
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
+            Pages Editor
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Manage structure, section order, visibility, and content across all 8
+            ReadyCube pages.
+          </p>
         </div>
-
-        {/* Header Right Actions */}
-        {selectedSlug && activePage && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            {isDirty && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-medium text-amber-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                Unsaved changes
-              </span>
-            )}
-
-            <a
-              href={activePage.slug === "home" ? "/" : `/${activePage.slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              View Live Page
-            </a>
-
-            {isDirty && (
-              <button
-                type="button"
-                onClick={handleDiscard}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Discard
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/10 hover:bg-gold-light disabled:opacity-50 transition-all"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="h-3.5 w-3.5" />
-                  Save Changes
-                </>
-              )}
-            </button>
-          </div>
-        )}
       </div>
-
-      {/* Notifications */}
-      {saveSuccess && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs text-emerald-300 animate-fadeIn">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-          <span>Page saved successfully! Changes are live on the public site.</span>
-        </div>
-      )}
-
-      {saveError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/15 p-3 text-xs text-red-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
-          <span>{saveError}</span>
-        </div>
-      )}
 
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* VIEW A: PAGES LIST TABLE                                               */}
@@ -1371,14 +1288,133 @@ export function AdminPages() {
       {/* VIEW B: PAGE DETAIL & SECTIONS EDITOR                                  */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {selectedSlug && (
-        <div className="space-y-6">
-          {loadingPage || !activePage ? (
-            <div className="py-20 text-center text-slate-400">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
-              <span className="mt-3 block text-sm">Loading page sections...</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+          <div
+            onClick={handleBackToList}
+            className="absolute inset-0 bg-black/75 backdrop-blur-xs"
+          />
+
+          <div className="relative flex max-h-[92vh] w-full max-w-[90rem] flex-col overflow-hidden rounded-xl border border-stone-800 bg-stone-950 shadow-2xl">
+            {/* ── Modal header: title + actions ── */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-stone-800 px-6 py-4">
+              <div className="min-w-0">
+                {activePage ? (
+                  <>
+                    <h2 className="truncate font-serif text-xl font-light text-stone-100">
+                      {activePage.title}
+                    </h2>
+                    <p className="truncate text-xs text-stone-400">
+                      /{activePage.slug === "home" ? "" : activePage.slug}
+                    </p>
+                  </>
+                ) : (
+                  <h2 className="font-serif text-xl font-light text-stone-100">
+                    Edit Page
+                  </h2>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isDirty && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                    Unsaved changes
+                  </span>
+                )}
+
+                {activePage && (
+                  <a
+                    href={activePage.slug === "home" ? "/" : `/${activePage.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-navy-700 hover:text-white"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    View Live Page
+                  </a>
+                )}
+
+                {isDirty && (
+                  <button
+                    type="button"
+                    onClick={handleDiscard}
+                    disabled={saving}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-navy-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-navy-700 hover:text-white"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Discard
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving || !activePage}
+                  className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/10 transition-all hover:bg-gold-light disabled:opacity-50"
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-3.5 w-3.5" />
+                      Save Changes
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBackToList}
+                  title="Close editor"
+                  className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
-          ) : (
-            <>
+
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+              {/* ── Live Preview (left) ── */}
+              <div className="shrink-0 border-b border-stone-800 bg-white lg:w-[52%] lg:border-r lg:border-b-0">
+                {activePage && !loadingPage ? (
+                  <PagePreview
+                    page={activePage}
+                    className="h-full max-h-[45vh] rounded-none border-0 shadow-none lg:max-h-none"
+                  />
+                ) : (
+                  <div className="flex h-40 items-center justify-center text-sm text-slate-400 lg:h-full">
+                    <Loader2 className="h-6 w-6 animate-spin text-gold" />
+                  </div>
+                )}
+              </div>
+
+              {/* ── Editors (right) ── */}
+              <div className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto p-6">
+                {/* Notifications */}
+                {saveSuccess && (
+                  <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs text-emerald-300 animate-fadeIn">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>Page saved successfully! Changes are live on the public site.</span>
+                  </div>
+                )}
+
+                {saveError && (
+                  <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/15 p-3 text-xs text-red-300">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+                    <span>{saveError}</span>
+                  </div>
+                )}
+
+                {loadingPage || !activePage ? (
+              <div className="py-20 text-center text-slate-400">
+                <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
+                <span className="mt-3 block text-sm">Loading page sections...</span>
+              </div>
+            ) : (
+              <>
               {/* Quick Page Settings Card */}
               <div className="rounded-xl border border-white/10 bg-navy-900/60 p-5 shadow-lg space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1765,8 +1801,11 @@ export function AdminPages() {
                   </div>
                 </div>
               )}
-            </>
-          )}
+              </>
+            )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

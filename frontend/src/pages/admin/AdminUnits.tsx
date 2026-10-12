@@ -8,6 +8,7 @@ import {
   type AdminUnitItem,
 } from "@/api/admin"
 import { MediaPicker } from "@/components/admin/MediaPicker"
+import { UnitPreview } from "@/components/admin/EditPreview"
 import {
   Boxes,
   Plus,
@@ -338,8 +339,15 @@ export function AdminUnits() {
             className="absolute inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-stone-800 bg-stone-950 shadow-2xl">
-            <div className="overflow-y-auto p-6">
+          <div className="relative flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-stone-800 bg-stone-950 shadow-2xl">
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+              {/* ── Live Preview (left) ── */}
+              <div className="shrink-0 border-b border-stone-800 bg-white lg:w-[52%] lg:border-r lg:border-b-0">
+                <UnitPreview unit={editingUnit} className="max-h-[45vh] rounded-none border-0 shadow-none lg:max-h-none lg:h-full" />
+              </div>
+
+              {/* ── Form (right) ── */}
+              <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-6">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-stone-800 pb-4">
                 <div>
@@ -768,6 +776,7 @@ export function AdminUnits() {
                   </button>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </div>

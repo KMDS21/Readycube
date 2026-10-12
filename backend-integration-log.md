@@ -543,3 +543,18 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
   - Sidebar footer gained a matching standalone collapse control earlier in the iteration; final state keeps the toggle only in the sidebar header. Top bar right side remains the gold "View Live Site" button.
 - **Verification:** frontend `tsc --noEmit` and `eslint src/components/admin/AdminLayout.tsx` clean after every step in this round; no backend changes.
 - Result: 4 files, +87/-46; staged.
+
+---
+
+## [2026-10-12 15:55] - Live edit preview: pages/units/projects editors get an unsaved-draft preview pane + admin crash containment
+
+- **New `frontend/src/components/admin/EditPreview.tsx` (359 lines):**
+  - `PreviewFrame` - bordered panel with a "Live Preview" caption bar and an independently scrolling white body wrapped in a `MemoryRouter` (public sections use react-router `Link`/`LinkButton`; the app's `QueryClientProvider` is already above).
+  - `PagePreview` - renders the in-memory draft `page.sections` (sorted by `order`, missing-array safe) through the REAL public `SectionRenderer`/`sectionRegistry`, so hidden sections stay hidden and the preview matches the live site exactly.
+  - `UnitPreview` / `ProjectPreview` - draft data laid out like the public `UnitDetail`/`ProjectDetail` templates (hero with gradient overlay, overview/highlights/facts card, gallery grid, numbered steps; project type/status pills, location, details card, video hint) with icon placeholders for empty images.
+  - `PreviewBoundary` - per-section error boundary: a draft section with incomplete props that makes its public component throw shows a small amber "can't be previewed" card (section type + error message) instead of unmounting the app. The frame body is wrapped as a second line of defense.
+- **Pages editor (`AdminPages.tsx`, 241 changed lines):** the inline editor became a centered popup (`fixed inset-0 z-50`, `max-w-[90rem]`, `max-h-[92vh`) opened by Edit/backdrops-close-through-confirm - **preview pane left (52%, stacks on top below `lg`), section editors right** with their own scroll. The modal header carries page title + slug, "Unsaved changes" pill, View Live Page, Discard, Save and an Ã— close; save/error notifications moved inside the pane; the list header is list-only now. Editor still lives at `?edit=<slug>`, so browser Back returns to the list.
+- **Units & Projects editors (`AdminUnits.tsx`, `AdminProjects.tsx`):** centered modals widened `max-w-2xl` -> `max-w-6xl`, body split `flex-col lg:flex-row` - `UnitPreview`/`ProjectPreview` left (52%), form right, both scrolling independently; preview stacks on top (`max-h-[45vh]`) on narrow windows.
+- **Admin crash containment (`AdminErrorBoundary.tsx`, new; `AdminLayout.tsx`):** an async data-shape crash in any admin screen used to white-screen the ENTIRE React app (dead UI, Back button unresponsive) because no boundary existed. New class boundary wraps the `<Outlet>` in `AdminLayout`, keyed by `location.pathname` so navigating away resets it; it renders a recoverable card (error message, Try Again, Reload Admin) and the sidebar keeps working. `PagePreview` additionally shows "This page has no sections yet." for empty pages.
+- **Verification:** frontend `tsc --noEmit` + `eslint` (all touched files) + `vite build` clean after each step; no backend changes.
+- Result: 6 files, +648/-106; staged.
