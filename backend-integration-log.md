@@ -567,3 +567,13 @@ Append-only. One entry per integration action. Format: `## [YYYY-MM-DD HH:MM] â€
 - **Fix (`frontend/src/components/admin/EditPreview.tsx`, +16/-7):** `MemoryRouter` removed (import + wrapper + the header comment that documented it). The preview body `<div>` gained an `onClickCapture` that calls `preventDefault()` when the click originated inside an `<a>`, so preview links/cards can no longer navigate the admin SPA away from the editor. Error boundaries (`PreviewBoundary` per section, frame body, `AdminErrorBoundary` around the admin `<Outlet>`) unchanged and this bug proved them working - the popup degraded to the recovery card instead of white-screening.
 - **Verification:** frontend `tsc --noEmit`, `eslint src/components/admin/EditPreview.tsx` and `vite build` clean; no backend changes.
 - Result: 1 file, +16/-7; staged.
+
+---
+
+## [2026-10-13 13:28] - Admin page editor: floating save panel removed; mobile hero re-stacked; mobile menu links smaller
+
+- **Page editor one-click save & publish (`frontend/src/pages/admin/AdminPages.tsx`, commit `2af97bc`):** deleted the sticky "Floating Bottom Save Bar when dirty" - the duplicate unsaved-changes panel with its own Discard / "Save & Publish" buttons - from the page detail popup. The modal top bar's **Save Changes** is now the single save action: one click persists title/SEO/sections/status, invalidates the `page`/`pages`/`settings` caches and shows the "changes are live" success banner. The header "Unsaved changes" pill, Discard button and leave-confirmation modal are untouched (45 deletions, no new code). Same editor serves every page (home, modular units, projects, ...), so the fix applies to all of them. Cross-referenced in `frontend-integration-log.md` `[2026-10-13 13:08]`.
+- **Mobile hero layout (`frontend/src/components/sections/Hero.tsx`):** below `md` the hero copy block now stacks and centers - logo on its own centered line, then eyebrow, title (`text-center`), subtitle (`mx-auto`) and chips (`justify-center`) underneath; from `md` up it reverts to the original row (logo left, copy right). Background slides, gradient, animations and the QuoteBar (still `min-[1281px]` only) unchanged.
+- **Mobile menu font (`frontend/src/components/layout/MobileMenu.tsx`):** overlay nav link size `text-3xl` (30px) -> `text-lg` (18px); padding, dividers, contact block and socials unchanged.
+- **Verification:** frontend `npm run lint` and `npm run build` (`tsc -b` + vite) clean; no backend changes.
+- Result: 3 files (2 code + this log); staged.
