@@ -1756,51 +1756,6 @@ export function AdminPages() {
                 )}
               </div>
 
-              {/* Floating Bottom Save Bar when dirty */}
-              {isDirty && (
-                <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-xl border border-amber-500/30 bg-navy-950/95 p-4 shadow-2xl backdrop-blur-md animate-fadeIn">
-                  <div className="flex items-center gap-2.5">
-                    <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0" />
-                    <div>
-                      <p className="text-xs font-semibold text-white">
-                        You have unsaved changes on this page
-                      </p>
-                      <p className="text-[0.6875rem] text-slate-400">
-                        Changes are pending and not yet published to the live website.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleDiscard}
-                      disabled={saving}
-                      className="rounded-lg border border-white/10 bg-navy-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-navy-700 hover:text-white transition-colors"
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSave}
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-navy shadow-lg shadow-gold/15 hover:bg-gold-light disabled:opacity-50 transition-all"
-                    >
-                      {saving ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3.5 w-3.5" />
-                          Save & Publish
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
               </>
             )}
               </div>
