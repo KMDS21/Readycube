@@ -356,3 +356,58 @@ VITE_API_URL=/api
 - One commit per step; commit messages contain no step numbers and no counts.
 - Do not run `npm run build` after every change; run it when asked or before a milestone check.
 - `p/` stays untracked.
+
+---
+
+## 12. Error codes
+
+Every error response uses one envelope, always with a matching HTTP status:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Validation error", "details": [ { "field": "email", "message": "Invalid email" } ] } }
+```
+
+- `code` and `message` are always present; `details` only when the error carries field-level information (validation).
+- In development, 5xx responses additionally include `error.debug` (the original `Error.message`); stacks are logged via pino with the request id, never returned to the client.
+- Success responses are bare JSON (Contract A shapes) — there is no success envelope.
+
+### 12.1 Code table
+
+| Code | HTTP | Thrown by (factory) | When | Client handling |
+|---|---|---|---|---|
+| `BAD_REQUEST` | 400 | `ApiError.badRequest` | Semantically wrong request: no image file (`"No image file provided"`), bad image format (`"Invalid image file format. Only JPEG, PNG, and WebP are allowed."`), non-ObjectId lead/media id (`"Invalid identifier"`), honeypot-tripped form (`"Invalid submission"`) | Show `message`; fix input and retry |
+| `VALIDATION_ERROR` | 400 | `ApiError.validation`, normalised from `ZodError` / Mongoose `ValidationError` | Zod body/query/param parse failed (the validate middleware replaces `req.body` with the stripped value), or Mongoose document validation failed. `details: [{ field, message }]` | Map `details` onto form fields |
+| `UNAUTHORIZED` | 401 | `ApiError.unauthorized` | `requireAuth`: `"Authentication required"` (no cookie), `"Session expired or invalid"` (bad/expired JWT), `"Session expired (maximum session duration reached)"` (hard 8 h cap), `"User account no longer exists"`, `"Session has been invalidated"` (`tokenVersion` bumped); login with bad credentials (`"Invalid email or password"`) | Treat as "session over": clear state, redirect to `/admin/login` |
+| `FORBIDDEN` | 403 | `ApiError.forbidden` | CSRF guard: admin mutation missing the `X-Requested-With` / `X-ReadyCube-Admin` header | Client bug — always send the header on POST/PUT/PATCH/DELETE |
+| `NOT_FOUND` | 404 | `ApiError.notFound`, terminal `notFoundHandler` | Missing resource (`"Page/Unit/Project/Lead/Media not found..."`, `"Site settings not found"`) or unknown route (`"Route not found: METHOD /path"`) | 404 page / empty state |
+| `CONFLICT` | 409 | `ApiError.conflict`, normalised from Mongo E11000 | Duplicate slug (`Unit with slug "..." already exists`, same for projects) or any unique-index violation (`"Duplicate value"`) | "Already exists" — pick another slug |
+| `TOO_MANY_REQUESTS` | 429 | `ApiError.tooMany`, rate limiters | One of the six limiters tripped (§12.3) or login lockout (`"Too many failed logins. Please wait 15 minutes."`) | Wait for the window (`RateLimit-Reset` header) and retry |
+| `INTERNAL_ERROR` | 500 | fallback in `errorHandler` | Anything unmapped: thrown `Error`, Multer failure (file > 5 MB → `LIMIT_FILE_SIZE`, wrong form field name), unexpected DB errors | Generic "something went wrong"; retry; correlate with server logs via `requestId` |
+
+### 12.2 Normalisation rules (`middleware/errorHandler.ts`)
+
+The terminal handler maps unknown errors onto the table above, so controllers only throw `ApiError` for intentional cases:
+
+1. `ApiError` → its own status/code/message/details verbatim.
+2. `ZodError` → 400 `VALIDATION_ERROR`, `details` from `err.issues` (`field = path.join(".")`).
+3. Mongoose `ValidationError` → 400 `VALIDATION_ERROR`, one entry per failing path.
+4. Mongo duplicate key (`err.code === 11000`) → 409 `CONFLICT`, `"Duplicate value"`.
+5. Mongoose `CastError` (bad ObjectId) → 400 `BAD_REQUEST`, `"Invalid identifier"`.
+6. Anything else → 500 `INTERNAL_ERROR`.
+
+Log policy: 5xx at `error` level with the full error object, 4xx at `debug`; every response carries the pino `requestId`.
+
+### 12.3 Rate-limit messages (all code `TOO_MANY_REQUESTS`)
+
+| Limiter | Window / cap | Message |
+|---|---|---|
+| Global (all `/api`) | 300 / 15 min per IP | "Too many requests. Please wait a moment and try again." |
+| Leads (contact / quote) | 5 / hour | "Too many requests. Please wait an hour before submitting again." |
+| Newsletter | 5 / hour | "Too many sign-up attempts. Please try again later." |
+| Login | 5 / 15 min | "Too many failed logins. Please wait 15 minutes." |
+| Admin (authenticated) | 600 / 15 min | "Too many admin requests." |
+| Upload (per user) | 20 / hour | "Upload limit reached. Try again later." |
+
+### 12.4 Known gaps
+
+- **Multer errors** have no branch in `errorHandler`, so an oversized file (> 5 MB) or a missing `file` field on `POST /api/admin/media` surfaces as 500 `INTERNAL_ERROR` instead of a 400. Only that endpoint is affected.
