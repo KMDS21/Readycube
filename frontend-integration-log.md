@@ -307,3 +307,10 @@ Corrections are appended as new entries, not edits.
 - **Command/files:** `src/mock/pages/contact.json`, `src/mock/settings.json`
 - **Label updates:** Updated contact page title and eyebrow to "Contact Us", and updated header nav and footer links to "Contact Us".
 - **Result:** Navigation, footer, and page title consistently show "Contact Us".
+
+## [2026-10-13 13:08] — Admin Pages editor: removed floating save panel (single one-click save & publish)
+
+- **Command/files:** `src/pages/admin/AdminPages.tsx` (commit `2af97bc`)
+- **Change:** Deleted the sticky "Floating Bottom Save Bar when dirty" — the separate unsaved-changes popup panel with its own Discard / "Save & Publish" buttons — from the page detail editor (VIEW B). The modal top bar's **Save Changes** button is now the only save action: one click saves title, SEO, sections and status together, invalidates the page/pages/settings caches and publishes the changes live (success banner: "Page saved successfully! Changes are live on the public site").
+- **Result:** Editing any page (home, modular units, projects, etc. — same shared editor) no longer shows a duplicate save panel; the header "Unsaved changes" pill, Discard button, and leave-confirmation modal are unchanged. 45 deletions, no new code; `npm run build` (tsc -b + vite) green.
+
