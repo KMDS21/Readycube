@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://readycube.onrender.com/api/:path*"
+    },
+    {
+      "source": "/images/uploads/:path*",
+      "destination": "https://readycube.onrender.com/images/uploads/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
