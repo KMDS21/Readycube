@@ -49,23 +49,25 @@ export function Hero({ props }: { props: HeroProps }) {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="mx-auto w-full max-w-[900px] p-6 md:p-8 min-[1281px]:p-10"
           >
-            <div className="flex flex-row items-center gap-3 text-left">
+            {/* Mobile: stacked & centered — logo on top, then title and the rest.
+                md+: original side-by-side row (logo left, copy right). */}
+            <div className="flex flex-col items-center gap-5 text-center md:flex-row md:gap-3 md:text-left">
               <img
                 src="/images/brand/single-logo-color.webp"
                 alt={`${props.eyebrow} logo`}
                 className="h-36 w-auto shrink-0 object-contain md:h-44 min-[1281px]:h-52"
               />
-              <div className="text-left">
+              <div className="text-center md:text-left">
                 <Eyebrow dark className="text-[11px] tracking-[0.14em] min-[1281px]:text-xs min-[1281px]:tracking-[0.18em]">
                   {props.eyebrow}
                 </Eyebrow>
                 <h1 className="mt-3 text-5xl text-white sm:text-6xl min-[1281px]:mt-4 min-[1281px]:text-[4rem]">
                   {props.title}
                 </h1>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-brand md:text-base min-[1281px]:mt-5 min-[1281px]:text-xl">
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-brand md:mx-0 md:text-base min-[1281px]:mt-5 min-[1281px]:text-xl">
                   {props.subtitle}
                 </p>
-                <ul className="mt-5 flex flex-wrap gap-2 min-[1281px]:mt-7 min-[1281px]:gap-3">
+                <ul className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start min-[1281px]:mt-7 min-[1281px]:gap-3">
                   {props.chips.map((chip) => (
                     <li
                       key={chip}

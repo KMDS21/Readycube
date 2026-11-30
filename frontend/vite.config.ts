@@ -11,4 +11,15 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:5000",
+        changeOrigin: true,
+      },
+      // All site imagery lives flat in backend/media/uploads and is served by
+      // Express at /images/uploads/... ; /images/brand/* stays in public/.
+      "/images/uploads": "http://localhost:5000",
+    },
+  },
 })

@@ -17,7 +17,7 @@
         "eyebrow": "About Ready Cube",
         "title": "We deliver, and we succeed.",
         "subtitle": "Prefabricated modules reduce waste and build time — sustainable buildings at a competitive price.",
-        "image": { "url": "/images/cover/cover-4.webp", "alt": "Ready Cube modular building" }
+        "image": { "url": "/images/uploads/cover-4.webp", "alt": "Ready Cube modular building" }
       }
     },
     {
@@ -39,7 +39,7 @@
         "eyebrow": "01",
         "title": "Innovative Design",
         "text": "Custom design with 3D models and VR tours before a single panel is cut — flexible layouts that can expand with you.",
-        "image": { "url": "/images/interior/in-4.webp", "alt": "Design and 3D modeling" },
+        "image": { "url": "/images/uploads/in-4.webp", "alt": "Design and 3D modeling" },
         "imageSide": "left"
       }
     },
@@ -52,7 +52,7 @@
         "eyebrow": "02",
         "title": "Speed & Efficiency",
         "text": "Factory fabrication runs in parallel with site work, compressing schedules and cutting weather delays.",
-        "image": { "url": "/images/box/box-6.webp", "alt": "Offsite factory fabrication" },
+        "image": { "url": "/images/uploads/box-6.webp", "alt": "Offsite factory fabrication" },
         "imageSide": "right"
       }
     },
@@ -65,7 +65,7 @@
         "eyebrow": "03",
         "title": "Durability & Safety",
         "text": "Engineered for resilience against fire, flood, hurricane and earthquake, with rigorous quality checks before delivery.",
-        "image": { "url": "/images/site/site-1.webp", "alt": "Resilient engineered structure" },
+        "image": { "url": "/images/uploads/site-1.webp", "alt": "Resilient engineered structure" },
         "imageSide": "left"
       }
     },
@@ -78,7 +78,7 @@
         "eyebrow": "04",
         "title": "Cost Savings",
         "text": "Competitive pricing backed by lower labor, lower financing and possible insurance savings.",
-        "image": { "url": "/images/plans/plan-4.webp", "alt": "Cost savings illustration" },
+        "image": { "url": "/images/uploads/plan-4.webp", "alt": "Cost savings illustration" },
         "imageSide": "right"
       }
     },
@@ -91,7 +91,7 @@
         "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },
         "secondary": { "label": "See our projects", "path": "/projects" },
-        "image": { "url": "/images/site/site.webp", "alt": "Completed modular project" }
+        "image": { "url": "/images/uploads/site.webp", "alt": "Completed modular project" }
       }
     }
   ]

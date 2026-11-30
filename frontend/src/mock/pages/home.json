@@ -17,12 +17,12 @@
         "eyebrow": "Ready Cube LLC",
         "title": "Build Sustainable Today",
         "subtitle": "Zero-emission, net-zero, green modular buildings, made in a factory and delivered ready to place.",
-        "image": { "url": "/images/cover/cover-1.webp", "alt": "Modular building exterior at dusk" },
+        "image": { "url": "/images/uploads/cover-1.jpg", "alt": "Modular building exterior at dusk" },
         "images": [
-          { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior at dusk" },
-          { "url": "/images/cover/cover-2.webp", "alt": "Completed modular home facade" },
-          { "url": "/images/cover/cover-3.jpg", "alt": "Prefab module prepared for delivery" },
-          { "url": "/images/cover/cover-4.webp", "alt": "Modular construction on site" }
+          { "url": "/images/uploads/cover-1.jpg", "alt": "Modular building exterior at dusk" },
+          { "url": "/images/uploads/cover-2.webp", "alt": "Completed modular home facade" },
+          { "url": "/images/uploads/cover-3.jpg", "alt": "Prefab module prepared for delivery" },
+          { "url": "/images/uploads/cover-4.webp", "alt": "Modular construction on site" }
         ],
         "chips": ["Factory-built", "Net-zero ready", "Fast on-site install"],
         "quoteBar": {
@@ -45,8 +45,8 @@
         "text": "Ready Cube builds with prefabricated modules, which cuts waste, build time and cost while giving you a comfortable, economical building.",
         "imageNote": "Projects across New York — ADUs available throughout the U.S.",
         "photos": [
-          { "url": "/images/interior/in-7.webp", "alt": "Glass-facade affordable housing building" },
-          { "url": "/images/box/box-3.webp", "alt": "Single family home on a small lot" }
+          { "url": "/images/uploads/in-7.webp", "alt": "Glass-facade affordable housing building" },
+          { "url": "/images/uploads/box-3.webp", "alt": "Single family home on a small lot" }
         ],
         "chips": [
           { "title": "Innovative", "text": "Modern design and smart engineering." },
@@ -69,7 +69,7 @@
             "slug": "adu",
             "name": "ADUs",
             "tagline": "Backyard home, delivered ready to live in",
-            "image": { "url": "/images/box/box-4.webp", "alt": "Modern backyard ADU unit" },
+            "image": { "url": "/images/uploads/box-4.webp", "alt": "Modern backyard ADU unit" },
             "facts": ["Delivered fully built", "Rental, office or guest use"],
             "cta": { "label": "See details", "path": "/modular-units/adu" }
           },
@@ -77,7 +77,7 @@
             "slug": "stairwell",
             "name": "Stairwell Modules",
             "tagline": "Prebuilt, delivered, installed",
-            "image": { "url": "/images/staircase/stair-case.webp", "alt": "Prefabricated stairwell module" },
+            "image": { "url": "/images/uploads/stair-case.webp", "alt": "Prefabricated stairwell module" },
             "facts": ["Code-compliant", "Craned into place"],
             "cta": { "label": "See details", "path": "/modular-units/stairwell" }
           },
@@ -85,7 +85,7 @@
             "slug": "bathrooms",
             "name": "Prefab Bathrooms",
             "tagline": "Prebuilt, hygienic, hassle-free",
-            "image": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
+            "image": { "url": "/images/uploads/bathroom-1.webp", "alt": "Prefab bathroom module" },
             "facts": ["Plumbing + electrical integrated", "Installed in a day"],
             "cta": { "label": "See details", "path": "/modular-units/bathrooms" }
           },
@@ -93,7 +93,7 @@
             "slug": "custom-buildings",
             "name": "Custom Buildings",
             "tagline": "Residential, commercial or specialized",
-            "image": { "url": "/images/box/box-9.webp", "alt": "Custom modular building" },
+            "image": { "url": "/images/uploads/box-9.webp", "alt": "Custom modular building" },
             "facts": ["Fully custom design"],
             "cta": { "label": "Talk to us", "path": "/contact" }
           }
@@ -117,8 +117,8 @@
           "Natural light with skylights and large windows"
         ],
         "cta": { "label": "See sustainability features", "path": "/services" },
-        "image": { "url": "/images/plans/plan-8.jpg", "alt": "Modular energy efficiency architectural plan" },
-        "backgroundImage": { "url": "/images/cover/cover-1.jpg", "alt": "Modular building exterior background" }
+        "image": { "url": "/images/uploads/plan-8.jpg", "alt": "Modular energy efficiency architectural plan" },
+        "backgroundImage": { "url": "/images/uploads/cover-1.jpg", "alt": "Modular building exterior background" }
       }
     },
     {
@@ -136,7 +136,7 @@
           { "number": "03", "title": "Delivery & Installation", "description": "Delivered and set in place — often in a single day." }
         ],
         "cta": { "label": "Watch the process", "path": "https://www.youtube.com/@ReadyCubeBuildingsLLC" },
-        "image": { "url": "/images/box/box-6.webp", "alt": "Factory fabrication of modular units" }
+        "image": { "url": "/images/uploads/box-6.webp", "alt": "Factory fabrication of modular units" }
       }
     },
     {
@@ -177,7 +177,7 @@
         "title": "Let's build!",
         "primary": { "label": "Get a Free Quote", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/box/box-2.webp", "alt": "Completed modular building" },
+        "image": { "url": "/images/uploads/box-2.webp", "alt": "Completed modular building" },
         "newsletter": { "title": "Get project updates and offers" }
       }
     }

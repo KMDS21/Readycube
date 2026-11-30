@@ -17,7 +17,7 @@
         "eyebrow": "What we do",
         "title": "Our Services",
         "subtitle": "From custom design to turnkey delivery — one team for the whole build.",
-        "image": { "url": "/images/cover/cover-2.webp", "alt": "Modern modular building exterior" }
+        "image": { "url": "/images/uploads/cover-2.webp", "alt": "Modern modular building exterior" }
       }
     },
     {
@@ -29,7 +29,7 @@
         "eyebrow": "01 — Design",
         "title": "Custom Design Solutions",
         "text": "Residential, commercial and specialized buildings designed around your site, budget and goals — with 3D models and VR tours before anything is built.",
-        "image": { "url": "/images/interior/in.webp", "alt": "Architect designing a modular building" },
+        "image": { "url": "/images/uploads/in.webp", "alt": "Architect designing a modular building" },
         "imageSide": "left"
       }
     },
@@ -42,7 +42,7 @@
         "eyebrow": "02 — Build",
         "title": "Modular Construction",
         "text": "Factory prefabrication means tighter tolerances, fewer weather delays and far less waste than conventional on-site construction.",
-        "image": { "url": "/images/box/box.webp", "alt": "Modular units being fabricated in a factory" },
+        "image": { "url": "/images/uploads/box.webp", "alt": "Modular units being fabricated in a factory" },
         "imageSide": "right"
       }
     },
@@ -55,7 +55,7 @@
         "eyebrow": "03 — Perform",
         "title": "Performance Enhancements",
         "text": "Energy-efficient systems, high-performance insulation, smart natural lighting and solar-ready power that lower running costs year after year.",
-        "image": { "url": "/images/interior/in-4.webp", "alt": "Energy efficient building performance" },
+        "image": { "url": "/images/uploads/in-4.webp", "alt": "Energy efficient building performance" },
         "imageSide": "left",
         "bullets": ["High-performance insulation", "Energy-efficient windows", "Solar-ready power"]
       }
@@ -69,7 +69,7 @@
         "eyebrow": "04 — Protect",
         "title": "Resilience & Safety",
         "text": "Engineered to resist fire, flood, hurricane and earthquake conditions, with quality assurance checks at every stage of the build.",
-        "image": { "url": "/images/site/site-1.webp", "alt": "Engineered resilient modular structure" },
+        "image": { "url": "/images/uploads/site-1.webp", "alt": "Engineered resilient modular structure" },
         "imageSide": "right"
       }
     },
@@ -82,7 +82,7 @@
         "eyebrow": "05 — Save",
         "title": "Cost-Effective Solutions",
         "text": "Transparent pricing with lower labor, financing and insurance costs — you know what you are paying for before we start.",
-        "image": { "url": "/images/plans/plan-2.webp", "alt": "Transparent cost planning" },
+        "image": { "url": "/images/uploads/plan-2.webp", "alt": "Transparent cost planning" },
         "imageSide": "left"
       }
     },
@@ -95,7 +95,7 @@
         "eyebrow": "06 — Sustain",
         "title": "Sustainability & Eco-Friendliness",
         "text": "Rainwater harvesting, renewable-ready systems and materials chosen to shrink the footprint of every building we deliver.",
-        "image": { "url": "/images/interior/in-5.webp", "alt": "Sustainable green building features" },
+        "image": { "url": "/images/uploads/in-5.webp", "alt": "Sustainable green building features" },
         "imageSide": "right"
       }
     },
@@ -108,7 +108,7 @@
         "eyebrow": "07 — Support",
         "title": "Comprehensive Support",
         "text": "Project management and customer service from first sketch to final handover — one point of contact throughout.",
-        "image": { "url": "/images/interior/in-2.webp", "alt": "Project management and customer support" },
+        "image": { "url": "/images/uploads/in-2.webp", "alt": "Project management and customer support" },
         "imageSide": "left"
       }
     },
@@ -132,7 +132,7 @@
         "title": "Let's build!",
         "primary": { "label": "Contact Us Today", "path": "/contact" },
         "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
-        "image": { "url": "/images/site/site.webp", "alt": "Modular building exterior" }
+        "image": { "url": "/images/uploads/site.webp", "alt": "Modular building exterior" }
       }
     }
   ]

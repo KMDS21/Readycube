@@ -17,7 +17,7 @@
         "eyebrow": "Portfolio",
         "title": "Our projects",
         "subtitle": "Six New York projects — from mixed-use towers to single-family homes on small lots.",
-        "image": { "url": "/images/cover/cover-1.jpg", "alt": "Ready Cube modular building project" }
+        "image": { "url": "/images/uploads/cover-1.jpg", "alt": "Ready Cube modular building project" }
       }
     }
   ]

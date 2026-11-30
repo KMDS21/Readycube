@@ -1,0 +1,36 @@
+{
+  "slug": "privacy",
+  "title": "Privacy Policy",
+  "seo": {
+    "title": "Privacy Policy",
+    "description": "Privacy policy and data protection information for Ready Cube LLC."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "privacy-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "title": "Privacy Policy",
+        "subtitle": "How Ready Cube LLC collects, uses, and protects your information.",
+        "image": {
+          "url": "/images/uploads/cover-1.jpg",
+          "alt": "Ready Cube Privacy Policy"
+        }
+      }
+    },
+    {
+      "id": "privacy-content",
+      "type": "richText",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "title": "Our Commitment to Privacy",
+        "html": "<p>Ready Cube LLC respects your privacy. Information you submit through our quote or contact forms is used solely to evaluate your project inquiry and communicate directly with you. We never sell, rent, or trade personal data to third parties.</p><p>You may contact us at any time to review, correct, or request deletion of your contact details from our records.</p>"
+      }
+    }
+  ]
+}

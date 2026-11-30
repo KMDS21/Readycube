@@ -1,0 +1,33 @@
+#!/bin/sh
+# Pre-commit secret scan for ReadyCube.
+# Activate for this clone with:  git config core.hooksPath githooks
+# Requires gitleaks (winget install gitleaks.gitleaks / brew install gitleaks).
+
+set -e
+
+CONFIG=".gitleaks.toml"
+GITLEAKS=""
+
+if command -v gitleaks >/dev/null 2>&1; then
+  GITLEAKS="gitleaks"
+else
+  # Windows (winget) installs outside the current session's PATH in some shells
+  for candidate in \
+    "$LOCALAPPDATA/Microsoft/WinGet/Links/gitleaks.exe" \
+    "$LOCALAPPDATA/Microsoft/WinGet/Packages/Gitleaks."*/gitleaks.exe
+  do
+    if [ -x "$candidate" ]; then
+      GITLEAKS="$candidate"
+      break
+    fi
+  done
+fi
+
+if [ -z "$GITLEAKS" ]; then
+  echo "pre-commit: gitleaks not found - install it, or re-run with --no-verify." >&2
+  exit 1
+fi
+
+echo "pre-commit: scanning staged files for secrets..."
+"$GITLEAKS" protect --staged --config "$CONFIG" --redact --no-banner --exit-code 1
+echo "pre-commit: no secrets staged."

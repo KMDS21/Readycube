@@ -70,7 +70,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                   <Link
                     to={item.path}
                     onClick={onClose}
-                    className="block border-b border-white/10 py-4 font-heading text-3xl text-white transition-colors hover:text-gold"
+                    className="block border-b border-white/10 py-4 font-heading text-lg text-white transition-colors hover:text-gold"
                   >
                     {item.label}
                   </Link>

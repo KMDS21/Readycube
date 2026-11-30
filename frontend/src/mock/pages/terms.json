@@ -1,0 +1,36 @@
+{
+  "slug": "terms",
+  "title": "Terms of Service",
+  "seo": {
+    "title": "Terms of Service",
+    "description": "Terms of service and project engagement conditions for Ready Cube LLC."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "terms-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "title": "Terms of Service",
+        "subtitle": "General terms and project information conditions.",
+        "image": {
+          "url": "/images/uploads/cover-2.webp",
+          "alt": "Ready Cube Terms of Service"
+        }
+      }
+    },
+    {
+      "id": "terms-content",
+      "type": "richText",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "title": "General Terms & Estimates",
+        "html": "<p>All information on this website is provided by Ready Cube LLC for general informational purposes. Preliminary budget figures and timeline estimates provided through web forms are indicative and become binding only upon mutual execution of a formal written agreement.</p><p>For full contracting specifications or inquiries, please contact our team directly.</p>"
+      }
+    }
+  ]
+}
