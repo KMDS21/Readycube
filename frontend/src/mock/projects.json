@@ -1,0 +1,117 @@
+[
+  {
+    "slug": "mixed-use-nyc",
+    "title": "Mixed Use Project",
+    "type": "Mixed use",
+    "location": "New York, NY",
+    "status": "completed",
+    "description": "A mixed-use building combining ground-floor commercial space with residential units above — designed, fabricated and assembled with Ready Cube modules.",
+    "heroImage": { "url": "/images/cover/cover-1.jpg", "alt": "Mixed use project in NYC" },
+    "gallery": [
+      { "url": "/images/box/box-3.webp", "alt": "Mixed use building exterior" },
+      { "url": "/images/box/box-2.webp", "alt": "Building facade detail" },
+      { "url": "/images/interior/in-2.webp", "alt": "Interior common area" },
+      { "url": "/images/plans/plan-2.webp", "alt": "Floor plan layout" }
+    ],
+    "featured": true,
+    "order": 1,
+    "published": true,
+    "seo": { "title": "Mixed Use Project, NYC", "description": "Mixed-use modular building in New York City." }
+  },
+  {
+    "slug": "affordable-housing-mixed-use",
+    "title": "Affordable Housing, Mixed Use",
+    "type": "Affordable housing",
+    "location": "New York, NY",
+    "status": "completed",
+    "description": "Glass-facade affordable housing with mixed-use components — delivering more homes per schedule without compromising finish quality.",
+    "heroImage": { "url": "/images/cover/cover-2.webp", "alt": "Affordable housing mixed-use building" },
+    "gallery": [
+      { "url": "/images/interior/in-7.webp", "alt": "Affordable housing facade" },
+      { "url": "/images/interior/in.webp", "alt": "Glass facade detail" },
+      { "url": "/images/box/box-4.webp", "alt": "Modular unit assembly" },
+      { "url": "/images/plans/plan-5.webp", "alt": "Unit floor plan" }
+    ],
+    "featured": true,
+    "order": 2,
+    "published": true,
+    "seo": { "title": "Affordable Housing, Mixed Use", "description": "Affordable modular housing project in New York." }
+  },
+  {
+    "slug": "multi-family-rear-addition",
+    "title": "Multi-Family Rear Addition",
+    "type": "Addition",
+    "location": "New York, NY",
+    "status": "completed",
+    "description": "A rear addition for a multi-family home — new living space added with minimal disruption to the existing building.",
+    "heroImage": { "url": "/images/cover/cover-3.jpg", "alt": "Multi-family rear addition" },
+    "gallery": [
+      { "url": "/images/box/box-8.webp", "alt": "Rear addition exterior" },
+      { "url": "/images/site/site-3.webp", "alt": "Site context" },
+      { "url": "/images/box/box-7.webp", "alt": "Module installation" },
+      { "url": "/images/interior/in-3.webp", "alt": "Interior finish" }
+    ],
+    "featured": true,
+    "order": 3,
+    "published": true,
+    "seo": { "title": "Multi-Family Rear Addition", "description": "Modular rear addition for a multi-family home." }
+  },
+  {
+    "slug": "senior-housing-facility",
+    "title": "Senior Housing Facility",
+    "type": "Senior housing",
+    "location": "New York, NY",
+    "status": "completed",
+    "description": "Purpose-built senior housing with accessible layouts, delivered as modules for speed and predictable quality.",
+    "heroImage": { "url": "/images/cover/cover-4.webp", "alt": "Senior housing facility" },
+    "gallery": [
+      { "url": "/images/interior/in-6.webp", "alt": "Senior housing exterior" },
+      { "url": "/images/interior/in-5.webp", "alt": "Accessible interior layout" },
+      { "url": "/images/plans/plan-6.webp", "alt": "Accessible unit plan" },
+      { "url": "/images/box/box-5.webp", "alt": "Module on site" }
+    ],
+    "featured": false,
+    "order": 4,
+    "published": true,
+    "seo": { "title": "Senior Housing Facility", "description": "Modular senior housing facility." }
+  },
+  {
+    "slug": "single-family-small-lot",
+    "title": "Single Family (Small Lot)",
+    "type": "Single family",
+    "location": "New York, NY",
+    "status": "completed",
+    "description": "A single-family home on a tight urban lot — proving modular construction works where conventional builders struggle.",
+    "heroImage": { "url": "/images/box/box.webp", "alt": "Single family home on a small lot" },
+    "gallery": [
+      { "url": "/images/box/box-9.webp", "alt": "Rear elevation" },
+      { "url": "/images/plans/plan-3.webp", "alt": "Floor plan" },
+      { "url": "/images/interior/in-4.webp", "alt": "Interior living space" },
+      { "url": "/images/box/box-6.webp", "alt": "Fabrication process" }
+    ],
+    "featured": false,
+    "order": 5,
+    "published": true,
+    "seo": { "title": "Single Family, Small Lot", "description": "Single-family modular home on a small lot." }
+  },
+  {
+    "slug": "mixed-use-under-construction",
+    "title": "Mixed Use Project (Under Construction)",
+    "type": "Mixed use",
+    "location": "New York, NY",
+    "status": "under construction",
+    "description": "Our latest mixed-use project with a rooftop garden — currently under construction.",
+    "heroImage": { "url": "/images/site/site-1.webp", "alt": "Mixed use project under construction" },
+    "gallery": [
+      { "url": "/images/site/site.webp", "alt": "Site overview" },
+      { "url": "/images/plans/plan-1.webp", "alt": "Building plans" },
+      { "url": "/images/plans/plan-8.jpg", "alt": "Energy specifications" },
+      { "url": "/images/box/box-6.webp", "alt": "Module fabrication" }
+    ],
+    "videoUrl": "https://www.youtube.com/@ReadyCubeBuildingsLLC",
+    "featured": false,
+    "order": 6,
+    "published": true,
+    "seo": { "title": "Mixed Use Project — Under Construction", "description": "Mixed-use modular project under construction in NYC." }
+  }
+]

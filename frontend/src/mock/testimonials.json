@@ -1,0 +1,26 @@
+[
+  {
+    "id": "t-emily",
+    "name": "Emily R.",
+    "role": "Jackson, PA",
+    "quote": "Installing this ADU added a beautiful rental unit and doubled our home value.",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "t-center",
+    "name": "Staten Island Meditation Center",
+    "role": "Staten Island, NY",
+    "quote": "The care, quality and mindfulness of the work exceeded what we hoped for our meditation center.",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "t-developer",
+    "name": "NYC Property Developer",
+    "role": "Mixed-use, New York",
+    "quote": "Offsite fabrication kept our schedule tight and our neighbors happy. We will build the next one with Ready Cube.",
+    "featured": false,
+    "published": true
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "slug": "modular-units",
+  "title": "Modular Units",
+  "seo": {
+    "title": "Modular Units",
+    "description": "ADUs, stairwell modules and prefab bathrooms — factory-built units delivered ready to install."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "units-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "Modular units",
+        "title": "Explore Modular Living Solutions",
+        "subtitle": "Factory-built modules that arrive finished — set in place, hooked up and ready to use.",
+        "image": { "url": "/images/cover/cover-3.jpg", "alt": "Modular units being delivered and installed" }
+      }
+    },
+    {
+      "id": "units-cards",
+      "type": "cardsGrid",
+      "visible": true,
+      "order": 2,
+      "props": {
+        "title": "Three ways to build",
+        "cards": [
+          {
+            "title": "ADUs",
+            "text": "Your modern backyard home, delivered ready to live in.",
+            "image": { "url": "/images/box/box-4.webp", "alt": "Modern backyard ADU" },
+            "path": "/modular-units/adu"
+          },
+          {
+            "title": "Stairwell Modules",
+            "text": "Prebuilt. Delivered. Installed. Craned into place to code.",
+            "image": { "url": "/images/staircase/stair-case.webp", "alt": "Prefab stairwell module" },
+            "path": "/modular-units/stairwell"
+          },
+          {
+            "title": "Prefab Bathrooms",
+            "text": "Prebuilt, hygienic, hassle-free — installed in a day.",
+            "image": { "url": "/images/bathroom/bathroom-1.webp", "alt": "Prefab bathroom module" },
+            "path": "/modular-units/bathrooms"
+          }
+        ]
+      }
+    },
+    {
+      "id": "units-why",
+      "type": "cardsGrid",
+      "visible": true,
+      "order": 3,
+      "props": {
+        "eyebrow": "Why choose our modular systems",
+        "title": "Built better, faster",
+        "cards": [
+          { "title": "Fast installation", "text": "Units set and finished in a fraction of conventional build time." },
+          { "title": "Cost-effective design", "text": "Factory efficiency and less rework keep budgets predictable." },
+          { "title": "Sustainable construction", "text": "Less waste, less noise, lower emissions on every project." },
+          { "title": "Customization options", "text": "Layouts, finishes and sizing tailored to your site." }
+        ]
+      }
+    },
+    {
+      "id": "units-cta",
+      "type": "finalCta",
+      "visible": true,
+      "order": 4,
+      "props": {
+        "title": "Let's build!",
+        "primary": { "label": "Contact Us", "path": "/contact" },
+        "secondary": { "label": "Call (917) 831 9687", "path": "tel:+19178319687" },
+        "image": { "url": "/images/box/box-2.webp", "alt": "Custom modular building" },
+        "newsletter": { "title": "Get project updates and offers" }
+      }
+    }
+  ]
+}

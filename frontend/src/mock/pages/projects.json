@@ -1,0 +1,24 @@
+{
+  "slug": "projects",
+  "title": "Projects",
+  "seo": {
+    "title": "Projects",
+    "description": "Mixed use, affordable housing, senior housing, single family and multi-family addition projects built by Ready Cube."
+  },
+  "status": "published",
+  "updatedAt": "2026-10-05T00:00:00.000Z",
+  "sections": [
+    {
+      "id": "projects-hero",
+      "type": "pageHero",
+      "visible": true,
+      "order": 1,
+      "props": {
+        "eyebrow": "Portfolio",
+        "title": "Our projects",
+        "subtitle": "Six New York projects — from mixed-use towers to single-family homes on small lots.",
+        "image": { "url": "/images/cover/cover-1.jpg", "alt": "Ready Cube modular building project" }
+      }
+    }
+  ]
+}
